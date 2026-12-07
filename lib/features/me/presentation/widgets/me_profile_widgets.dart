@@ -26,7 +26,10 @@ class MeAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ImageProvider<Object> provider = switch ((pickedAvatar, avatarUrl)) {
+    final ImageProvider<Object> provider = switch ((
+      pickedAvatar,
+      avatarUrl.trim(),
+    )) {
       (final XFile file?, _) => FileImage(File(file.path)),
       (_, final String url) when url.isNotEmpty => NetworkImage(url),
       _ => const AssetImage('assets/common/default_avatar.png'),
@@ -43,12 +46,47 @@ class MeAvatar extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             Positioned.fill(
-              child: DecoratedBox(
+              child: Container(
                 decoration: BoxDecoration(
                   color: const Color(0xFFE3E6E7),
                   shape: BoxShape.circle,
-                  image: DecorationImage(image: provider, fit: BoxFit.cover),
                   border: Border.all(color: Colors.white, width: 2),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Image(
+                  image: provider,
+                  fit: BoxFit.cover,
+                  width: size,
+                  height: size,
+                  frameBuilder:
+                      (context, child, frame, wasSynchronouslyLoaded) {
+                        if (provider is AssetImage ||
+                            wasSynchronouslyLoaded ||
+                            frame != null) {
+                          return child;
+                        }
+                        return Image.asset(
+                          'assets/common/default_avatar.png',
+                          fit: BoxFit.cover,
+                        );
+                      },
+                  errorBuilder: (context, error, stackTrace) {
+                    // 不记录 error.toString()，避免泄露 OSS URL 的签名参数。
+                    assert(() {
+                      final status = error is NetworkImageLoadException
+                          ? ' HTTP ${error.statusCode}'
+                          : '';
+                      debugPrint(
+                        '[picpac.avatar] load failed: ${error.runtimeType}'
+                        '$status; using local default avatar',
+                      );
+                      return true;
+                    }());
+                    return Image.asset(
+                      'assets/common/default_avatar.png',
+                      fit: BoxFit.cover,
+                    );
+                  },
                 ),
               ),
             ),
