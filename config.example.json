@@ -1,0 +1,4 @@
+{
+  "LOCAL_API_BASE_URL": "http://localhost:9090",
+  "PROD_API_BASE_URL": ""
+}

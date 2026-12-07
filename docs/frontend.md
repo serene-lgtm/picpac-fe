@@ -104,29 +104,51 @@ flutter pub get
 flutter devices
 ```
 
-### iOS 模拟器
+### 环境配置与 Makefile
+
+统一使用根目录的 `config.json`，包含 `LOCAL_API_BASE_URL` 和
+`PROD_API_BASE_URL` 两个字段。首次克隆项目时执行：
 
 ```bash
-flutter run -d ios --dart-define=PICPAC_API_BASE_URL=http://localhost:9090
+cp config.example.json config.json
 ```
 
-### Android 模拟器
-
-Android 模拟器访问电脑本机服务时不能用 `localhost`，需要用 `10.0.2.2`。
+填写地址后运行以下命令（需要 Flutter、make 和 Python 3）：
 
 ```bash
-flutter run -d android --dart-define=PICPAC_API_BASE_URL=http://10.0.2.2:9090
+make run-local       # local 环境启动，默认 debug
+make run-prod        # prod 环境启动，默认 debug
+make release-local   # local 环境构建 iOS Release IPA
+make release-prod    # prod 环境构建 iOS Release IPA
+make xcode-local     # 生成 local 的 Xcode Release 配置
+make xcode-prod      # 生成 prod 的 Xcode Release 配置
 ```
 
-### 手机真机
+可用 `flutter devices` 查看设备，再用 `make run-local DEVICE=设备ID` 指定设备。
+也支持 `make run ENV=prod`、`make release ENV=prod`、`make xcode ENV=prod`。
+直接执行 `make` 显示帮助。IPA 构建需要有效的 Apple 签名配置，产物在
+`build/ios/ipa/`，Archive 在 `build/ios/archive/`。
 
-真机需要使用电脑在同一 Wi-Fi 下的局域网 IP。
+`make xcode-prod` 完成后，打开 `ios/Runner.xcworkspace`，在 Xcode 中 Archive。
+Xcode 沿用最近生成的 Flutter 配置；切换环境后务必重新执行对应命令。
+不要手动修改 `Generated.xcconfig`。地址在编译时注入，切换环境需要重新构建，
+hot reload 不会切换环境。
 
-示例：
+local 地址按设备选择：
 
-```bash
-flutter run --dart-define=PICPAC_API_BASE_URL=http://192.168.1.23:9090
-```
+- iOS 模拟器：`http://localhost:9090`。
+- Android 模拟器：`http://10.0.2.2:9090`。
+- 手机真机：Mac 当前局域网 IP，例如 `http://192.168.31.176:9090`。
+  手机和 Mac 需要网络互通，后端须启动并监听局域网接口，而不是仅监听回环地址。
+
+prod 必须填写真实的 HTTP 或 HTTPS API 地址；示例留空，Makefile 会在构建前阻止缺失或
+无效的配置。`local / prod` 与 `debug / release` 独立，Release 不会自动选择 prod。
+`config.json` 已被 Git 忽略，仓库只保存示例；配置仅放公开地址，不放密钥。
+
+这些命令等价于传入 `--dart-define-from-file=config.json` 和
+`--dart-define=PICPAC_ENV=local`（或 `prod`）。旧的
+`--dart-define=PICPAC_API_BASE_URL=...` 仍可显式覆盖地址。
+直接 `flutter run` 不会自动读取 JSON；未传参数时仍使用 local 的 localhost 默认值。
 
 ## 验证命令
 
@@ -137,7 +159,7 @@ flutter run --dart-define=PICPAC_API_BASE_URL=http://192.168.1.23:9090
 - 配置请求最多等待 3 秒，远程图片最多等待 10 秒；失败后显示内置图片。远程图片加载完成后才开始计算 `duration_ms`。
 - 加载配置和远程图片期间仅显示纯色背景，不提前显示内置插画；失败或未启用配置时使用同色的内置默认图，不显示 me_cover 插画。
 - `skip_enabled=true` 时右上角显示“跳过”，包括图片下载期间；否则隐藏。
-- 电脑端 curl 成功仅说明电脑能访问后端；模拟器和真机应使用上方对应的 `PICPAC_API_BASE_URL`。
+- 电脑端 curl 成功仅说明电脑能访问后端；模拟器和真机应在 `config.json` 中配置对应的 `LOCAL_API_BASE_URL`。
 
 ### 自动检查
 
