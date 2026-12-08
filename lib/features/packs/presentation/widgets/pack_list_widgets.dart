@@ -7,34 +7,7 @@ class _PackEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 178,
-          child: Text(
-            message,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        Positioned(
-          left: 42,
-          right: 42,
-          top: 230,
-          child: SvgPicture.asset(
-            'assets/common/empty.svg',
-            height: 250,
-            semanticsLabel: '空套组插画',
-          ),
-        ),
-      ],
-    );
+    return ModuleEmptyState(message: message, semanticLabel: '空套组插画');
   }
 }
 

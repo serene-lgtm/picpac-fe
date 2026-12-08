@@ -157,11 +157,14 @@ prod 必须填写真实的 HTTP 或 HTTPS API 地址；示例留空，Makefile �
 - 启动页在冷启动或 hot restart 时请求 `GET /api/v1/app/launch-screen`；hot reload 和从后台回到前台不会再次展示。终端 `flutter run` 中按大写 `R` 可热重启。
 - 调试日志以 `[picpac.launch]` 开头，依次记录实际请求地址、配置、图片加载结果和展示结束。不会打印 OSS signed URL。
 - 配置请求最多等待 3 秒，远程图片最多等待 10 秒；失败后显示内置图片。远程图片加载完成后才开始计算 `duration_ms`。
-- 加载配置和远程图片期间仅显示纯色背景，不提前显示内置插画；失败或未启用配置时使用同色的内置默认图，不显示 me_cover 插画。
+- 加载配置和远程图片期间仅显示纯色背景，不提前显示内置插画；失败或未启用配置时显示同色背景上的 picpac 标识，不显示 me_cover 插画。原生 LaunchScreen 同样显示 picpac 标识。
 - `skip_enabled=true` 时右上角显示“跳过”，包括图片下载期间；否则隐藏。
 - 电脑端 curl 成功仅说明电脑能访问后端；模拟器和真机应在 `config.json` 中配置对应的 `LOCAL_API_BASE_URL`。
 
 ### 自动检查
+
+- 登录续期：受保护接口的 access token 过期时先调用 `/api/v1/auth/refresh`，成功后保留用户资料并保存新 token、重试原请求。并发失败共享一次刷新；刷新返回 400/401/403/404 才清理会话，临时网络/服务错误保留会话。密码错误不会触发续期或退出登录。
+- iOS 图片预览只限制一个解码维度以保留比例；物品原图支持左右翻页。默认头像原图加载失败时使用本地默认头像。
 
 ```bash
 flutter analyze

@@ -36,6 +36,9 @@ class MeAvatar extends StatelessWidget {
     };
 
     return ImagePreview(
+      fallbackAsset: pickedAvatar == null
+          ? 'assets/common/default_avatar.png'
+          : null,
       sourceUrl: pickedAvatar == null
           ? (avatarSourceUrl.isNotEmpty ? avatarSourceUrl : avatarUrl)
           : '',

@@ -89,6 +89,7 @@ class _AddItemSheetState extends State<AddItemSheet> {
     if (!_formKey.currentState!.validate() || _submitting || _pickingPhotos) {
       return;
     }
+    FocusScope.of(context).unfocus();
     setState(() {
       _submitting = true;
       _error = null;
@@ -328,6 +329,7 @@ class _AddItemSheetState extends State<AddItemSheet> {
           padding: const EdgeInsets.fromLTRB(24, 10, 24, 28),
           child: Form(
             key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -394,6 +396,7 @@ class _AddItemSheetState extends State<AddItemSheet> {
                     widget.initialItem == null ? '名称 *' : '手机',
                   ),
                   maxLength: 20,
+                  buildCounter: _buildCounter,
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return '请输入物品名称';
@@ -431,6 +434,9 @@ class _AddItemSheetState extends State<AddItemSheet> {
                   minLines: 4,
                   maxLines: 4,
                   maxLength: 200,
+                  buildCounter: _buildCounter,
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
                   decoration: _inputDecoration(
                     widget.initialItem == null ? '描述（选填）' : '添加描述...',
                   ),
@@ -518,7 +524,6 @@ class _AddItemSheetState extends State<AddItemSheet> {
       hintStyle: const TextStyle(color: Color(0xFFB7BBC3), fontSize: 15),
       filled: true,
       fillColor: const Color(0xFFF0F1F6),
-      counterText: '',
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
@@ -534,6 +539,21 @@ class _AddItemSheetState extends State<AddItemSheet> {
       ),
     );
   }
+
+  Widget _buildCounter(
+    BuildContext context, {
+    required int currentLength,
+    required bool isFocused,
+    int? maxLength,
+  }) => Text(
+    '$currentLength/$maxLength${currentLength == maxLength ? ' · 已达字数上限' : ''}',
+    style: TextStyle(
+      fontSize: 12,
+      color: currentLength == maxLength
+          ? Theme.of(context).colorScheme.error
+          : Colors.black54,
+    ),
+  );
 }
 
 class _PhotoPickerGrid extends StatelessWidget {
@@ -576,7 +596,6 @@ class _PhotoPickerGrid extends StatelessWidget {
               newPhotos[index].bytes,
               fit: BoxFit.cover,
               cacheWidth: _AddItemSheetState._previewCacheSize,
-              cacheHeight: _AddItemSheetState._previewCacheSize,
               gaplessPlayback: true,
             ),
           ),
@@ -675,7 +694,6 @@ class _RemotePhotoImage extends StatelessWidget {
         imageUrl,
         fit: BoxFit.cover,
         cacheWidth: _AddItemSheetState._previewCacheSize,
-        cacheHeight: _AddItemSheetState._previewCacheSize,
         gaplessPlayback: true,
         errorBuilder: (context, error, stackTrace) {
           return const Icon(
@@ -786,7 +804,9 @@ class _CategoryPickerFieldState extends State<_CategoryPickerField> {
 
   @override
   void dispose() {
-    _hideOverlay();
+    _overlayEntry?.remove();
+    _overlayEntry?.dispose();
+    _overlayEntry = null;
     _searchController.dispose();
     super.dispose();
   }
@@ -859,6 +879,7 @@ class _CategoryPickerFieldState extends State<_CategoryPickerField> {
 
   void _hideOverlay() {
     _overlayEntry?.remove();
+    _overlayEntry?.dispose();
     _overlayEntry = null;
     if (mounted) setState(() {});
   }

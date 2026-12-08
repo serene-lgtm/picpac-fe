@@ -6,22 +6,27 @@ class ImagePreview extends StatelessWidget {
     required this.sourceUrl,
     required this.child,
     this.fallbackAsset,
+    this.sourceUrls = const [],
+    this.initialIndex = 0,
   });
 
   final String sourceUrl;
   final String? fallbackAsset;
+  final List<String> sourceUrls;
+  final int initialIndex;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: sourceUrl.isEmpty && fallbackAsset == null
+      onTap: sourceUrl.isEmpty && sourceUrls.isEmpty && fallbackAsset == null
           ? null
           : () => Navigator.of(context, rootNavigator: true).push<void>(
               MaterialPageRoute(
                 builder: (_) => _FullscreenImage(
-                  url: sourceUrl,
+                  urls: sourceUrls.isEmpty ? [sourceUrl] : sourceUrls,
+                  initialIndex: initialIndex,
                   fallbackAsset: fallbackAsset,
                 ),
                 fullscreenDialog: true,
@@ -32,11 +37,30 @@ class ImagePreview extends StatelessWidget {
   }
 }
 
-class _FullscreenImage extends StatelessWidget {
-  const _FullscreenImage({required this.url, this.fallbackAsset});
+class _FullscreenImage extends StatefulWidget {
+  const _FullscreenImage({
+    required this.urls,
+    required this.initialIndex,
+    this.fallbackAsset,
+  });
 
-  final String url;
+  final List<String> urls;
+  final int initialIndex;
   final String? fallbackAsset;
+
+  @override
+  State<_FullscreenImage> createState() => _FullscreenImageState();
+}
+
+class _FullscreenImageState extends State<_FullscreenImage> {
+  late int _index = widget.initialIndex.clamp(0, widget.urls.length - 1);
+  late final _controller = PageController(initialPage: _index);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,30 +70,56 @@ class _FullscreenImage extends StatelessWidget {
         child: Stack(
           children: [
             Positioned.fill(
-              child: InteractiveViewer(
-                minScale: 1,
-                maxScale: 5,
-                child: Center(
-                  child: url.isEmpty && fallbackAsset != null
-                      ? Image.asset(fallbackAsset!, fit: BoxFit.contain)
-                      : Image.network(
-                          url,
-                          fit: BoxFit.contain,
-                          loadingBuilder: (context, child, progress) =>
-                              progress == null
-                              ? child
-                              : const Center(
-                                  child: CircularProgressIndicator(),
-                                ),
-                          errorBuilder: (context, error, stackTrace) =>
-                              const Text(
-                                '原图加载失败，请返回后重试',
-                                style: TextStyle(color: Colors.white),
-                              ),
-                        ),
+              child: PageView.builder(
+                controller: _controller,
+                itemCount: widget.urls.length,
+                onPageChanged: (value) => setState(() => _index = value),
+                itemBuilder: (context, index) => InteractiveViewer(
+                  minScale: 1,
+                  maxScale: 5,
+                  child: Center(
+                    child:
+                        widget.urls[index].isEmpty &&
+                            widget.fallbackAsset != null
+                        ? Image.asset(
+                            widget.fallbackAsset!,
+                            fit: BoxFit.contain,
+                          )
+                        : Image.network(
+                            widget.urls[index],
+                            fit: BoxFit.contain,
+                            loadingBuilder: (context, child, progress) =>
+                                progress == null
+                                ? child
+                                : const Center(
+                                    child: CircularProgressIndicator(),
+                                  ),
+                            errorBuilder: (context, error, stackTrace) =>
+                                widget.fallbackAsset != null
+                                ? Image.asset(
+                                    widget.fallbackAsset!,
+                                    fit: BoxFit.contain,
+                                  )
+                                : const Text(
+                                    '原图加载失败，请返回后重试',
+                                    style: TextStyle(color: Colors.white),
+                                  ),
+                          ),
+                  ),
                 ),
               ),
             ),
+            if (widget.urls.length > 1)
+              Positioned(
+                bottom: 24,
+                left: 0,
+                right: 0,
+                child: Text(
+                  '${_index + 1} / ${widget.urls.length}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ),
             Positioned(
               top: 8,
               right: 8,

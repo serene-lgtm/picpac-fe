@@ -147,9 +147,24 @@ class _LaunchScreenPageState extends State<LaunchScreenPage> {
     ),
   );
 
-  Widget _defaultImage() => SvgPicture.asset(
-    'assets/common/launch_default.svg',
-    fit: BoxFit.fill,
-    excludeFromSemantics: true,
+  Widget _defaultImage() => Stack(
+    fit: StackFit.expand,
+    children: [
+      SvgPicture.asset(
+        'assets/common/launch_default.svg',
+        fit: BoxFit.fill,
+        excludeFromSemantics: true,
+      ),
+      const Center(
+        child: Text(
+          'picpac',
+          style: TextStyle(
+            fontSize: 40,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF48B3AF),
+          ),
+        ),
+      ),
+    ],
   );
 }
