@@ -54,63 +54,56 @@ class _Store implements SessionStore {
 }
 
 void main() {
-  test(
-    'expired authorization signs out without refresh or retry; credential errors stay local',
-    () async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      addTearDown(() => server.close(force: true));
-      var requests = 0;
-      server.listen((request) async {
-        requests++;
-        await request.drain<void>();
-        request.response.statusCode = 401;
-        request.response.write(
-          jsonEncode({
-            'error': request.uri.path == '/wrong-password'
-                ? 'password is invalid'
-                : 'access token is expired',
-          }),
-        );
-        await request.response.close();
-      });
-      final expiredTokens = <String?>[];
-      var refreshes = 0;
-      final client = ApiClient(
-        httpClient: _RealHttp().createHttpClient(null),
-        baseUrl: 'http://localhost:${server.port}',
-        accessTokenProvider: () => 'expired',
-        onSessionExpired: (token) async {
-          expiredTokens.add(token);
-        },
-        onUnauthorized: () async {
-          refreshes++;
-          return true;
-        },
+  test('invalid refresh signs out; credential errors stay local', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    var requests = 0;
+    server.listen((request) async {
+      requests++;
+      await request.drain<void>();
+      request.response.statusCode = 401;
+      request.response.write(
+        jsonEncode({
+          'error': request.uri.path == '/wrong-password'
+              ? 'password is invalid'
+              : 'access token is expired',
+        }),
       );
-      Future<void> fails(Future<dynamic> request) =>
-          expectLater(request, throwsA(isA<ApiException>()));
-      await fails(client.getJson('/items'));
-      expect(expiredTokens, ['expired']);
-      expect(requests, 1);
-      expect(refreshes, 0);
-      await fails(
-        client.putJson(
-          '/wrong-password',
-          body: {},
-          refreshOnUnauthorized: false,
-        ),
-      );
-      expect(expiredTokens.length, 1);
-      await fails(
-        client.putJson('/password', body: {}, refreshOnUnauthorized: false),
-      );
-      expect(expiredTokens.length, 2);
-      await fails(client.postJson('/login', body: {}, requiresAuth: false));
-      expect(expiredTokens.length, 2);
-      await fails(client.postMultipart('/upload', fields: {}));
-      expect(expiredTokens.length, 3);
-    },
-  );
+      await request.response.close();
+    });
+    final expiredTokens = <String?>[];
+    var refreshes = 0;
+    final client = ApiClient(
+      httpClient: _RealHttp().createHttpClient(null),
+      baseUrl: 'http://localhost:${server.port}',
+      accessTokenProvider: () => 'expired',
+      onSessionExpired: (token) async {
+        expiredTokens.add(token);
+      },
+      onUnauthorized: () async {
+        refreshes++;
+        return false;
+      },
+    );
+    Future<void> fails(Future<dynamic> request) =>
+        expectLater(request, throwsA(isA<ApiException>()));
+    await fails(client.getJson('/items'));
+    expect(expiredTokens, ['expired']);
+    expect(requests, 1);
+    expect(refreshes, 1);
+    await fails(
+      client.putJson('/wrong-password', body: {}, refreshOnUnauthorized: false),
+    );
+    expect(expiredTokens.length, 1);
+    await fails(
+      client.putJson('/password', body: {}, refreshOnUnauthorized: false),
+    );
+    expect(expiredTokens.length, 2);
+    await fails(client.postJson('/login', body: {}, requiresAuth: false));
+    expect(expiredTokens.length, 2);
+    await fails(client.postMultipart('/upload', fields: {}));
+    expect(expiredTokens.length, 3);
+  });
 
   testWidgets(
     'clearing session dismisses nested pages and dialogs and persists logout',

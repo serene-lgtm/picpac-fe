@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import '../../../../shared/widgets/module_empty_state.dart';
 
 import '../../../../shared/widgets/module_top_bar.dart';
 import '../../data/item.dart';
@@ -102,34 +102,23 @@ class _ItemCategoryTab extends StatelessWidget {
 }
 
 class ItemsBlank extends StatelessWidget {
-  const ItemsBlank({super.key, required this.onRefresh});
+  const ItemsBlank({
+    super.key,
+    required this.onRefresh,
+    this.categoryBarHeight = 52,
+  });
 
   final Future<void> Function() onRefresh;
+  final double categoryBarHeight;
 
   @override
   Widget build(BuildContext context) {
     return RefreshIndicator(
       onRefresh: onRefresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(28, 100, 28, 132),
-        children: [
-          Text(
-            '请添加一些物品吧！',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.w400,
-            ),
-          ),
-          const SizedBox(height: 4),
-          SvgPicture.asset(
-            'assets/common/empty.svg',
-            height: 300,
-            semanticsLabel: '空物品列表',
-          ),
-        ],
+      child: ModuleEmptyState(
+        message: '请添加一些物品吧！',
+        semanticLabel: '空物品列表',
+        topInset: categoryBarHeight,
       ),
     );
   }

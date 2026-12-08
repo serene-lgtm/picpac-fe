@@ -23,6 +23,8 @@ class ApiClient {
   final Duration timeout;
 
   Future<bool>? _refreshInFlight;
+  String? _refreshedFromToken;
+  String? _refreshedToToken;
 
   Future<Map<String, dynamic>> getJson(
     String path, {
@@ -226,25 +228,30 @@ class ApiClient {
     bool refreshOnUnauthorized = true,
     required Future<HttpClientResponse> Function() send,
   }) async {
-    final requestToken = accessTokenProvider?.call();
+    var requestToken = accessTokenProvider?.call();
     var response = await send();
     var body = await utf8.decodeStream(response);
 
-    if (requiresAuth &&
-        response.statusCode == 401 &&
-        (refreshOnUnauthorized || _isAccessTokenError(body)) &&
-        onSessionExpired != null) {
-      await onSessionExpired!(requestToken);
-      return _decodeObjectBody(body, response.statusCode);
-    }
-
-    if (refreshOnUnauthorized &&
+    final isAuthorizationFailure =
+        refreshOnUnauthorized || _isAccessTokenError(body);
+    if (isAuthorizationFailure &&
         _shouldRefresh(response.statusCode, requiresAuth)) {
-      final refreshed = await _refreshAuthorization();
+      final currentToken = accessTokenProvider?.call();
+      final refreshed = currentToken != requestToken
+          ? requestToken == _refreshedFromToken &&
+                currentToken == _refreshedToToken
+          : await _refreshAuthorization();
       if (refreshed) {
+        requestToken = accessTokenProvider?.call();
         response = await send();
         body = await utf8.decodeStream(response);
       }
+    }
+
+    if (requiresAuth &&
+        response.statusCode == 401 &&
+        (refreshOnUnauthorized || _isAccessTokenError(body))) {
+      await onSessionExpired?.call(requestToken);
     }
 
     return _decodeObjectBody(body, response.statusCode);
@@ -272,10 +279,16 @@ class ApiClient {
     if (active != null) {
       return active;
     }
+    final previousToken = accessTokenProvider?.call();
     final future = onUnauthorized?.call() ?? Future<bool>.value(false);
     _refreshInFlight = future;
     try {
-      return await future;
+      final refreshed = await future;
+      if (refreshed) {
+        _refreshedFromToken = previousToken;
+        _refreshedToToken = accessTokenProvider?.call();
+      }
+      return refreshed;
     } finally {
       if (identical(_refreshInFlight, future)) {
         _refreshInFlight = null;

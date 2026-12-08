@@ -233,7 +233,7 @@ class _MePasswordPageState extends State<MePasswordPage> {
                           ),
                           disabledForegroundColor: Colors.white70,
                         ),
-                        child: _saving
+                        child: _saving && !_success
                             ? const SizedBox(
                                 width: 20,
                                 height: 20,

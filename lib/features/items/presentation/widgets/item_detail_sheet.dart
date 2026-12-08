@@ -388,6 +388,10 @@ class _ItemPhotoCarouselState extends State<_ItemPhotoCarousel> {
               itemBuilder: (context, index) {
                 return ImagePreview(
                   sourceUrl: widget.item.photos[index].bestSourceUrl,
+                  sourceUrls: widget.item.photos
+                      .map((photo) => photo.bestSourceUrl)
+                      .toList(),
+                  initialIndex: index,
                   child: Image.network(
                     imageUrls[index],
                     fit: BoxFit.cover,

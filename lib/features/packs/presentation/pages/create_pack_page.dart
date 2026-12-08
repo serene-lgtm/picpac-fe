@@ -18,6 +18,7 @@ import '../../data/pack.dart';
 import '../../data/pack_repository.dart';
 import '../../../../shared/navigation/no_animation_route.dart';
 import '../../../../shared/widgets/bottom_nav.dart';
+import '../../../../shared/widgets/module_empty_state.dart';
 import '../../../../shared/widgets/module_floating_add_button.dart';
 import '../../../../shared/widgets/module_top_bar.dart';
 import '../../../../shared/widgets/search_empty_state.dart';

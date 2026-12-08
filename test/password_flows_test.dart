@@ -313,6 +313,7 @@ void main() {
         expect(repository.setups, 1);
         expect(cleared, 0);
         expect(find.text('密码设置成功'), findsOneWidget);
+        expect(find.byType(CircularProgressIndicator), findsNothing);
         await tester.pump(const Duration(seconds: 2));
       } else {
         expect(repository.oldPassword, 'OldPassword1');

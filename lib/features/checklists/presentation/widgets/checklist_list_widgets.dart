@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/checklist.dart';
-import 'checklist_common_widgets.dart';
+import '../../../../shared/widgets/module_empty_state.dart';
 import 'checklist_theme.dart';
 
 class ChecklistEmptyState extends StatelessWidget {
@@ -9,22 +9,9 @@ class ChecklistEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(30, 76, 30, 150),
-      children: const [
-        Text(
-          '是时候罗列一些清单咯',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: Color(0xFF258B85),
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        SizedBox(height: 26),
-        ChecklistEmptyIllustration(),
-      ],
+    return const ModuleEmptyState(
+      message: '是时候罗列一些清单咯',
+      semanticLabel: '空清单插画',
     );
   }
 }

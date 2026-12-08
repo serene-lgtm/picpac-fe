@@ -39,7 +39,11 @@ class _PasswordFieldState extends State<PasswordField> {
       enableSuggestions: false,
       autofillHints: widget.autofillHints,
       onChanged: widget.onChanged,
-      onSubmitted: widget.onSubmitted,
+      textInputAction: TextInputAction.done,
+      onSubmitted: (value) {
+        FocusScope.of(context).unfocus();
+        widget.onSubmitted?.call(value);
+      },
       style: const TextStyle(fontSize: 15, color: Color(0xFF26393D)),
       decoration: InputDecoration(
         hintText: widget.hintText,

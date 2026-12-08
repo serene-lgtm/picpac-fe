@@ -317,7 +317,10 @@ class _ItemsPageState extends State<ItemsPage> {
                         }
                         final items = snapshot.data ?? _items;
                         if (items.isEmpty) {
-                          return ItemsBlank(onRefresh: _refresh);
+                          return ItemsBlank(
+                            onRefresh: _refresh,
+                            categoryBarHeight: _categories.isEmpty ? 8 : 52,
+                          );
                         }
                         return ItemsList(
                           items: items,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/config/api_config.dart';
 import '../core/network/api_client.dart';
+import '../core/network/api_exception.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/auth/data/session_store.dart';
 import '../features/auth/presentation/pages/login_page.dart';
@@ -66,6 +67,7 @@ class _PicpacAppState extends State<PicpacApp> {
     _apiClient = ApiClient(
       baseUrl: ApiConfig.baseUrl,
       accessTokenProvider: () => _session?.accessToken,
+      onUnauthorized: _refreshSession,
       onSessionExpired: _handleSessionExpired,
     );
     _authRepository =
@@ -97,6 +99,33 @@ class _PicpacAppState extends State<PicpacApp> {
     // Ignore late responses from requests belonging to a previous session.
     if (_session == null || _session!.accessToken != requestToken) return;
     await _resetSession();
+  }
+
+  Future<bool> _refreshSession() async {
+    final previous = _session;
+    if (previous == null || previous.refreshToken.isEmpty) return false;
+    try {
+      final refreshed = await _authRepository.refreshSession(
+        refreshToken: previous.refreshToken,
+      );
+      if (!mounted || !identical(_session, previous)) return false;
+      if (refreshed.accessToken.isEmpty) {
+        throw ApiException('刷新登录状态失败，请重试');
+      }
+      final updated = AuthSession(
+        accessToken: refreshed.accessToken,
+        refreshToken: refreshed.refreshToken,
+        user: previous.user,
+      );
+      _session = updated;
+      await _sessionStore.write(updated);
+      // A logout may have happened while persistence was in progress.
+      if (_session == null) await _sessionStore.clear();
+      return identical(_session, updated);
+    } on ApiException catch (error) {
+      if ([400, 401, 403, 404].contains(error.statusCode)) return false;
+      rethrow; // A temporary network/server error must not erase the session.
+    }
   }
 
   Future<void> _handleLoggedIn(AuthSession session) async {
