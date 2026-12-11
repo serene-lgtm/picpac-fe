@@ -391,7 +391,7 @@ class _AddItemSheetState extends State<AddItemSheet> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _nameController,
-                  textInputAction: TextInputAction.next,
+                  textInputAction: TextInputAction.done,
                   decoration: _inputDecoration(
                     widget.initialItem == null ? '名称 *' : '手机',
                   ),
@@ -436,7 +436,6 @@ class _AddItemSheetState extends State<AddItemSheet> {
                   maxLength: 200,
                   buildCounter: _buildCounter,
                   textInputAction: TextInputAction.done,
-                  onFieldSubmitted: (_) => FocusScope.of(context).unfocus(),
                   decoration: _inputDecoration(
                     widget.initialItem == null ? '描述（选填）' : '添加描述...',
                   ),

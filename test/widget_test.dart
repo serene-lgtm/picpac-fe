@@ -12,8 +12,61 @@ import 'package:picpac_fe/features/me/data/me.dart';
 import 'package:picpac_fe/features/me/data/me_repository.dart';
 import 'package:picpac_fe/features/packs/data/pack.dart';
 import 'package:picpac_fe/features/packs/data/pack_repository.dart';
+import 'package:picpac_fe/features/packs/presentation/pages/create_pack_page.dart';
+import 'package:picpac_fe/shared/widgets/module_floating_add_button.dart';
 
 void main() {
+  testWidgets(
+    'pack name stays above the iPhone keyboard and opens the picker',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(375, 667);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _buildItemsPage(itemRepository: _FakeItemRepository(initialItems: [])),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('套组'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(ModuleFloatingAddButton),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final name = find.byType(TextField);
+      final next = find.widgetWithText(FilledButton, '下一步');
+      await tester.showKeyboard(name);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 350);
+      await tester.enterText(name, ' 周末出行 ');
+      await tester.pumpAndSettle();
+      expect(tester.getBottomRight(name).dy, lessThan(317));
+      expect(tester.getBottomRight(next).dy, lessThan(317));
+      expect(next.hitTestable(), findsOneWidget);
+
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      expect(find.text('新建套组'), findsOneWidget);
+      expect(tester.widget<TextField>(name).controller!.text, ' 周末出行 ');
+      expect(tester.testTextInput.isVisible, isFalse);
+
+      await tester.showKeyboard(name);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 350);
+      await tester.pumpAndSettle();
+      await tester.tap(next);
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      final picker = find.byType(PackItemPickerPage);
+      expect(picker, findsOneWidget);
+      expect(tester.widget<PackItemPickerPage>(picker).packName, '周末出行');
+      expect(find.text('新建套组'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('shows items returned by repository', (tester) async {
     await tester.pumpWidget(
       _buildItemsPage(

@@ -124,6 +124,9 @@ test/
 - 从 Figma 还原 UI 时，如果读取到的组件尺寸 `width` 或 `height` 不是 4 的倍数，可以自行 round 到最接近的 4 的倍数，以保持布局网格统一。
 - 交互状态必须完整：loading、empty、error、success。
 - 表单需要基本校验和清晰错误提示。
+- 所有输入场景（包括搜索、弹窗和底部弹层）都必须支持轻点空白处收起键盘，保留已输入内容。统一使用 `MaterialApp.builder` 中包住导航树的 `KeyboardDismissRegion`，不要在各页面用指针按下事件抢输入框、按钮或滚动的手势。
+- 结束输入的字段显式使用 `TextInputAction.done`，搜索字段使用 `TextInputAction.search`。只有在明确要切换到下一个输入框时才用 `TextInputAction.next`。需要换行的多行字段保留换行，并确保能点空白处收起键盘。
+- 保留 Flutter 默认的完成输入行为，让输入法先结束文字组合、再释放焦点。如果必须覆盖 `onEditingComplete`，完成时应提交已组合的文字并释放焦点。键盘的「完成」键只结束输入，除非该流程明确把它用作提交。测试时检查 iPhone 真机软键盘的「完成」、点空白、切换输入框和按钮操作，使用模拟器时应打开屏幕键盘。
 - 列表页应考虑分页、下拉刷新和网络失败重试。
 - 移动端布局必须适配常见屏幕尺寸，避免固定宽高导致溢出。
 - 当父级布局尺寸会随屏幕变化而子级使用固定宽高时，必须显式校验父子约束是否匹配；对于图标加文字、卡片网格等固定结构，优先使用 `mainAxisExtent`、`BoxConstraints`、`LayoutBuilder` 或断点策略明确尺寸关系，不要只依赖 `childAspectRatio` 等间接比例导致小屏 overflow。

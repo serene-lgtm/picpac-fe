@@ -67,15 +67,28 @@ class _ChecklistMetaSheetState extends State<ChecklistMetaSheet> {
   }
 
   Future<void> _pickDate() async {
-    final now = DateTime.now();
+    final today = DateUtils.dateOnly(DateTime.now());
+    final firstDate = widget.initialDraft == null
+        ? today
+        : DateTime(today.year - 1);
+    final lastDate = DateTime(today.year + 5);
+    final selectedDate = _targetDate ?? today;
     final picked = await showDatePicker(
       context: context,
-      initialDate: _targetDate ?? now,
-      firstDate: DateTime(now.year - 1),
-      lastDate: DateTime(now.year + 5),
+      initialDate: selectedDate.isBefore(firstDate)
+          ? firstDate
+          : selectedDate.isAfter(lastDate)
+          ? lastDate
+          : selectedDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
     );
-    if (picked != null) setState(() => _targetDate = picked);
+    if (mounted && picked != null) setState(() => _targetDate = picked);
   }
+
+  bool get _hasPastCreationDate =>
+      widget.initialDraft == null &&
+      (_targetDate?.isBefore(DateUtils.dateOnly(DateTime.now())) ?? false);
 
   void _submit() {
     setState(() => _touched = true);
@@ -84,7 +97,7 @@ class _ChecklistMetaSheetState extends State<ChecklistMetaSheet> {
     final date = _targetDateText.isEmpty
         ? checklistApiDate(DateTime.now())
         : _targetDateText;
-    if (name.isEmpty || widget.saving) return;
+    if (name.isEmpty || _hasPastCreationDate || widget.saving) return;
     widget.onSubmit(
       ChecklistDraft(name: name, targetDate: date, description: description),
     );
@@ -147,6 +160,16 @@ class _ChecklistMetaSheetState extends State<ChecklistMetaSheet> {
                 ),
                 const SizedBox(height: 14),
                 _DateField(text: _targetDateText, onTap: _pickDate),
+                if (_touched && _hasPastCreationDate)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      '请选择今天或之后的日期',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
                 const SizedBox(height: 14),
                 _SheetField(
                   controller: _descriptionController,

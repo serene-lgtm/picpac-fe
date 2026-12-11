@@ -6,13 +6,18 @@ class PasswordRequirements extends StatelessWidget {
     super.key,
     required this.value,
     this.panel = false,
+    this.highlightInvalid = false,
   });
   final String value;
   final bool panel;
+  final bool highlightInvalid;
 
   @override
   Widget build(BuildContext context) {
     final rules = PasswordRules(value);
+    final errorColor = highlightInvalid && value.isNotEmpty
+        ? const Color(0xFFCF4444)
+        : null;
     final strength = rules.strength;
     final color = switch (strength) {
       1 => const Color(0xFFFF5757),
@@ -65,17 +70,24 @@ class PasswordRequirements extends StatelessWidget {
               const SizedBox(height: 8),
               _Rule(
                 ok: rules.validLength,
+                errorColor: errorColor,
                 label: '长度 8～32 个字符（当前 ${value.length} 位）',
               ),
               _Rule(
                 ok: rules.allowedCharacters,
+                errorColor: errorColor,
                 label: r'仅限字母、数字及 _#!@$%^&*()+=-',
               ),
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 6),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Text(
                   '至少包含以下三种类型：',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF788487)),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color:
+                        (rules.categoryCount < 3 ? errorColor : null) ??
+                        const Color(0xFF788487),
+                  ),
                 ),
               ),
               Row(
@@ -107,9 +119,10 @@ class PasswordRequirements extends StatelessWidget {
 }
 
 class _Rule extends StatelessWidget {
-  const _Rule({required this.ok, required this.label});
+  const _Rule({required this.ok, required this.label, this.errorColor});
   final bool ok;
   final String label;
+  final Color? errorColor;
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
@@ -117,9 +130,11 @@ class _Rule extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(
-          Icons.check,
+          !ok && errorColor != null ? Icons.close : Icons.check,
           size: 16,
-          color: ok ? const Color(0xFF38AD83) : const Color(0xFFADB9B6),
+          color: ok
+              ? const Color(0xFF38AD83)
+              : errorColor ?? const Color(0xFFADB9B6),
         ),
         const SizedBox(width: 6),
         Expanded(
@@ -127,7 +142,9 @@ class _Rule extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 12,
-              color: ok ? const Color(0xFF38AD83) : const Color(0xFF899C97),
+              color: ok
+                  ? const Color(0xFF38AD83)
+                  : errorColor ?? const Color(0xFF899C97),
             ),
           ),
         ),

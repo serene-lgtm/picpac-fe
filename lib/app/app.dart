@@ -14,6 +14,7 @@ import '../features/launch_screen/presentation/pages/launch_screen_page.dart';
 import '../features/me/data/me_repository.dart';
 import '../features/me/presentation/pages/me_page.dart';
 import '../features/packs/data/pack_repository.dart';
+import '../shared/widgets/keyboard_dismiss_region.dart';
 import 'theme.dart';
 
 class PicpacApp extends StatefulWidget {
@@ -170,7 +171,7 @@ class _PicpacAppState extends State<PicpacApp> {
           onLogout: _handleLoggedOut,
           onPasswordChanged: _resetSession,
           phone: _session?.user.phone ?? '',
-          child: child ?? const SizedBox(),
+          child: KeyboardDismissRegion(child: child ?? const SizedBox()),
         );
       },
       home: !_launchFinished

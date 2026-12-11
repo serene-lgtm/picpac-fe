@@ -46,19 +46,25 @@ class _PacksPageState extends State<PacksPage> {
     await future;
   }
 
-  void _openCreatePack(BuildContext context) {
-    showModalBottomSheet<void>(
+  Future<void> _openCreatePack() async {
+    final name = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      useSafeArea: false,
+      useSafeArea: true,
+      enableDrag: false,
       barrierColor: Colors.black.withValues(alpha: 0.42),
       backgroundColor: Colors.transparent,
-      builder: (context) {
-        return CreatePackPage(
+      builder: (_) => const _CreatePackNameForm(),
+    );
+    if (name == null || !mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PackItemPickerPage(
+          packName: name,
           itemRepository: widget.itemRepository,
           packRepository: widget.packRepository,
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -172,9 +178,7 @@ class _PacksPageState extends State<PacksPage> {
                   ),
                 ),
               ),
-              ModuleFloatingAddButton(
-                onPressed: () => _openCreatePack(context),
-              ),
+              ModuleFloatingAddButton(onPressed: _openCreatePack),
             ],
           ),
         ),
