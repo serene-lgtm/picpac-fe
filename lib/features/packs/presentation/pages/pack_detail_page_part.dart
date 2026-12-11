@@ -114,6 +114,8 @@ class _PackDetailPageState extends State<PackDetailPage> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
+      enableDrag: false,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.42),
       builder: (context) {

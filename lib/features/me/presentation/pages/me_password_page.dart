@@ -171,6 +171,7 @@ class _MePasswordPageState extends State<MePasswordPage> {
                             padding: const EdgeInsets.symmetric(horizontal: 4),
                             child: PasswordRequirements(
                               value: _newPassword.text,
+                              highlightInvalid: true,
                             ),
                           ),
                           const SizedBox(height: 28),
@@ -189,8 +190,9 @@ class _MePasswordPageState extends State<MePasswordPage> {
                               child: Text(
                                 '两次输入的密码不一致',
                                 style: TextStyle(
-                                  color: meSubText,
+                                  color: Color(0xFFCF4444),
                                   fontSize: 12,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ),

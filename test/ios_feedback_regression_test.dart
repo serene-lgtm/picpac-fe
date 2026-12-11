@@ -8,6 +8,7 @@ import 'package:picpac_fe/features/items/data/item.dart';
 import 'package:picpac_fe/features/items/presentation/widgets/add_item_sheet.dart';
 import 'package:picpac_fe/features/me/presentation/widgets/me_profile_widgets.dart';
 import 'package:picpac_fe/shared/widgets/fullscreen_image.dart';
+import 'package:picpac_fe/shared/widgets/keyboard_dismiss_region.dart';
 
 class _RealHttp extends HttpOverrides {}
 
@@ -137,6 +138,84 @@ void main() {
     expect(saved, isTrue);
     expect(tester.testTextInput.isVisible, isFalse);
   });
+
+  testWidgets(
+    'item sheet Done and blank taps dismiss the keyboard',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(430, 932);
+      addTearDown(tester.view.reset);
+      var saves = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => KeyboardDismissRegion(child: child!),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  builder: (context) => AddItemSheet(
+                    initialItem: const Item(
+                      id: 'i',
+                      name: '充电器',
+                      categoryId: 'c',
+                    ),
+                    categories: const [
+                      ItemCategory(id: 'c', key: 'electronics', name: '电子设备'),
+                    ],
+                    popOnSubmit: false,
+                    onSubmit: (name, category, description, photos) async {
+                      saves++;
+                      return Item(id: 'i', name: name);
+                    },
+                  ),
+                ),
+                child: const Text('打开表单'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('打开表单'));
+      await tester.pumpAndSettle();
+      final fields = find.byType(TextFormField);
+      for (final field in [fields.first, fields.last]) {
+        await tester.showKeyboard(field);
+        final editable = find.descendant(
+          of: field,
+          matching: find.byType(EditableText),
+        );
+        expect(
+          tester.widget<EditableText>(editable).textInputAction,
+          TextInputAction.done,
+        );
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pump();
+        expect(tester.testTextInput.isVisible, isFalse);
+      }
+
+      await tester.enterText(fields.first, '旅行充电器');
+      await tester.tap(fields.last);
+      await tester.pump();
+      final description = tester.widget<EditableText>(
+        find.descendant(of: fields.last, matching: find.byType(EditableText)),
+      );
+      expect(description.focusNode.hasFocus, isTrue);
+      expect(tester.testTextInput.isVisible, isTrue);
+      await tester.enterText(fields.last, '带 USB-C 接口');
+      await tester.tapAt(tester.getCenter(find.text('添加物品')));
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isFalse);
+      expect(find.text('旅行充电器'), findsOneWidget);
+      expect(find.text('带 USB-C 接口'), findsOneWidget);
+      await tester.showKeyboard(fields.last);
+      await tester.tap(find.text('保存'));
+      await tester.pumpAndSettle();
+      expect(saves, 1);
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.iOS}),
+  );
   testWidgets('gallery starts on selected photo and can swipe', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(

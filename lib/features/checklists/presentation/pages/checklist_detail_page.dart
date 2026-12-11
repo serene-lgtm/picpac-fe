@@ -306,6 +306,7 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
         _savingMetadata = false;
       });
       Navigator.of(context).pop();
+      _showSuccess('修改成功');
     } finally {
       if (mounted) setState(() => _savingMetadata = false);
     }
