@@ -113,6 +113,7 @@ class _PackSearchFieldState extends State<_PackSearchField> {
       height: 52,
       child: TextField(
         controller: widget.controller,
+        textInputAction: TextInputAction.search,
         onChanged: (_) => widget.onChanged(),
         decoration: InputDecoration(
           prefixIcon: const Icon(

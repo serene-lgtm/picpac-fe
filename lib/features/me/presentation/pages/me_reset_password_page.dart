@@ -234,6 +234,7 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
                         TextField(
                           key: const ValueKey('reset-phone'),
                           controller: _phone,
+                          textInputAction: TextInputAction.done,
                           enabled: !_saving && !_sending,
                           keyboardType: TextInputType.phone,
                           onChanged: (_) {
@@ -249,6 +250,7 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
                       TextField(
                         key: const ValueKey('reset-code'),
                         controller: _code,
+                        textInputAction: TextInputAction.done,
                         enabled: !_saving,
                         keyboardType: TextInputType.number,
                         autofillHints: const [AutofillHints.oneTimeCode],

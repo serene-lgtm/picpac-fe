@@ -217,6 +217,9 @@ class _SheetField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextField(
       controller: controller,
+      textInputAction: maxLines == 1
+          ? TextInputAction.done
+          : TextInputAction.newline,
       minLines: minLines,
       maxLines: maxLines,
       maxLength: maxLength,

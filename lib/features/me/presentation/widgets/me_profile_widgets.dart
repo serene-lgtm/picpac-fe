@@ -200,6 +200,7 @@ class MeProfileInfoCard extends StatelessWidget {
                 Expanded(
                   child: TextField(
                     controller: usernameController,
+                    textInputAction: TextInputAction.done,
                     onChanged: (_) => onChanged(),
                     textAlign: TextAlign.right,
                     maxLength: 32,
