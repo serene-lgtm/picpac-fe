@@ -984,6 +984,7 @@ class _CategoryPickerMenu extends StatelessWidget {
               height: 40,
               child: TextField(
                 controller: searchController,
+                textInputAction: TextInputAction.search,
                 autofocus: true,
                 onChanged: onSearchChanged,
                 decoration: InputDecoration(

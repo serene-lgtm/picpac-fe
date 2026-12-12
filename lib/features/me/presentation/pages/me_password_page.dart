@@ -140,6 +140,7 @@ class _MePasswordPageState extends State<MePasswordPage> {
                             _label('确认当前账号手机号'),
                             TextField(
                               controller: _phone,
+                              textInputAction: TextInputAction.done,
                               enabled: !_saving,
                               keyboardType: TextInputType.phone,
                               onChanged: (_) => setState(() {}),

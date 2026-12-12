@@ -249,6 +249,7 @@ class _LoginPageState extends State<LoginPage> {
                           ] else
                             TextField(
                               controller: _codeController,
+                              textInputAction: TextInputAction.done,
                               enabled: !_submitting,
                               keyboardType: TextInputType.number,
                               autofillHints: const [AutofillHints.oneTimeCode],

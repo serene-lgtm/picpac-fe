@@ -171,6 +171,7 @@ class _PackSearchInput extends StatelessWidget {
       height: 52,
       child: TextField(
         controller: controller,
+        textInputAction: TextInputAction.search,
         onChanged: (_) => onChanged(),
         decoration: InputDecoration(
           prefixIcon: const Icon(
