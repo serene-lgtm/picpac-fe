@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:picpac_fe/app/theme.dart';
+import 'package:picpac_fe/shared/widgets/keyboard_dismiss_region.dart';
 import 'package:picpac_fe/core/network/api_exception.dart';
 import 'package:picpac_fe/features/auth/data/auth_repository.dart';
 import 'package:picpac_fe/features/auth/presentation/pages/login_page.dart';
@@ -173,6 +174,45 @@ void main() {
     await icons.load();
   });
   testWidgets(
+    'iPhone number pad moves to code and submits valid login once',
+    (tester) async {
+      size(tester);
+      addTearDown(tester.view.resetViewInsets);
+      final auth = _Auth();
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => KeyboardDismissRegion(child: child!),
+          home: LoginPage(authRepository: auth, onLogin: (_) {}),
+        ),
+      );
+      final fields = find.byType(TextField);
+      await tester.enterText(fields.first, '13800138000');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('下一项'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widgetList<EditableText>(find.byType(EditableText))
+            .last
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
+      expect(auth.sendCalls, 0);
+      expect(auth.codeCalls, 0);
+      await tester.enterText(fields.last, '123456');
+      await tester.pump();
+      await tester.tap(find.text('前往'));
+      await tester.pumpAndSettle();
+      expect(auth.codeCalls, 1);
+      expect(tester.testTextInput.isVisible, isFalse);
+      expect(find.text('前往'), findsNothing);
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.iOS}),
+  );
+
+  testWidgets(
     'login tabs, valid phone gate, password login and code registration',
     (tester) async {
       size(tester);
@@ -201,6 +241,7 @@ void main() {
       await tester.tap(find.text('获取验证码'));
       await tester.pumpAndSettle();
       expect(auth.sendCalls, 1);
+      expect(find.text('验证码已发送'), findsOneWidget);
       await tester.tap(find.text('密码登录'));
       await tester.pumpAndSettle();
       await capture(tester, 'login-password');
@@ -292,6 +333,20 @@ void main() {
       final newIndex = isSetup ? 0 : 1;
       await tester.enterText(passwordField(newIndex), 'abc123ABC');
       await tester.pump();
+      expect(
+        tester.widget<TextField>(passwordField(newIndex)).textInputAction,
+        TextInputAction.next,
+      );
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await tester.pump();
+      expect(
+        tester
+            .widgetList<EditableText>(find.byType(EditableText))
+            .last
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
       await tester.enterText(passwordField(newIndex + 1), 'different');
       await tester.pump();
       expect(find.text('两次输入的密码不一致'), findsOneWidget);
@@ -304,6 +359,10 @@ void main() {
       );
       await tester.enterText(passwordField(newIndex + 1), 'abc123ABC');
       await tester.pump();
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(tester.testTextInput.isVisible, isFalse);
+      expect(repository.password, isNull);
       await tester.ensureVisible(find.text('确认修改'));
       await tester.tap(find.text('确认修改'));
       await tester.pump();

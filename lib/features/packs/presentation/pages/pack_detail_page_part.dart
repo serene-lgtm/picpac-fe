@@ -24,11 +24,11 @@ class _PackDetailPageState extends State<PackDetailPage> {
   late Pack _pack;
   late Future<Pack> _packFuture;
   late List<Item> _packItems;
-  bool _showSuccessBanner = false;
-  String _successMessage = '添加成功';
-  Timer? _successTimer;
   bool _updatingName = false;
   bool _deleting = false;
+  bool _removeMode = false;
+  bool _removingItems = false;
+  final _selectedForRemoval = <String>{};
   final _searchController = TextEditingController();
   String _searchQuery = '';
 
@@ -37,38 +37,34 @@ class _PackDetailPageState extends State<PackDetailPage> {
     super.initState();
     _pack = widget.pack;
     _packItems = widget.items;
-    _packFuture = _loadPack();
+    _packFuture = _loadPack(knownItems: widget.items);
     if (widget.showSuccessBanner) {
-      _showSuccessBanner = true;
-      _successMessage = '添加成功';
-      _successTimer = Timer(const Duration(seconds: 2), () {
-        if (!mounted) return;
-        setState(() => _showSuccessBanner = false);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) AppToast.show(context, '添加成功', success: true);
       });
     }
   }
 
-  Future<Pack> _loadPack() async {
+  Future<Pack> _loadPack({List<Item> knownItems = const []}) async {
+    final previous = _pack;
     final pack = await widget.packRepository.getPack(widget.pack.id);
-    final items = await _loadPackItems(pack);
-    if (mounted) {
+    final items = await _loadPackItems(pack, knownItems);
+    if (mounted && identical(_pack, previous)) {
       setState(() {
         _pack = pack;
         _packItems = items;
+        _selectedForRemoval.retainAll(pack.items);
       });
-    } else {
-      _pack = pack;
-      _packItems = items;
     }
     return pack;
   }
 
-  Future<List<Item>> _loadPackItems(Pack pack) async {
-    if (widget.items.isNotEmpty) return widget.items;
-    if (pack.items.isEmpty) return const [];
-
-    final allItems = await widget.itemRepository.listItems();
-    final itemById = {for (final item in allItems) item.id: item};
+  Future<List<Item>> _loadPackItems(Pack pack, List<Item> knownItems) async {
+    final itemById = {for (final item in knownItems) item.id: item};
+    if (!pack.items.every(itemById.containsKey)) {
+      final allItems = await widget.itemRepository.listItems();
+      itemById.addEntries(allItems.map((item) => MapEntry(item.id, item)));
+    }
     return pack.items
         .map((id) => itemById[id])
         .whereType<Item>()
@@ -77,7 +73,6 @@ class _PackDetailPageState extends State<PackDetailPage> {
 
   @override
   void dispose() {
-    _successTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -121,33 +116,34 @@ class _PackDetailPageState extends State<PackDetailPage> {
       builder: (context) {
         return _EditPackNameSheet(
           initialName: _pack.name,
-          saving: _updatingName,
           onSave: _updatePackName,
         );
       },
     );
   }
 
-  Future<void> _updatePackName(String name) async {
+  Future<bool> _updatePackName(String name) async {
     final trimmed = name.trim();
-    if (!_isValidPackName(trimmed) || _updatingName) return;
-    setState(() => _updatingName = true);
+    if (!_isValidPackName(trimmed) || _updatingName) return false;
+    _updatingName = true;
     try {
       final updated = await widget.packRepository.updatePackProfile(
         packId: _pack.id,
         name: trimmed,
         description: _pack.description,
       );
-      if (!mounted) return;
+      if (!mounted) return false;
       setState(() {
         _pack = updated;
         _packFuture = Future.value(updated);
-        _updatingName = false;
       });
-      Navigator.of(context).pop();
+      AppToast.show(context, '修改成功', success: true);
+      return true;
     } catch (_) {
-      if (!mounted) return;
-      setState(() => _updatingName = false);
+      if (mounted) AppToast.show(context, '保存失败，请稍后重试');
+      return false;
+    } finally {
+      _updatingName = false;
     }
   }
 
@@ -163,12 +159,14 @@ class _PackDetailPageState extends State<PackDetailPage> {
     try {
       await widget.packRepository.deletePack(_pack.id);
       if (!mounted) return;
+      AppToast.show(context, '删除成功', success: true);
       Navigator.of(context)
         ..pop()
         ..pop();
     } catch (_) {
       if (!mounted) return;
       setState(() => _deleting = false);
+      AppToast.show(context, '删除失败，请稍后重试');
     }
   }
 
@@ -186,8 +184,10 @@ class _PackDetailPageState extends State<PackDetailPage> {
   }
 
   Future<void> _openAddItems() async {
+    FocusScope.of(context).unfocus();
     final result = await Navigator.of(context).push<_PackItemsEditResult>(
-      MaterialPageRoute<_PackItemsEditResult>(
+      CupertinoPageRoute<_PackItemsEditResult>(
+        fullscreenDialog: true,
         builder: (context) => PackItemPickerPage(
           packName: _pack.name,
           itemRepository: widget.itemRepository,
@@ -198,37 +198,67 @@ class _PackDetailPageState extends State<PackDetailPage> {
       ),
     );
     if (result == null || !mounted) return;
-    _applyItemsEditResult(result);
-  }
-
-  Future<void> _openRemoveItems() async {
-    if (_packItems.isEmpty) return;
-    final result = await Navigator.of(context).push<_PackItemsEditResult>(
-      MaterialPageRoute<_PackItemsEditResult>(
-        builder: (context) => _PackRemoveItemsPage(
-          pack: _pack,
-          items: _packItems,
-          packRepository: widget.packRepository,
-        ),
-      ),
-    );
-    if (result == null || !mounted) return;
-    _applyItemsEditResult(result);
-  }
-
-  void _applyItemsEditResult(_PackItemsEditResult result) {
-    _successTimer?.cancel();
     setState(() {
       _pack = result.pack;
       _packItems = result.items;
       _packFuture = Future.value(result.pack);
-      _successMessage = result.message;
-      _showSuccessBanner = true;
     });
-    _successTimer = Timer(const Duration(seconds: 2), () {
+    AppToast.show(context, '添加成功', success: true);
+  }
+
+  void _enterRemoveMode() {
+    if (_packItems.isEmpty) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _removeMode = true);
+  }
+
+  void _cancelRemoveMode() {
+    if (_removingItems) return;
+    setState(() {
+      _removeMode = false;
+      _selectedForRemoval.clear();
+    });
+  }
+
+  void _toggleRemoveSelection(String id) {
+    if (_removingItems) return;
+    setState(() {
+      if (!_selectedForRemoval.add(id)) _selectedForRemoval.remove(id);
+    });
+  }
+
+  Future<void> _removeSelectedItems() async {
+    if (_selectedForRemoval.isEmpty || _removingItems) return;
+    final shouldRemove = await _showPackDeleteDialog(
+      context: context,
+      title: '确认移除所选物品吗？',
+      confirmLabel: '移除',
+    );
+    if (!mounted || shouldRemove != true || _selectedForRemoval.isEmpty) return;
+    final selectedIds = _selectedForRemoval.toList(growable: false);
+    setState(() => _removingItems = true);
+    try {
+      final updated = await widget.packRepository.removePackItems(
+        packId: _pack.id,
+        itemIds: selectedIds,
+      );
       if (!mounted) return;
-      setState(() => _showSuccessBanner = false);
-    });
+      final remainingIds = updated.items.toSet();
+      setState(() {
+        _pack = updated;
+        _packFuture = Future.value(updated);
+        _packItems = _packItems
+            .where((item) => remainingIds.contains(item.id))
+            .toList();
+        _removeMode = false;
+        _selectedForRemoval.clear();
+      });
+      AppToast.show(context, '移除成功', success: true);
+    } catch (_) {
+      if (mounted) AppToast.show(context, '移除失败，请稍后重试');
+    } finally {
+      if (mounted) setState(() => _removingItems = false);
+    }
   }
 
   List<Item> get _visiblePackItems {
@@ -243,7 +273,7 @@ class _PackDetailPageState extends State<PackDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
+    final page = AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: const Color(0xFFA7E399),
@@ -255,9 +285,11 @@ class _PackDetailPageState extends State<PackDetailPage> {
                   _PackTopBar(
                     title: _pack.name,
                     leading: Icons.chevron_left_rounded,
-                    onLeadingTap: () => Navigator.of(context).pop(),
+                    onLeadingTap: _removeMode
+                        ? _cancelRemoveMode
+                        : () => Navigator.of(context).pop(),
                     trailing: Icons.more_horiz,
-                    onTrailingTap: _openMoreActions,
+                    onTrailingTap: _removeMode ? null : _openMoreActions,
                   ),
                   Expanded(
                     child: FutureBuilder<Pack>(
@@ -295,7 +327,14 @@ class _PackDetailPageState extends State<PackDetailPage> {
                                     item: item,
                                     name: item.name,
                                     description: item.description,
-                                    onTap: () => _openItemDetail(item),
+                                    selectedForRemoval: _removeMode
+                                        ? _selectedForRemoval.contains(item.id)
+                                        : null,
+                                    onTap: _removingItems
+                                        ? null
+                                        : _removeMode
+                                        ? () => _toggleRemoveSelection(item.id)
+                                        : () => _openItemDetail(item),
                                   ),
                                 ),
                               ),
@@ -319,26 +358,33 @@ class _PackDetailPageState extends State<PackDetailPage> {
                 right: 0,
                 bottom: 0,
                 child: _PackDetailBottomActions(
-                  onAdd: _openAddItems,
-                  onRemove: _openRemoveItems,
-                ),
-              ),
-              Positioned(
-                left: 40,
-                right: 40,
-                bottom: 402,
-                child: IgnorePointer(
-                  child: AnimatedOpacity(
-                    opacity: _showSuccessBanner ? 1 : 0,
-                    duration: const Duration(milliseconds: 180),
-                    child: _PackSuccessBanner(message: _successMessage),
-                  ),
+                  leftLabel: _removeMode ? '取消' : '添加',
+                  rightLabel: _removeMode
+                      ? (_removingItems ? '移除中…' : '确认移除')
+                      : '移除',
+                  onLeft: _removingItems
+                      ? null
+                      : _removeMode
+                      ? _cancelRemoveMode
+                      : _openAddItems,
+                  onRight: _removeMode
+                      ? (_selectedForRemoval.isEmpty || _removingItems
+                            ? null
+                            : _removeSelectedItems)
+                      : (_packItems.isEmpty ? null : _enterRemoveMode),
                 ),
               ),
             ],
           ),
         ),
       ),
+    );
+    return PopScope(
+      canPop: !_removeMode,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _removeMode) _cancelRemoveMode();
+      },
+      child: page,
     );
   }
 }

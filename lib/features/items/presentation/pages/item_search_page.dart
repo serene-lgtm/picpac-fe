@@ -1,9 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../shared/widgets/search_pill_field.dart';
+import '../../../../shared/widgets/debounced_search_controller.dart';
 import '../../../../shared/widgets/search_empty_state.dart';
 import '../../data/item.dart';
 import '../../data/item_repository.dart';
@@ -21,30 +20,20 @@ class ItemSearchPage extends StatefulWidget {
 }
 
 class _ItemSearchPageState extends State<ItemSearchPage> {
-  final _controller = TextEditingController();
-  Timer? _debounce;
+  late final _controller = DebouncedSearchController(_search);
   Future<List<Item>>? _resultsFuture;
-  String _query = '';
 
   @override
   void dispose() {
-    _debounce?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
-  void _onQueryChanged(String value) {
-    setState(() {});
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 260), () {
-      final query = value.trim();
-      if (!mounted || query == _query) return;
-      setState(() {
-        _query = query;
-        _resultsFuture = query.isEmpty
-            ? null
-            : widget.itemRepository.listItems(q: query);
-      });
+  void _search(String query) {
+    setState(() {
+      _resultsFuture = query.isEmpty
+          ? null
+          : widget.itemRepository.listItems(q: query);
     });
   }
 
@@ -91,14 +80,10 @@ class _ItemSearchPageState extends State<ItemSearchPage> {
                       ),
                       const SizedBox(width: 8),
                       Expanded(
-                        child: SearchPillField(
+                        child: SearchPillField.debounced(
                           controller: _controller,
                           autofocus: true,
-                          onChanged: _onQueryChanged,
-                          onClear: () {
-                            _controller.clear();
-                            _onQueryChanged('');
-                          },
+                          hintText: '请输入关键词',
                         ),
                       ),
                     ],
@@ -115,7 +100,7 @@ class _ItemSearchPageState extends State<ItemSearchPage> {
 
   Widget _buildBody() {
     final future = _resultsFuture;
-    if (_query.isEmpty || future == null) return const _SearchInitialState();
+    if (future == null) return const _SearchInitialState();
     return FutureBuilder<List<Item>>(
       future: future,
       builder: (context, snapshot) {
@@ -127,12 +112,7 @@ class _ItemSearchPageState extends State<ItemSearchPage> {
         if (snapshot.hasError) {
           return ItemErrorState(
             message: snapshot.error.toString(),
-            onRetry: () async {
-              setState(() {
-                _resultsFuture = widget.itemRepository.listItems(q: _query);
-              });
-              await _resultsFuture;
-            },
+            onRetry: () async => _controller.refresh(),
           );
         }
         final items = snapshot.data ?? const <Item>[];

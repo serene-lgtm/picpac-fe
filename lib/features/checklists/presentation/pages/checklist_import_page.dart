@@ -1,8 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../shared/widgets/app_toast.dart';
 import '../../../items/data/item.dart';
 import '../../../items/data/item_repository.dart';
 import '../../../packs/data/pack.dart';
@@ -13,7 +12,9 @@ import '../widgets/checklist_common_widgets.dart';
 import '../widgets/checklist_import_widgets.dart';
 import '../widgets/checklist_list_widgets.dart';
 import '../widgets/checklist_meta_sheet.dart';
+import '../../../../shared/widgets/debounced_search_controller.dart';
 import '../../../../shared/widgets/search_empty_state.dart';
+import '../../../../shared/widgets/search_pill_field.dart';
 import 'checklist_detail_page.dart';
 
 class ChecklistImportPage extends StatefulWidget {
@@ -48,14 +49,13 @@ class ChecklistImportPage extends StatefulWidget {
 }
 
 class _ChecklistImportPageState extends State<ChecklistImportPage> {
-  final _searchController = TextEditingController();
+  late final _searchController = DebouncedSearchController(_search);
   final Set<String> _selectedItemIds = {};
   final Set<String> _expandedPackIds = {};
   ChecklistImportMode _mode = ChecklistImportMode.item;
   late Future<List<Item>> _itemsFuture;
   late Future<List<Pack>> _packsFuture;
   late Future<List<Item>> _allItemsFuture;
-  Timer? _searchTimer;
   bool _submitting = false;
   String? _error;
 
@@ -70,7 +70,6 @@ class _ChecklistImportPageState extends State<ChecklistImportPage> {
 
   @override
   void dispose() {
-    _searchTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }
@@ -87,29 +86,21 @@ class _ChecklistImportPageState extends State<ChecklistImportPage> {
     return _selectedItemIds.difference(widget.initialSelectedIds).isNotEmpty;
   }
 
-  void _search() {
-    _searchTimer?.cancel();
-    _searchTimer = Timer(const Duration(milliseconds: 260), () {
-      final q = _searchController.text.trim();
-      setState(() {
-        if (_mode == ChecklistImportMode.item) {
-          _itemsFuture = widget.itemRepository.listItems(
-            q: q.isEmpty ? null : q,
-          );
-        } else {
-          _packsFuture = widget.packRepository.listPacks(
-            q: q.isEmpty ? null : q,
-          );
-        }
-      });
+  void _search(String query) {
+    final q = query.isEmpty ? null : query;
+    setState(() {
+      if (_mode == ChecklistImportMode.item) {
+        _itemsFuture = widget.itemRepository.listItems(q: q);
+      } else {
+        _packsFuture = widget.packRepository.listPacks(q: q);
+      }
     });
   }
 
   void _setMode(ChecklistImportMode mode) {
     if (_mode == mode) return;
-    _searchController.clear();
     setState(() => _mode = mode);
-    _search();
+    _searchController.resetScope();
   }
 
   void _toggleItem(String itemId) {
@@ -176,6 +167,7 @@ class _ChecklistImportPageState extends State<ChecklistImportPage> {
           ),
         );
       } else {
+        AppToast.show(context, '添加成功', success: true);
         Navigator.of(context).pop(checklist);
       }
     } catch (error) {
@@ -227,10 +219,7 @@ class _ChecklistImportPageState extends State<ChecklistImportPage> {
               children: [
                 ChecklistImportTabs(mode: _mode, onChanged: _setMode),
                 const SizedBox(height: 16),
-                ChecklistImportSearch(
-                  controller: _searchController,
-                  onChanged: _search,
-                ),
+                SearchPillField.debounced(controller: _searchController),
                 const SizedBox(height: 18),
                 if (_mode == ChecklistImportMode.item)
                   _buildItems()
@@ -268,9 +257,7 @@ class _ChecklistImportPageState extends State<ChecklistImportPage> {
         if (snapshot.hasError && items.isEmpty) {
           return ChecklistErrorView(
             message: snapshot.error.toString(),
-            onRetry: () => setState(
-              () => _itemsFuture = widget.itemRepository.listItems(),
-            ),
+            onRetry: _searchController.refresh,
           );
         }
         if (items.isEmpty && _searchController.text.trim().isNotEmpty) {
@@ -311,9 +298,7 @@ class _ChecklistImportPageState extends State<ChecklistImportPage> {
         if (snapshot.hasError && packs.isEmpty) {
           return ChecklistErrorView(
             message: snapshot.error.toString(),
-            onRetry: () => setState(
-              () => _packsFuture = widget.packRepository.listPacks(),
-            ),
+            onRetry: _searchController.refresh,
           );
         }
         if (packs.isEmpty && _searchController.text.trim().isNotEmpty) {

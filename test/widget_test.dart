@@ -5,6 +5,7 @@ import 'package:picpac_fe/app/theme.dart';
 import 'package:picpac_fe/core/network/api_client.dart';
 import 'package:picpac_fe/features/checklists/data/checklist.dart';
 import 'package:picpac_fe/features/checklists/data/checklist_repository.dart';
+import 'package:picpac_fe/features/checklists/presentation/pages/checklist_import_page.dart';
 import 'package:picpac_fe/features/items/data/item.dart';
 import 'package:picpac_fe/features/items/data/item_repository.dart';
 import 'package:picpac_fe/features/items/presentation/pages/items_page.dart';
@@ -13,9 +14,86 @@ import 'package:picpac_fe/features/me/data/me_repository.dart';
 import 'package:picpac_fe/features/packs/data/pack.dart';
 import 'package:picpac_fe/features/packs/data/pack_repository.dart';
 import 'package:picpac_fe/features/packs/presentation/pages/create_pack_page.dart';
+import 'package:picpac_fe/shared/widgets/app_toast.dart';
 import 'package:picpac_fe/shared/widgets/module_floating_add_button.dart';
 
 void main() {
+  testWidgets('item creation confirms success even if list refresh fails', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(430, 932);
+    addTearDown(tester.view.reset);
+    final items = _FakeItemRepository(initialItems: const []);
+    await tester.pumpWidget(_buildItemsPage(itemRepository: items));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ModuleFloatingAddButton),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('逐一添加'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, '旅行充电器');
+    await tester.tap(find.text('分类 *'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('电子产品').last);
+    await tester.pumpAndSettle();
+
+    items.failList = true;
+    await tester.ensureVisible(find.text('保存'));
+    await tester.tap(find.text('保存'));
+    await tester.pumpAndSettle();
+    expect(find.text('查看物品'), findsOneWidget);
+    expect(find.text('旅行充电器'), findsOneWidget);
+    expect(find.text('添加成功'), findsOneWidget);
+    await tester.pump(AppToast.duration);
+    expect(find.byType(AppToast), findsNothing);
+  });
+
+  testWidgets(
+    'checklist import confirms the write before refreshing the detail',
+    (tester) async {
+      final items = _FakeItemRepository(
+        initialItems: const [Item(id: 'item-1', name: '护照')],
+      );
+      final checklists = _FakeChecklistRepository();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => Navigator.of(context).push<Checklist>(
+                  MaterialPageRoute<Checklist>(
+                    builder: (_) => ChecklistImportPage.add(
+                      checklistId: 'checklist-1',
+                      checklistRepository: checklists,
+                      itemRepository: items,
+                      packRepository: _FakePackRepository(),
+                    ),
+                  ),
+                ),
+                child: const Text('打开导入'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('打开导入'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('护照'));
+      await tester.pump();
+      await tester.tap(find.text('添加'));
+      await tester.pumpAndSettle();
+      expect(find.text('打开导入'), findsOneWidget);
+      expect(find.text('添加成功'), findsOneWidget);
+      await tester.pump(AppToast.duration);
+      expect(find.byType(AppToast), findsNothing);
+    },
+  );
+
   testWidgets(
     'pack name stays above the iPhone keyboard and opens the picker',
     (tester) async {
@@ -164,6 +242,7 @@ class _FakeItemRepository implements ItemRepository {
     : _items = initialItems;
 
   List<Item> _items;
+  bool failList = false;
   static const _categories = [
     ItemCategory(id: 'category-1', key: 'electronics', name: '电子产品'),
     ItemCategory(id: 'category-2', key: 'other', name: '其他'),
@@ -239,6 +318,7 @@ class _FakeItemRepository implements ItemRepository {
     String? q,
     String? categoryId,
   }) async {
+    if (failList) throw StateError('List refresh failed');
     final categoryItems = categoryId == null || categoryId.isEmpty
         ? _items
         : _items

@@ -37,7 +37,6 @@ class MePage extends StatefulWidget {
 class _MePageState extends State<MePage> {
   Future<_MeDashboardData>? _dashboardFuture;
   MeUser? _cachedUser;
-  String? _toastMessage;
 
   @override
   void initState() {
@@ -80,15 +79,9 @@ class _MePageState extends State<MePage> {
     if (!mounted || updated == null) return;
     setState(() {
       _cachedUser = updated;
-      _toastMessage = '修改成功';
       _dashboardFuture = (_dashboardFuture ?? _loadDashboard()).then(
         (data) => data.copyWith(user: updated),
       );
-    });
-    Future<void>.delayed(const Duration(seconds: 2), () {
-      if (mounted && _toastMessage == '修改成功') {
-        setState(() => _toastMessage = null);
-      }
     });
   }
 
@@ -182,7 +175,6 @@ class _MePageState extends State<MePage> {
             onSettingsTap: _openSettings,
             onProfileTap: _openProfile,
             onTabSelected: _handleTabSelected,
-            toastMessage: _toastMessage,
           );
         },
       ),
@@ -206,7 +198,6 @@ class _MeDashboardView extends StatelessWidget {
     required this.onSettingsTap,
     required this.onProfileTap,
     required this.onTabSelected,
-    required this.toastMessage,
   });
 
   final _MeDashboardData data;
@@ -214,7 +205,6 @@ class _MeDashboardView extends StatelessWidget {
   final VoidCallback onSettingsTap;
   final VoidCallback onProfileTap;
   final ValueChanged<BottomTab> onTabSelected;
-  final String? toastMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -263,7 +253,6 @@ class _MeDashboardView extends StatelessWidget {
             ),
           ),
         ),
-        if (toastMessage != null) MeSuccessToast(message: toastMessage!),
       ],
     );
   }

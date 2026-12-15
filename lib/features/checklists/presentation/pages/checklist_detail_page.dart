@@ -1,8 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../shared/widgets/app_toast.dart';
 import '../../../items/data/item.dart';
 import '../../../items/data/item_repository.dart';
 import '../../../items/presentation/widgets/item_detail_sheet.dart';
@@ -44,22 +43,20 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
   final Set<String> _removeIds = {};
   bool _removeMode = false;
   bool _savingMetadata = false;
-  bool _showSuccessBanner = false;
-  String _successMessage = '添加成功';
-  Timer? _successTimer;
-
   @override
   void initState() {
     super.initState();
     _checklist = widget.checklist;
     _checklistFuture = _load();
-    if (widget.showSuccessBanner) _showSuccess();
+    if (widget.showSuccessBanner) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showSuccess();
+      });
+    }
   }
 
-  @override
-  void dispose() {
-    _successTimer?.cancel();
-    super.dispose();
+  void _showSuccess([String message = '添加成功']) {
+    AppToast.show(context, message, success: true);
   }
 
   Future<Checklist> _load() async {
@@ -102,17 +99,6 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
     return itemsById;
   }
 
-  void _showSuccess([String message = '添加成功']) {
-    _successTimer?.cancel();
-    setState(() {
-      _successMessage = message;
-      _showSuccessBanner = true;
-    });
-    _successTimer = Timer(const Duration(seconds: 2), () {
-      if (mounted) setState(() => _showSuccessBanner = false);
-    });
-  }
-
   Future<void> _toggleLine(ChecklistLineItem line) async {
     if (_removeMode || _updatingIds.contains(line.id)) return;
     setState(() => _updatingIds.add(line.id));
@@ -126,17 +112,12 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
       setState(() {
         _checklist = updated;
         _checklistFuture = Future.value(updated);
-        _updatingIds.remove(line.id);
       });
-      unawaited(_refreshItemsById());
+    } catch (_) {
+      if (mounted) AppToast.show(context, '更新勾选状态失败，请重试');
     } finally {
       if (mounted) setState(() => _updatingIds.remove(line.id));
     }
-  }
-
-  Future<void> _refreshItemsById() async {
-    final itemsById = await _loadItemsById();
-    if (mounted) setState(() => _itemsById = itemsById);
   }
 
   void _toggleRemoveLine(ChecklistLineItem line) {
@@ -211,14 +192,18 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
       ),
     );
     if (result == null || !mounted) return;
-    final itemsById = await _loadItemsById();
-    if (!mounted) return;
     setState(() {
       _checklist = result;
       _checklistFuture = Future.value(result);
-      _itemsById = itemsById;
     });
-    _showSuccess();
+    try {
+      final itemsById = await _loadItemsById(result);
+      if (mounted && identical(_checklist, result)) {
+        setState(() => _itemsById = itemsById);
+      }
+    } catch (_) {
+      // The saved rows can display their names from the checklist snapshots.
+    }
   }
 
   Future<void> _removeSelected() async {
@@ -236,19 +221,23 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
       builder: (_) =>
           const DeleteChecklistDialog(title: '确认移除选中物品吗？', confirmLabel: '移除'),
     );
-    if (shouldRemove != true) return;
-    final updated = await widget.checklistRepository.removeLineItems(
-      checklistId: _checklist.id,
-      lineItemIds: _removeIds.toList(growable: false),
-    );
-    if (!mounted) return;
-    setState(() {
-      _checklist = updated;
-      _checklistFuture = Future.value(updated);
-      _removeMode = false;
-      _removeIds.clear();
-    });
-    _showSuccess('移除成功');
+    if (shouldRemove != true || !mounted) return;
+    try {
+      final updated = await widget.checklistRepository.removeLineItems(
+        checklistId: _checklist.id,
+        lineItemIds: _removeIds.toList(growable: false),
+      );
+      if (!mounted) return;
+      setState(() {
+        _checklist = updated;
+        _checklistFuture = Future.value(updated);
+        _removeMode = false;
+        _removeIds.clear();
+      });
+      _showSuccess('移除成功');
+    } catch (_) {
+      if (mounted) AppToast.show(context, '移除失败，请稍后重试');
+    }
   }
 
   void _openMoreActions() {
@@ -307,6 +296,8 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
       });
       Navigator.of(context).pop();
       _showSuccess('修改成功');
+    } catch (_) {
+      if (mounted) AppToast.show(context, '保存失败，请稍后重试');
     } finally {
       if (mounted) setState(() => _savingMetadata = false);
     }
@@ -318,9 +309,15 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
       barrierColor: Colors.black.withValues(alpha: 0.38),
       builder: (_) => const DeleteChecklistDialog(),
     );
-    if (shouldDelete != true) return;
-    await widget.checklistRepository.deleteChecklist(_checklist.id);
-    if (mounted) Navigator.of(context).pop();
+    if (shouldDelete != true || !mounted) return;
+    try {
+      await widget.checklistRepository.deleteChecklist(_checklist.id);
+      if (!mounted) return;
+      AppToast.show(context, '删除成功', success: true);
+      Navigator.of(context).pop();
+    } catch (_) {
+      if (mounted) AppToast.show(context, '删除失败，请稍后重试');
+    }
   }
 
   @override
@@ -341,15 +338,6 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
                 })
               : _addItems,
           onRight: _removeSelected,
-        ),
-        floating: Center(
-          child: IgnorePointer(
-            child: AnimatedOpacity(
-              opacity: _showSuccessBanner ? 1 : 0,
-              duration: const Duration(milliseconds: 180),
-              child: ChecklistSuccessToast(message: _successMessage),
-            ),
-          ),
         ),
         children: [
           ChecklistTopBar(

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../shared/widgets/app_toast.dart';
 import '../../data/item.dart';
 import '../../data/item_repository.dart';
 import 'add_item_sheet.dart';
@@ -88,18 +89,15 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
   final _controller = TextEditingController();
   final _dots = ValueNotifier<int>(1);
   Timer? _dotsTimer;
-  Timer? _toastTimer;
   _AiBulkStep _step = _AiBulkStep.input;
   List<ItemDraft> _drafts = const [];
   int? _editingDraftIndex;
   bool _saving = false;
   String? _error;
-  String? _toastMessage;
 
   @override
   void dispose() {
     _dotsTimer?.cancel();
-    _toastTimer?.cancel();
     _dots.dispose();
     _controller.dispose();
     super.dispose();
@@ -178,6 +176,7 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
       _editingDraftIndex = null;
       _step = _AiBulkStep.drafts;
     });
+    AppToast.show(context, '草稿已更新', success: true);
   }
 
   void _returnToDrafts() {
@@ -240,15 +239,7 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
     setState(() {
       _drafts = [..._drafts.take(index), ..._drafts.skip(index + 1)];
     });
-    _showCenterToast('删除成功');
-  }
-
-  void _showCenterToast(String message) {
-    _toastTimer?.cancel();
-    setState(() => _toastMessage = message);
-    _toastTimer = Timer(const Duration(seconds: 2), () {
-      if (mounted) setState(() => _toastMessage = null);
-    });
+    AppToast.show(context, '删除成功', success: true);
   }
 
   void _previewDraft(ItemDraft draft) {
@@ -273,14 +264,7 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
     };
     return SizedBox(
       height: MediaQuery.sizeOf(context).height,
-      child: Stack(
-        alignment: Alignment.bottomCenter,
-        children: [
-          sheet,
-          if (_toastMessage != null)
-            Center(child: _CenterToast(message: _toastMessage!)),
-        ],
-      ),
+      child: Align(alignment: Alignment.bottomCenter, child: sheet),
     );
   }
 
@@ -304,6 +288,7 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
           const SizedBox(height: 12),
           TextField(
             controller: _controller,
+            textInputAction: TextInputAction.newline,
             minLines: 4,
             maxLines: 4,
             maxLength: _maxLength,
@@ -612,35 +597,6 @@ class _DraftPreviewSheet extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _CenterToast extends StatelessWidget {
-  const _CenterToast({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.72),
-          borderRadius: BorderRadius.circular(22),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          child: Text(
-            message,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
       ),
     );
   }

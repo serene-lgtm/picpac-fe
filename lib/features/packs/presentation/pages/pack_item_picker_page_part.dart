@@ -21,13 +21,12 @@ class PackItemPickerPage extends StatefulWidget {
 }
 
 class _PackItemPickerPageState extends State<PackItemPickerPage> {
-  final _searchController = TextEditingController();
+  late final _searchController = DebouncedSearchController(_searchItems);
   late Future<List<Item>> _itemsFuture;
   List<ItemCategory> _categories = const [];
   String? _selectedCategoryId;
   final Set<String> _selectedItemIds = {};
   final Map<String, Item> _knownItemsById = {};
-  Timer? _searchTimer;
   bool _submitting = false;
   String? _error;
 
@@ -44,18 +43,15 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
 
   @override
   void dispose() {
-    _searchTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
-  void _searchItems() {
-    _searchTimer?.cancel();
-    _searchTimer = Timer(const Duration(milliseconds: 260), () {
-      final q = _searchController.text.trim();
-      setState(() {
-        _itemsFuture = widget.itemRepository.listItems(q: q.isEmpty ? null : q);
-      });
+  void _searchItems(String query) {
+    setState(() {
+      _itemsFuture = widget.itemRepository.listItems(
+        q: query.isEmpty ? null : query,
+      );
     });
   }
 
@@ -133,13 +129,9 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
           .nonNulls
           .toList(growable: false);
       if (existingPack != null) {
-        Navigator.of(context).pop(
-          _PackItemsEditResult(
-            pack: pack,
-            items: selectedItems,
-            message: '添加成功',
-          ),
-        );
+        Navigator.of(
+          context,
+        ).pop(_PackItemsEditResult(pack: pack, items: selectedItems));
         return;
       }
       Navigator.of(context).pushAndRemoveUntil(
@@ -190,10 +182,7 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
                     child: ListView(
                       padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
                       children: [
-                        _PackSearchField(
-                          controller: _searchController,
-                          onChanged: _searchItems,
-                        ),
+                        _PackSearchField(controller: _searchController),
                         const SizedBox(height: 8),
                         ItemCategoryTabs(
                           categories: _categories,
@@ -209,10 +198,7 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
                         else if (snapshot.hasError)
                           _PickerError(
                             message: snapshot.error.toString(),
-                            onRetry: () => setState(
-                              () => _itemsFuture = widget.itemRepository
-                                  .listItems(),
-                            ),
+                            onRetry: _searchController.refresh,
                           )
                         else
                           ...visibleItems.map(
@@ -293,135 +279,8 @@ class _PickerSelectionBar extends StatelessWidget {
 }
 
 class _PackItemsEditResult {
-  const _PackItemsEditResult({
-    required this.pack,
-    required this.items,
-    required this.message,
-  });
+  const _PackItemsEditResult({required this.pack, required this.items});
 
   final Pack pack;
   final List<Item> items;
-  final String message;
-}
-
-class _PackRemoveItemsPage extends StatefulWidget {
-  const _PackRemoveItemsPage({
-    required this.pack,
-    required this.items,
-    required this.packRepository,
-  });
-
-  final Pack pack;
-  final List<Item> items;
-  final PackRepository packRepository;
-
-  @override
-  State<_PackRemoveItemsPage> createState() => _PackRemoveItemsPageState();
-}
-
-class _PackRemoveItemsPageState extends State<_PackRemoveItemsPage> {
-  late final Set<String> _selectedItemIds;
-  bool _submitting = false;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _selectedItemIds = <String>{};
-  }
-
-  Future<void> _removeItems() async {
-    if (_submitting) return;
-    final shouldRemove = await _showPackDeleteDialog(
-      context: context,
-      title: '确认移除所选物品吗？',
-      confirmLabel: '移除',
-    );
-    if (shouldRemove != true || !mounted) return;
-    setState(() {
-      _submitting = true;
-      _error = null;
-    });
-    final remainingItems = widget.items
-        .where((item) => !_selectedItemIds.contains(item.id))
-        .toList(growable: false);
-    try {
-      final updated = await widget.packRepository.removePackItems(
-        packId: widget.pack.id,
-        itemIds: _selectedItemIds.toList(growable: false),
-      );
-      if (!mounted) return;
-      Navigator.of(context).pop(
-        _PackItemsEditResult(
-          pack: updated,
-          items: remainingItems,
-          message: '移除成功',
-        ),
-      );
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _error = error.toString();
-        _submitting = false;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
-      child: Scaffold(
-        backgroundColor: const Color(0xFFA7E399),
-        body: _PackGradientBackground(
-          child: Column(
-            children: [
-              _PickerTopBar(
-                submitting: _submitting,
-                onBack: () => Navigator.of(context).pop(),
-                onDone: _selectedItemIds.isEmpty ? null : _removeItems,
-                doneLabel: '移除',
-                doneColor: Colors.red,
-              ),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
-                  children: [
-                    ...widget.items.map(
-                      (item) => Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
-                        child: _SelectableItemRow(
-                          item: item,
-                          selected: _selectedItemIds.contains(item.id),
-                          onTap: () {
-                            setState(() {
-                              if (_selectedItemIds.contains(item.id)) {
-                                _selectedItemIds.remove(item.id);
-                              } else {
-                                _selectedItemIds.add(item.id);
-                              }
-                            });
-                          },
-                        ),
-                      ),
-                    ),
-                    if (_error != null) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        _error!,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              _PickerSelectionBar(count: _selectedItemIds.length),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

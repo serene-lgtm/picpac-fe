@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/network/api_exception.dart';
+import '../../../../shared/widgets/app_toast.dart';
 import '../../data/auth_repository.dart';
 import '../../data/auth_error_message.dart';
 import '../widgets/login_header.dart';
@@ -72,6 +73,7 @@ class _LoginPageState extends State<LoginPage> {
     try {
       await widget.authRepository.sendPhoneCode(_phone!);
       if (!mounted) return;
+      AppToast.show(context, '验证码已发送', success: true);
       setState(() => _countdownSeconds = 60);
       _countdownTimer?.cancel();
       _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -220,6 +222,7 @@ class _LoginPageState extends State<LoginPage> {
                           if (_passwordMode) ...[
                             PasswordField(
                               controller: _passwordController,
+                              textInputAction: TextInputAction.go,
                               hintText: '请输入密码',
                               enabled: !_submitting,
                               fillColor: const Color(0xFFF3F4F6),
@@ -249,7 +252,7 @@ class _LoginPageState extends State<LoginPage> {
                           ] else
                             TextField(
                               controller: _codeController,
-                              textInputAction: TextInputAction.done,
+                              textInputAction: TextInputAction.go,
                               enabled: !_submitting,
                               keyboardType: TextInputType.number,
                               autofillHints: const [AutofillHints.oneTimeCode],

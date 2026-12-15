@@ -367,35 +367,6 @@ class MeConfirmDialog extends StatelessWidget {
   }
 }
 
-class MeSuccessToast extends StatelessWidget {
-  const MeSuccessToast({super.key, required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Center(
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.76),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Text(
-            message,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class MeErrorState extends StatelessWidget {
   const MeErrorState({super.key, required this.message, required this.onRetry});
 

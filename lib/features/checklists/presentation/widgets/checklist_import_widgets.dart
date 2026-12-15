@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../items/data/item.dart';
 import '../../../items/presentation/widgets/item_shared_widgets.dart';
 import '../../../packs/data/pack.dart';
-import '../../../../shared/widgets/search_pill_field.dart';
 import 'checklist_theme.dart';
 
 enum ChecklistImportMode { item, pack }
@@ -64,59 +63,6 @@ class ChecklistImportTabs extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class ChecklistImportSearch extends StatefulWidget {
-  const ChecklistImportSearch({
-    super.key,
-    required this.controller,
-    required this.onChanged,
-  });
-
-  final TextEditingController controller;
-  final VoidCallback onChanged;
-
-  @override
-  State<ChecklistImportSearch> createState() => _ChecklistImportSearchState();
-}
-
-class _ChecklistImportSearchState extends State<ChecklistImportSearch> {
-  @override
-  void initState() {
-    super.initState();
-    widget.controller.addListener(_sync);
-  }
-
-  @override
-  void didUpdateWidget(covariant ChecklistImportSearch oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.controller == widget.controller) return;
-    oldWidget.controller.removeListener(_sync);
-    widget.controller.addListener(_sync);
-  }
-
-  @override
-  void dispose() {
-    widget.controller.removeListener(_sync);
-    super.dispose();
-  }
-
-  void _sync() {
-    if (mounted) setState(() {});
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SearchPillField(
-      controller: widget.controller,
-      hintText: '搜索',
-      onChanged: (_) => widget.onChanged(),
-      onClear: () {
-        widget.controller.clear();
-        widget.onChanged();
-      },
     );
   }
 }

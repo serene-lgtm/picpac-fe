@@ -225,39 +225,6 @@ class DeleteChecklistDialog extends StatelessWidget {
   }
 }
 
-class ChecklistSuccessToast extends StatelessWidget {
-  const ChecklistSuccessToast({super.key, required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 280,
-      height: 44,
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.78),
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.check_rounded, color: checklistPrimary, size: 22),
-          const SizedBox(width: 10),
-          Text(
-            message,
-            style: const TextStyle(
-              color: checklistPrimary,
-              fontSize: 14,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _SheetAction extends StatelessWidget {
   const _SheetAction({required this.label, required this.onTap, this.color});
 

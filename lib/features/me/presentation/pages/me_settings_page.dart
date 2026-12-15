@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../shared/widgets/app_toast.dart';
 import '../../data/me.dart';
 import '../../data/me_repository.dart';
 import '../widgets/me_widgets.dart';
@@ -48,6 +49,7 @@ class _MeSettingsPageState extends State<MeSettingsPage> {
         onConfirm: () {
           cache.clear();
           cache.clearLiveImages();
+          AppToast.show(dialogContext, '已清除缓存', success: true);
           Navigator.of(dialogContext).pop();
         },
       ),

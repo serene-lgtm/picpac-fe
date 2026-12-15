@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../shared/widgets/app_toast.dart';
 import '../../../../shared/widgets/fullscreen_image.dart';
 import '../../data/item.dart';
 import '../../data/item_repository.dart';
@@ -15,7 +16,6 @@ Future<ItemDetailResult?> showItemDetailSheet({
   required Item item,
   required ItemRepository itemRepository,
   List<ItemCategory> categories = const [],
-  String? initialSuccessMessage,
 }) {
   return showModalBottomSheet<ItemDetailResult>(
     context: context,
@@ -26,7 +26,6 @@ Future<ItemDetailResult?> showItemDetailSheet({
       item: item,
       itemRepository: itemRepository,
       categories: categories,
-      initialSuccessMessage: initialSuccessMessage,
     ),
   );
 }
@@ -36,13 +35,11 @@ class _ItemDetailSheet extends StatefulWidget {
     required this.item,
     required this.itemRepository,
     required this.categories,
-    this.initialSuccessMessage,
   });
 
   final Item item;
   final ItemRepository itemRepository;
   final List<ItemCategory> categories;
-  final String? initialSuccessMessage;
 
   @override
   State<_ItemDetailSheet> createState() => _ItemDetailSheetState();
@@ -52,8 +49,6 @@ class _ItemDetailSheetState extends State<_ItemDetailSheet> {
   late Future<Item> _itemFuture;
   late Item _item;
   late List<ItemCategory> _categories;
-  Timer? _successTimer;
-  String? _successMessage;
   bool _deleting = false;
   bool _editing = false;
 
@@ -65,12 +60,6 @@ class _ItemDetailSheetState extends State<_ItemDetailSheet> {
     _itemFuture = _loadItem();
     if (_categories.isEmpty) {
       unawaited(_loadCategories());
-    }
-    final message = widget.initialSuccessMessage;
-    if (message != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _showSuccess(message);
-      });
     }
   }
 
@@ -90,19 +79,8 @@ class _ItemDetailSheetState extends State<_ItemDetailSheet> {
     if (mounted) setState(() => _categories = categories);
   }
 
-  void _showSuccess(String message) {
-    _successTimer?.cancel();
-    setState(() => _successMessage = message);
-    _successTimer = Timer(const Duration(seconds: 2), () {
-      if (mounted) setState(() => _successMessage = null);
-    });
-  }
-
   void _openEdit() {
-    setState(() {
-      _editing = true;
-      _successMessage = null;
-    });
+    setState(() => _editing = true);
   }
 
   void _cancelEdit() {
@@ -117,7 +95,7 @@ class _ItemDetailSheetState extends State<_ItemDetailSheet> {
       _itemFuture = Future.value(updated);
       _editing = false;
     });
-    _showSuccess('修改成功');
+    AppToast.show(context, '修改成功', success: true);
   }
 
   Future<void> _confirmDelete(Item item) async {
@@ -197,16 +175,14 @@ class _ItemDetailSheetState extends State<_ItemDetailSheet> {
     setState(() => _deleting = true);
     try {
       await widget.itemRepository.deleteItem(item.id);
-      if (mounted) Navigator.of(context).pop(ItemDetailResult.deleted);
+      if (!mounted) return;
+      AppToast.show(context, '删除成功', success: true);
+      Navigator.of(context).pop(ItemDetailResult.deleted);
+    } catch (_) {
+      if (mounted) AppToast.show(context, '删除失败，请稍后重试');
     } finally {
       if (mounted) setState(() => _deleting = false);
     }
-  }
-
-  @override
-  void dispose() {
-    _successTimer?.cancel();
-    super.dispose();
   }
 
   @override
@@ -238,7 +214,6 @@ class _ItemDetailSheetState extends State<_ItemDetailSheet> {
       alignment: Alignment.topCenter,
       children: [
         Container(
-          margin: EdgeInsets.only(top: _successMessage == null ? 0 : 42),
           decoration: const BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -319,13 +294,6 @@ class _ItemDetailSheetState extends State<_ItemDetailSheet> {
             },
           ),
         ),
-        if (_successMessage != null)
-          Positioned(
-            top: 0,
-            left: 42,
-            right: 42,
-            child: ItemSuccessBanner(message: _successMessage!),
-          ),
       ],
     );
   }

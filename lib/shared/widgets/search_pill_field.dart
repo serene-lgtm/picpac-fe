@@ -1,26 +1,46 @@
 import 'package:flutter/material.dart';
 
+import 'debounced_search_controller.dart';
+
 class SearchPillField extends StatelessWidget {
   const SearchPillField({
     super.key,
-    this.controller,
+    required this.controller,
     this.autofocus = false,
     this.enabled = true,
     this.hintText = '请输入关键词',
     this.onChanged,
+    this.onSubmitted,
     this.onClear,
   });
 
-  final TextEditingController? controller;
+  SearchPillField.debounced({
+    super.key,
+    required DebouncedSearchController this.controller,
+    this.autofocus = false,
+    this.hintText = '搜索',
+  }) : enabled = true,
+       onChanged = null,
+       onSubmitted = controller.submit,
+       onClear = controller.clear;
+
+  final TextEditingController controller;
   final bool autofocus;
   final bool enabled;
   final String hintText;
   final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
   final VoidCallback? onClear;
 
   @override
   Widget build(BuildContext context) {
-    final hasText = controller?.text.isNotEmpty == true;
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: controller,
+      builder: (context, value, child) => _buildField(value.text.isNotEmpty),
+    );
+  }
+
+  Widget _buildField(bool hasText) {
     return Container(
       height: 51,
       decoration: BoxDecoration(
@@ -33,6 +53,7 @@ class SearchPillField extends StatelessWidget {
         autofocus: autofocus,
         enabled: enabled,
         onChanged: onChanged,
+        onSubmitted: onSubmitted,
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
           filled: false,

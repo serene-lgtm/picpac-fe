@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../shared/widgets/app_toast.dart';
 import '../../../items/data/item.dart';
 import '../../../items/data/item_repository.dart';
 import '../../../items/presentation/widgets/item_detail_sheet.dart';
@@ -125,11 +126,9 @@ class _ChecklistDetailSearchPageState extends State<ChecklistDetailSearchPage> {
         status: line.checked ? 'unchecked' : 'checked',
       );
       if (!mounted) return;
-      setState(() {
-        _checklist = updated;
-        _updatingIds.remove(line.id);
-      });
-      await _reloadItemsById();
+      setState(() => _checklist = updated);
+    } catch (_) {
+      if (mounted) AppToast.show(context, '更新勾选状态失败，请重试');
     } finally {
       if (mounted) setState(() => _updatingIds.remove(line.id));
     }

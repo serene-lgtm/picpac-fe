@@ -5,6 +5,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'ios_number_keyboard_bar.dart';
+
 /// Coordinates outside taps and iOS input teardown above the Navigator.
 class KeyboardDismissRegion extends StatefulWidget {
   const KeyboardDismissRegion({super.key, required this.child});
@@ -141,7 +143,14 @@ class _KeyboardDismissRegionState extends State<KeyboardDismissRegion>
                 onInvoke: _onOutsideUp,
               ),
         },
-        child: widget.child,
+        child: !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
+            ? ListenableBuilder(
+                listenable: FocusManager.instance,
+                builder: (context, child) =>
+                    IosNumberKeyboardBar(editor: _focusedEditor, child: child!),
+                child: widget.child,
+              )
+            : widget.child,
       ),
     );
   }

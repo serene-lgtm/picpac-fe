@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -7,6 +5,7 @@ import '../../../items/data/item_repository.dart';
 import '../../../packs/data/pack_repository.dart';
 import '../../data/checklist.dart';
 import '../../data/checklist_repository.dart';
+import '../../../../shared/widgets/debounced_search_controller.dart';
 import '../../../../shared/widgets/search_empty_state.dart';
 import '../../../../shared/widgets/search_pill_field.dart';
 import '../widgets/checklist_common_widgets.dart';
@@ -30,54 +29,26 @@ class ChecklistSearchPage extends StatefulWidget {
 }
 
 class _ChecklistSearchPageState extends State<ChecklistSearchPage> {
-  final _controller = TextEditingController();
+  late final _controller = DebouncedSearchController(_search);
   Future<List<Checklist>>? _future;
-  String _query = '';
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller.addListener(() {
-      if (mounted) setState(() {});
-    });
-  }
 
   @override
   void dispose() {
-    _timer?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
-  Future<void> _refresh() async {
-    final q = _controller.text.trim();
-    if (q.isEmpty) {
-      setState(() {
-        _query = '';
-        _future = null;
-      });
-      return;
-    }
-    final future = widget.checklistRepository.listChecklists(q: q);
+  void _search(String query) {
     setState(() {
-      _query = q;
-      _future = future;
+      _future = query.isEmpty
+          ? null
+          : widget.checklistRepository.listChecklists(q: query);
     });
-    await future;
   }
 
-  void _search() {
-    _timer?.cancel();
-    _timer = Timer(const Duration(milliseconds: 260), () {
-      final q = _controller.text.trim();
-      setState(() {
-        _query = q;
-        _future = q.isEmpty
-            ? null
-            : widget.checklistRepository.listChecklists(q: q);
-      });
-    });
+  Future<void> _refresh() async {
+    _controller.refresh();
+    await _future;
   }
 
   void _openChecklist(Checklist checklist) {
@@ -121,18 +92,9 @@ class _ChecklistSearchPageState extends State<ChecklistSearchPage> {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: SearchPillField(
+                    child: SearchPillField.debounced(
                       controller: _controller,
                       autofocus: true,
-                      hintText: '搜索',
-                      onChanged: (_) => _search(),
-                      onClear: () {
-                        _controller.clear();
-                        setState(() {
-                          _query = '';
-                          _future = null;
-                        });
-                      },
                     ),
                   ),
                 ],
@@ -156,7 +118,7 @@ class _ChecklistSearchPageState extends State<ChecklistSearchPage> {
                           onRetry: _refresh,
                         );
                       }
-                      if (checklists.isEmpty && _query.isNotEmpty) {
+                      if (checklists.isEmpty) {
                         return const SearchEmptyState();
                       }
                       return ChecklistList(
