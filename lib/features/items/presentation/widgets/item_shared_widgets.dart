@@ -128,6 +128,7 @@ class AppItemTile extends StatelessWidget {
     required this.title,
     this.description = '',
     this.onTap,
+    this.leading,
     this.trailing,
     this.disabled = false,
     this.checked = false,
@@ -146,6 +147,7 @@ class AppItemTile extends StatelessWidget {
   final String title;
   final String description;
   final VoidCallback? onTap;
+  final Widget? leading;
   final Widget? trailing;
   final bool disabled;
   final bool checked;
@@ -191,6 +193,7 @@ class AppItemTile extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            if (leading != null) ...[leading!, const SizedBox(width: 12)],
             item == null
                 ? SizedBox(
                     width: imageSize,
@@ -313,47 +316,6 @@ class ItemErrorState extends StatelessWidget {
             OutlinedButton(onPressed: onRetry, child: const Text('重试')),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class ItemSuccessBanner extends StatelessWidget {
-  const ItemSuccessBanner({super.key, required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.82),
-        borderRadius: BorderRadius.circular(29),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x59000000),
-            blurRadius: 18,
-            offset: Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.check, color: Color(0xFF36C4C3), size: 24),
-          const SizedBox(width: 10),
-          Text(
-            message,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: const Color(0xFF36C4C3),
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
       ),
     );
   }

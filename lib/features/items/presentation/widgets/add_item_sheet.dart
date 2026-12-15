@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/network/api_client.dart';
+import '../../../../shared/widgets/app_toast.dart';
 import '../../data/item.dart';
 import '../../../../shared/widgets/fullscreen_image.dart';
 
@@ -103,6 +104,7 @@ class _AddItemSheetState extends State<AddItemSheet> {
       );
       if (mounted) {
         if (widget.popOnSubmit) {
+          AppToast.show(context, '添加成功', success: true);
           Navigator.of(context).pop(item);
         } else {
           widget.onSubmitted?.call(item);

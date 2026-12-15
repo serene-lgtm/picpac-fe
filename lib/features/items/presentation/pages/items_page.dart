@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../shared/navigation/no_animation_route.dart';
+import '../../../../shared/widgets/app_toast.dart';
 import '../../../../shared/widgets/bottom_nav.dart';
 import '../../../../shared/widgets/module_floating_add_button.dart';
 import '../../../checklists/data/checklist_repository.dart';
@@ -46,9 +47,6 @@ class _ItemsPageState extends State<ItemsPage> {
   List<Item> _items = const [];
   List<ItemCategory> _categories = const [];
   String? _selectedCategoryId;
-  Timer? _successTimer;
-  bool _showSuccessBanner = false;
-  String _successMessage = '添加成功';
 
   @override
   void initState() {
@@ -83,7 +81,11 @@ class _ItemsPageState extends State<ItemsPage> {
     setState(() {
       _itemsFuture = future;
     });
-    await future;
+    try {
+      await future;
+    } catch (_) {
+      // The FutureBuilder shows refresh errors without interrupting a saved action.
+    }
   }
 
   Future<void> _openAddItem() async {
@@ -119,8 +121,8 @@ class _ItemsPageState extends State<ItemsPage> {
         },
       );
       if (items != null && items.isNotEmpty && mounted) {
+        AppToast.show(context, '添加成功', success: true);
         await _refresh();
-        _showSuccess('添加成功');
       }
       return;
     }
@@ -144,18 +146,17 @@ class _ItemsPageState extends State<ItemsPage> {
       },
     );
     if (created != null && mounted) {
-      await _refresh();
-      await _openItemDetail(created, successMessage: '添加成功');
+      unawaited(_refresh());
+      await _openItemDetail(created);
     }
   }
 
-  Future<void> _openItemDetail(Item item, {String? successMessage}) async {
+  Future<void> _openItemDetail(Item item) async {
     final result = await showItemDetailSheet(
       context: context,
       item: item,
       itemRepository: widget.repository,
       categories: _categories,
-      initialSuccessMessage: successMessage,
     );
     await _handleDetailResult(result);
   }
@@ -170,11 +171,7 @@ class _ItemsPageState extends State<ItemsPage> {
   }
 
   Future<void> _handleDetailResult(ItemDetailResult? result) async {
-    if (!mounted) return;
-    if (result == ItemDetailResult.deleted) {
-      await _refresh();
-      if (mounted) _showSuccess('删除成功');
-    } else if (result == ItemDetailResult.updated) {
+    if (mounted && result != null) {
       await _refresh();
     }
   }
@@ -210,20 +207,6 @@ class _ItemsPageState extends State<ItemsPage> {
       return item.categoryName == category.name;
     }
     return false;
-  }
-
-  void _showSuccess(String message) {
-    _successTimer?.cancel();
-    setState(() {
-      _successMessage = message;
-      _showSuccessBanner = true;
-    });
-    _successTimer = Timer(const Duration(seconds: 2), () {
-      if (!mounted) return;
-      setState(() {
-        _showSuccessBanner = false;
-      });
-    });
   }
 
   void _handleTabSelected(BottomTab tab) {
@@ -264,12 +247,6 @@ class _ItemsPageState extends State<ItemsPage> {
         ),
       );
     }
-  }
-
-  @override
-  void dispose() {
-    _successTimer?.cancel();
-    super.dispose();
   }
 
   @override
@@ -343,18 +320,6 @@ class _ItemsPageState extends State<ItemsPage> {
                 ),
               ),
               ModuleFloatingAddButton(onPressed: _openAddItem),
-              Positioned(
-                left: 50,
-                right: 50,
-                bottom: 90,
-                child: IgnorePointer(
-                  child: AnimatedOpacity(
-                    opacity: _showSuccessBanner ? 1 : 0,
-                    duration: const Duration(milliseconds: 180),
-                    child: ItemSuccessBanner(message: _successMessage),
-                  ),
-                ),
-              ),
             ],
           ),
         ),

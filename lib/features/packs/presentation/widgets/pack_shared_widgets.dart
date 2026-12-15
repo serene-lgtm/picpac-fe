@@ -33,15 +33,11 @@ class _PickerTopBar extends StatelessWidget {
     required this.submitting,
     required this.onBack,
     required this.onDone,
-    this.doneLabel,
-    this.doneColor,
   });
 
   final bool submitting;
   final VoidCallback onBack;
   final VoidCallback? onDone;
-  final String? doneLabel;
-  final Color? doneColor;
 
   @override
   Widget build(BuildContext context) {
@@ -55,66 +51,36 @@ class _PickerTopBar extends StatelessWidget {
     return ModuleTopBar(
       title: '选择物品',
       leading: Icons.chevron_left_rounded,
-      trailingText: doneLabel ?? '完成',
-      trailingTextColor: doneColor ?? Colors.white,
+      trailingText: '完成',
+      trailingTextColor: Colors.white,
       onLeadingTap: onBack,
       onTrailingTap: onDone,
     );
   }
 }
 
-class _PackSearchField extends StatefulWidget {
-  const _PackSearchField({required this.controller, required this.onChanged});
+class _PackSearchField extends StatelessWidget {
+  const _PackSearchField({required this.controller, this.autofocus = false});
 
-  final TextEditingController? controller;
-  final VoidCallback onChanged;
-
-  @override
-  State<_PackSearchField> createState() => _PackSearchFieldState();
-}
-
-class _PackSearchFieldState extends State<_PackSearchField> {
-  @override
-  void initState() {
-    super.initState();
-    widget.controller?.addListener(_handleControllerChanged);
-  }
-
-  @override
-  void didUpdateWidget(covariant _PackSearchField oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.controller == widget.controller) return;
-    oldWidget.controller?.removeListener(_handleControllerChanged);
-    widget.controller?.addListener(_handleControllerChanged);
-  }
-
-  @override
-  void dispose() {
-    widget.controller?.removeListener(_handleControllerChanged);
-    super.dispose();
-  }
-
-  void _handleControllerChanged() {
-    if (!mounted) return;
-    setState(() {});
-  }
-
-  void _clearSearch() {
-    final controller = widget.controller;
-    if (controller == null || controller.text.isEmpty) return;
-    controller.clear();
-    widget.onChanged();
-  }
+  final DebouncedSearchController controller;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
-    final hasText = widget.controller?.text.isNotEmpty == true;
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: controller,
+      builder: (context, value, child) => _buildField(value.text.isNotEmpty),
+    );
+  }
+
+  Widget _buildField(bool hasText) {
     return SizedBox(
       height: 52,
       child: TextField(
-        controller: widget.controller,
+        controller: controller,
+        autofocus: autofocus,
         textInputAction: TextInputAction.search,
-        onChanged: (_) => widget.onChanged(),
+        onSubmitted: controller.submit,
         decoration: InputDecoration(
           prefixIcon: const Icon(
             Icons.search_rounded,
@@ -123,7 +89,7 @@ class _PackSearchFieldState extends State<_PackSearchField> {
           ),
           suffixIcon: hasText
               ? IconButton(
-                  onPressed: _clearSearch,
+                  onPressed: controller.clear,
                   icon: const CircleAvatar(
                     radius: 8,
                     backgroundColor: Color(0xFFC9C9CF),
@@ -211,10 +177,17 @@ class _PackTopBar extends StatelessWidget {
 }
 
 class _PackDetailBottomActions extends StatelessWidget {
-  const _PackDetailBottomActions({required this.onAdd, required this.onRemove});
+  const _PackDetailBottomActions({
+    required this.leftLabel,
+    required this.rightLabel,
+    required this.onLeft,
+    required this.onRight,
+  });
 
-  final VoidCallback onAdd;
-  final VoidCallback onRemove;
+  final String leftLabel;
+  final String rightLabel;
+  final VoidCallback? onLeft;
+  final VoidCallback? onRight;
 
   @override
   Widget build(BuildContext context) {
@@ -228,28 +201,28 @@ class _PackDetailBottomActions extends StatelessWidget {
         children: [
           Expanded(
             child: TextButton(
-              onPressed: onAdd,
+              onPressed: onLeft,
               style: TextButton.styleFrom(
                 foregroundColor: const Color(0xFF60716F),
               ),
-              child: const Align(
+              child: Align(
                 alignment: Alignment.centerLeft,
                 child: Padding(
-                  padding: EdgeInsets.only(left: 28),
-                  child: Text('添加'),
+                  padding: const EdgeInsets.only(left: 28),
+                  child: Text(leftLabel),
                 ),
               ),
             ),
           ),
           Expanded(
             child: TextButton(
-              onPressed: onRemove,
+              onPressed: onRight,
               style: TextButton.styleFrom(foregroundColor: Colors.red),
-              child: const Align(
+              child: Align(
                 alignment: Alignment.centerRight,
                 child: Padding(
-                  padding: EdgeInsets.only(right: 28),
-                  child: Text('移除'),
+                  padding: const EdgeInsets.only(right: 28),
+                  child: Text(rightLabel),
                 ),
               ),
             ),
@@ -266,24 +239,38 @@ class _PackDetailItemCard extends StatelessWidget {
     required this.name,
     required this.description,
     this.onTap,
+    this.selectedForRemoval,
   });
 
   final Item? item;
   final String name;
   final String description;
   final VoidCallback? onTap;
+  final bool? selectedForRemoval;
 
   @override
   Widget build(BuildContext context) {
-    return AppItemTile(
-      item: item,
-      title: name,
-      description: description,
-      onTap: onTap,
-      backgroundColor: _packCardColor,
-      border: Border.all(color: Colors.white.withValues(alpha: 0.55)),
-      borderRadius: 6,
-      padding: const EdgeInsets.fromLTRB(20, 6, 18, 6),
+    final selected = selectedForRemoval;
+    return Semantics(
+      checked: selected,
+      enabled: selected == null ? null : onTap != null,
+      onTap: selected == null ? null : onTap,
+      child: AppItemTile(
+        item: item,
+        title: name,
+        description: description,
+        onTap: onTap,
+        leading: selected == null
+            ? null
+            : SizedBox(
+                width: 24,
+                child: Center(child: ItemSelectionCircle(selected: selected)),
+              ),
+        backgroundColor: _packCardColor,
+        border: Border.all(color: Colors.white.withValues(alpha: 0.55)),
+        borderRadius: 6,
+        padding: const EdgeInsets.fromLTRB(20, 6, 18, 6),
+      ),
     );
   }
 }
@@ -304,45 +291,6 @@ class _PackGradientBackground extends StatelessWidget {
         ),
       ),
       child: child,
-    );
-  }
-}
-
-class _PackSuccessBanner extends StatelessWidget {
-  const _PackSuccessBanner({this.message = '添加成功'});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 44,
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.8),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x59000000),
-            blurRadius: 14,
-            offset: Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.check_rounded, color: Color(0xFF36C4C3), size: 22),
-          const SizedBox(width: 10),
-          Text(
-            message,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: const Color(0xFF36C4C3),
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

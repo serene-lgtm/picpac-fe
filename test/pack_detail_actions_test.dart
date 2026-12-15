@@ -1,0 +1,154 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:picpac_fe/features/items/data/item.dart';
+import 'package:picpac_fe/features/items/data/item_repository.dart';
+import 'package:picpac_fe/features/items/presentation/widgets/item_shared_widgets.dart';
+import 'package:picpac_fe/features/packs/data/pack.dart';
+import 'package:picpac_fe/features/packs/data/pack_repository.dart';
+import 'package:picpac_fe/features/packs/presentation/pages/create_pack_page.dart';
+import 'package:picpac_fe/shared/widgets/app_toast.dart';
+
+const _items = [
+  Item(id: 'passport', name: '护照'),
+  Item(id: 'charger', name: '充电器'),
+];
+
+void main() {
+  Future<void> openPack(WidgetTester tester, _Packs packs) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PackDetailPage(
+          pack: packs.pack,
+          items: _items,
+          packRepository: packs,
+          itemRepository: _Items(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the existing pack picker slides in from below', (tester) async {
+    await openPack(tester, _Packs());
+    await tester.tap(find.text('添加'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final picker = find.byType(PackItemPickerPage);
+    final position = tester.getTopLeft(picker);
+    expect(position.dx, 0);
+    expect(position.dy, greaterThan(0));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(picker), Offset.zero);
+    expect(find.text('选择物品'), findsOneWidget);
+  });
+
+  testWidgets(
+    'remove selects on the detail page and retains selection on failure',
+    (tester) async {
+      final packs = _Packs();
+      await openPack(tester, packs);
+      final detail = find.byType(PackDetailPage);
+      final detailState = tester.state(detail);
+      final circles = find.byType(ItemSelectionCircle);
+
+      await tester.tap(find.text('移除'));
+      await tester.pumpAndSettle();
+      expect(tester.state(detail), same(detailState));
+      expect(circles, findsNWidgets(2));
+      expect(
+        tester.getCenter(circles.first).dx,
+        lessThan(tester.getTopLeft(find.text('护照')).dx),
+      );
+      expect(
+        tester.widget<ItemSelectionCircle>(circles.first).selected,
+        isFalse,
+      );
+      final confirm = find.widgetWithText(TextButton, '确认移除');
+      expect(tester.widget<TextButton>(confirm).onPressed, isNull);
+
+      await tester.tap(find.text('护照'));
+      await tester.pump();
+      await tester.tap(find.text('取消'));
+      await tester.pump();
+      expect(circles, findsNothing);
+      expect(packs.removeAttempts, isEmpty);
+
+      await tester.tap(find.text('移除'));
+      await tester.pump();
+      await tester.tap(circles.first);
+      await tester.pump();
+      for (var attempt = 0; attempt < 2; attempt++) {
+        await tester.tap(confirm);
+        await tester.pumpAndSettle();
+        expect(find.text('确认移除所选物品吗？'), findsOneWidget);
+        await tester.tap(find.text('移除'));
+        await tester.pumpAndSettle();
+        expect(tester.state(detail), same(detailState));
+        if (attempt == 0) {
+          expect(find.text('移除失败，请稍后重试'), findsOneWidget);
+          expect(
+            tester.widget<ItemSelectionCircle>(circles.first).selected,
+            isTrue,
+          );
+        }
+      }
+      expect(packs.removeAttempts, [
+        ['passport'],
+        ['passport'],
+      ]);
+      expect(find.text('护照'), findsNothing);
+      expect(find.text('充电器'), findsOneWidget);
+      expect(circles, findsNothing);
+      expect(find.text('移除成功'), findsOneWidget);
+      await tester.pump(AppToast.duration);
+    },
+  );
+}
+
+class _Packs implements PackRepository {
+  var pack = const Pack(
+    id: 'pack',
+    name: '旅行套组',
+    items: ['passport', 'charger'],
+  );
+  final removeAttempts = <List<String>>[];
+
+  @override
+  Future<Pack> getPack(String packId) async => pack;
+
+  @override
+  Future<Pack> removePackItems({
+    required String packId,
+    required List<String> itemIds,
+  }) async {
+    removeAttempts.add(itemIds);
+    if (removeAttempts.length == 1) throw StateError('Removal failed');
+    return pack = Pack(
+      id: packId,
+      name: pack.name,
+      items: pack.items.where((id) => !itemIds.contains(id)).toList(),
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Items implements ItemRepository {
+  @override
+  Future<List<Item>> listItems({
+    String? userId,
+    String? q,
+    String? categoryId,
+  }) async => _items;
+
+  @override
+  Future<List<ItemCategory>> listCategories() async => const [];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}

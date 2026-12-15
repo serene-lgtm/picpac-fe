@@ -1,15 +1,10 @@
 part of '../pages/create_pack_page.dart';
 
 class _EditPackNameSheet extends StatefulWidget {
-  const _EditPackNameSheet({
-    required this.initialName,
-    required this.saving,
-    required this.onSave,
-  });
+  const _EditPackNameSheet({required this.initialName, required this.onSave});
 
   final String initialName;
-  final bool saving;
-  final ValueChanged<String> onSave;
+  final Future<bool> Function(String) onSave;
 
   @override
   State<_EditPackNameSheet> createState() => _EditPackNameSheetState();
@@ -18,6 +13,22 @@ class _EditPackNameSheet extends StatefulWidget {
 class _EditPackNameSheetState extends State<_EditPackNameSheet> {
   late final TextEditingController _controller;
   bool _touched = false;
+  bool _saving = false;
+
+  Future<void> _save() async {
+    final name = _controller.text.trim();
+    setState(() => _touched = true);
+    if (_saving || !_isValidPackName(name)) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _saving = true);
+    final saved = await widget.onSave(name);
+    if (!mounted) return;
+    if (saved && ModalRoute.of(context)?.isCurrent == true) {
+      Navigator.of(context).pop();
+    } else {
+      setState(() => _saving = false);
+    }
+  }
 
   @override
   void initState() {
@@ -57,7 +68,7 @@ class _EditPackNameSheetState extends State<_EditPackNameSheet> {
               Align(
                 alignment: Alignment.centerRight,
                 child: IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
+                  onPressed: _saving ? null : () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.close_rounded, size: 22),
                 ),
               ),
@@ -76,6 +87,7 @@ class _EditPackNameSheetState extends State<_EditPackNameSheet> {
             height: 42,
             child: TextField(
               controller: _controller,
+              enabled: !_saving,
               maxLength: _packNameMaxLength,
               onChanged: (_) => setState(() => _touched = true),
               textInputAction: TextInputAction.done,
@@ -127,15 +139,7 @@ class _EditPackNameSheetState extends State<_EditPackNameSheet> {
               width: 160,
               height: 44,
               child: FilledButton(
-                onPressed: widget.saving
-                    ? null
-                    : () {
-                        setState(() => _touched = true);
-                        if (!_isValidPackName(_controller.text.trim())) {
-                          return;
-                        }
-                        widget.onSave(_controller.text);
-                      },
+                onPressed: _saving ? null : _save,
                 style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFF48B8B4),
                   foregroundColor: Colors.white,
@@ -144,7 +148,7 @@ class _EditPackNameSheetState extends State<_EditPackNameSheet> {
                   ),
                 ),
                 child: Text(
-                  widget.saving ? '保存中...' : '保存',
+                  _saving ? '保存中...' : '保存',
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,

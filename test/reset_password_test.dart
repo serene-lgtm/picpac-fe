@@ -8,6 +8,7 @@ import 'package:picpac_fe/features/me/data/me_repository.dart';
 import 'package:picpac_fe/features/me/presentation/pages/me_password_page.dart';
 import 'package:picpac_fe/features/me/presentation/pages/me_reset_password_page.dart';
 import 'package:picpac_fe/features/me/presentation/pages/me_session_scope.dart';
+import 'package:picpac_fe/shared/widgets/keyboard_dismiss_region.dart';
 import 'password_flows_test.dart' as helpers;
 
 class _Auth implements AuthRepository {
@@ -58,6 +59,53 @@ void main() {
       );
     await icons.load();
   });
+  testWidgets(
+    'reset moves through the visible fields and Done keeps changes local',
+    (tester) async {
+      helpers.size(tester);
+      addTearDown(tester.view.resetViewInsets);
+      final me = _Me();
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => KeyboardDismissRegion(child: child!),
+          home: MeResetPasswordPage(
+            meRepository: me,
+            authRepository: _Auth(),
+            phone: '138****8000',
+          ),
+        ),
+      );
+      await tester.enterText(helpers.passwordField(0), 'NewPass2026!');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 330);
+      await tester.pumpAndSettle();
+      for (final index in [1, 2]) {
+        await tester.testTextInput.receiveAction(TextInputAction.next);
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<EditableText>(find.byType(EditableText).at(index))
+              .focusNode
+              .hasFocus,
+          isTrue,
+        );
+        tester.testTextInput.enterText(
+          index == 1 ? 'NewPass2026!' : '13800138000',
+        );
+        await tester.pump();
+      }
+      await tester.tap(find.text('下一项'));
+      await tester.pumpAndSettle();
+      tester.testTextInput.enterText('123456');
+      await tester.pump();
+      await tester.tap(find.text('完成'));
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isFalse);
+      expect(me.requests, isEmpty);
+      expect(find.text('123456'), findsOneWidget);
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.iOS}),
+  );
+
   testWidgets('reset layout preview', (tester) async {
     helpers.size(tester);
     await tester.pumpWidget(

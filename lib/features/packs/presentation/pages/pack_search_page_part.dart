@@ -19,24 +19,18 @@ class PackSearchPage extends StatefulWidget {
 }
 
 class _PackSearchPageState extends State<PackSearchPage> {
-  final _controller = TextEditingController();
+  late final _controller = DebouncedSearchController(_search);
   Future<_PackListData>? _packsFuture;
-  Timer? _searchTimer;
 
   @override
   void dispose() {
-    _searchTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
-  void _search() {
-    _searchTimer?.cancel();
-    _searchTimer = Timer(const Duration(milliseconds: 260), () {
-      final q = _controller.text.trim();
-      setState(() {
-        _packsFuture = q.isEmpty ? null : _loadSearchResults(q);
-      });
+  void _search(String query) {
+    setState(() {
+      _packsFuture = query.isEmpty ? null : _loadSearchResults(query);
     });
   }
 
@@ -76,13 +70,9 @@ class _PackSearchPageState extends State<PackSearchPage> {
                         ),
                       ),
                       Expanded(
-                        child: _PackSearchInput(
+                        child: _PackSearchField(
                           controller: _controller,
-                          onChanged: _search,
-                          onClear: () {
-                            _controller.clear();
-                            setState(() => _packsFuture = null);
-                          },
+                          autofocus: true,
                         ),
                       ),
                     ],
@@ -107,7 +97,7 @@ class _PackSearchPageState extends State<PackSearchPage> {
                           if (snapshot.hasError && packs.isEmpty) {
                             return _PackLoadError(
                               message: snapshot.error.toString(),
-                              onRetry: _search,
+                              onRetry: _controller.refresh,
                             );
                           }
                           if (packs.isEmpty) {
@@ -146,63 +136,6 @@ class _PackSearchPageState extends State<PackSearchPage> {
                       ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PackSearchInput extends StatelessWidget {
-  const _PackSearchInput({
-    required this.controller,
-    required this.onChanged,
-    required this.onClear,
-  });
-
-  final TextEditingController controller;
-  final VoidCallback onChanged;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final hasText = controller.text.trim().isNotEmpty;
-    return SizedBox(
-      height: 52,
-      child: TextField(
-        controller: controller,
-        textInputAction: TextInputAction.search,
-        onChanged: (_) => onChanged(),
-        decoration: InputDecoration(
-          prefixIcon: const Icon(
-            Icons.search_rounded,
-            color: Color(0xFFC3C5CC),
-            size: 28,
-          ),
-          suffixIcon: hasText
-              ? IconButton(
-                  onPressed: onClear,
-                  icon: const CircleAvatar(
-                    radius: 8,
-                    backgroundColor: Color(0xFFC9C9CF),
-                    child: Icon(
-                      Icons.close_rounded,
-                      color: Colors.white,
-                      size: 13,
-                    ),
-                  ),
-                )
-              : null,
-          filled: true,
-          fillColor: Colors.white,
-          contentPadding: EdgeInsets.zero,
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(28),
-            borderSide: BorderSide.none,
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(28),
-            borderSide: BorderSide.none,
           ),
         ),
       ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../shared/widgets/app_toast.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../shared/widgets/module_top_bar.dart';
 import '../../../auth/data/auth_error_message.dart';
@@ -38,12 +39,11 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
     text: _validPhone(widget.phone) ? widget.phone.trim() : '',
   );
   Timer? _countdownTimer;
-  Timer? _toastTimer;
+  VoidCallback? _dismissToast;
   int _seconds = 0;
   bool _sending = false;
   bool _saving = false;
   bool _reset = false;
-  String? _toast;
 
   static bool _validPhone(String value) =>
       RegExp(r'^(\+86)?1[3-9][0-9]{9}$').hasMatch(value.trim());
@@ -57,7 +57,6 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
   @override
   void dispose() {
     _countdownTimer?.cancel();
-    _toastTimer?.cancel();
     _password.dispose();
     _confirmation.dispose();
     _code.dispose();
@@ -65,12 +64,8 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
     super.dispose();
   }
 
-  void _showToast(String message) {
-    _toastTimer?.cancel();
-    setState(() => _toast = message);
-    _toastTimer = Timer(const Duration(seconds: 2), () {
-      if (mounted) setState(() => _toast = null);
-    });
+  void _showToast(String message, {bool success = false}) {
+    _dismissToast = AppToast.show(context, message, success: success);
   }
 
   Future<void> _sendCode() async {
@@ -87,7 +82,7 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
         setState(() => _seconds--);
         if (_seconds == 0) timer.cancel();
       });
-      _showToast('验证码已发送');
+      _showToast('验证码已发送', success: true);
     } on ApiException catch (error) {
       if (mounted) _showToast(authErrorMessage(error));
     } catch (_) {
@@ -102,11 +97,8 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
     final session = MeSessionScope.of(context);
     final navigator = Navigator.of(context);
     FocusScope.of(context).unfocus();
-    _toastTimer?.cancel();
-    setState(() {
-      _saving = true;
-      _toast = null;
-    });
+    _dismissToast?.call();
+    setState(() => _saving = true);
     try {
       await widget.meRepository.resetPassword(
         phone: _phone.text.trim(),
@@ -131,11 +123,9 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
     _password.clear();
     _confirmation.clear();
     _code.clear();
-    setState(() {
-      _reset = true;
-      _toast = '修改成功';
-    });
-    await Future<void>.delayed(const Duration(seconds: 2));
+    setState(() => _reset = true);
+    _showToast('修改成功', success: true);
+    await Future<void>.delayed(AppToast.duration);
     // The reset endpoint already revoked refresh tokens; clear local credentials.
     await session.passwordChanged();
     if (navigator.mounted) navigator.popUntil((route) => route.isFirst);
@@ -155,152 +145,141 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
   Widget build(BuildContext context) => PopScope(
     canPop: !_saving,
     child: MeGradientScaffold(
-      child: Stack(
+      child: Column(
         children: [
-          Column(
-            children: [
-              ModuleTopBar(
-                title: '重置密码',
-                foregroundColor: Colors.white,
-                leading: Icons.chevron_left_rounded,
-                onLeadingTap: _saving
-                    ? null
-                    : () => Navigator.of(context).maybePop(),
-              ),
-              Expanded(
-                child: ListView(
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    6,
-                    16,
-                    24 + MediaQuery.paddingOf(context).bottom,
-                  ),
-                  children: [
-                    _panel([
-                      _label('新密码'),
-                      PasswordField(
-                        controller: _password,
-                        hintText: '请输入新密码',
-                        enabled: !_saving,
-                        onChanged: (_) => setState(() {}),
-                      ),
-                      PasswordRequirements(value: _password.text, panel: true),
-                      const SizedBox(height: 18),
-                      _label('确认新密码'),
-                      PasswordField(
-                        controller: _confirmation,
-                        hintText: '请再次输入新密码',
-                        enabled: !_saving,
-                        onChanged: (_) => setState(() {}),
-                      ),
-                      if (_confirmation.text.isNotEmpty &&
-                          _confirmation.text != _password.text)
-                        const Padding(
-                          padding: EdgeInsets.only(top: 8),
-                          child: Text(
-                            '两次输入的密码不一致',
-                            style: TextStyle(color: meSubText, fontSize: 12),
-                          ),
-                        ),
-                    ]),
-                    const SizedBox(height: 16),
-                    _panel([
-                      const Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(Icons.info_outline, color: meTeal, size: 20),
-                          SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              '将向绑定手机号发送 6 位验证码以验证您的身份，验证通过后可直接设置新密码。',
-                              style: TextStyle(fontSize: 13, height: 1.6),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      if (_knownPhone)
-                        InputDecorator(
-                          decoration: _decoration(
-                            '',
-                            Icons.phone_iphone_rounded,
-                          ),
-                          child: Text(
-                            _maskedPhone,
-                            style: const TextStyle(fontSize: 15),
-                          ),
-                        )
-                      else
-                        TextField(
-                          key: const ValueKey('reset-phone'),
-                          controller: _phone,
-                          textInputAction: TextInputAction.done,
-                          enabled: !_saving && !_sending,
-                          keyboardType: TextInputType.phone,
-                          onChanged: (_) {
-                            _code.clear();
-                            setState(() {});
-                          },
-                          decoration: _decoration(
-                            '请输入当前账号完整手机号',
-                            Icons.phone_iphone_rounded,
-                          ),
-                        ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        key: const ValueKey('reset-code'),
-                        controller: _code,
-                        textInputAction: TextInputAction.done,
-                        enabled: !_saving,
-                        keyboardType: TextInputType.number,
-                        autofillHints: const [AutofillHints.oneTimeCode],
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(6),
-                        ],
-                        onChanged: (_) => setState(() {}),
-                        onSubmitted: (_) => _save(),
-                        decoration:
-                            _decoration(
-                              '输入 6 位验证码',
-                              Icons.lock_outline_rounded,
-                            ).copyWith(
-                              suffixIcon: TextButton(
-                                onPressed:
-                                    !_saving &&
-                                        !_sending &&
-                                        _seconds == 0 &&
-                                        _validPhone(_phone.text)
-                                    ? _sendCode
-                                    : null,
-                                child: Text(
-                                  _sending
-                                      ? '发送中…'
-                                      : _seconds > 0
-                                      ? '${_seconds}s 后重发'
-                                      : '发送验证码',
-                                  style: const TextStyle(fontSize: 12),
-                                ),
-                              ),
-                            ),
-                      ),
-                    ]),
-                    const SizedBox(height: 16),
-                    MePrimaryButton(
-                      label: '确认重置',
-                      onPressed: _valid && !_sending && !_saving ? _save : null,
-                      loading: _saving && !_reset,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          ModuleTopBar(
+            title: '重置密码',
+            foregroundColor: Colors.white,
+            leading: Icons.chevron_left_rounded,
+            onLeadingTap: _saving
+                ? null
+                : () => Navigator.of(context).maybePop(),
           ),
-          if (_toast != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: MeSuccessToast(message: _toast!),
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(
+                16,
+                6,
+                16,
+                24 + MediaQuery.paddingOf(context).bottom,
+              ),
+              children: [
+                _panel([
+                  _label('新密码'),
+                  PasswordField(
+                    controller: _password,
+                    textInputAction: TextInputAction.next,
+                    hintText: '请输入新密码',
+                    enabled: !_saving,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  PasswordRequirements(value: _password.text, panel: true),
+                  const SizedBox(height: 18),
+                  _label('确认新密码'),
+                  PasswordField(
+                    controller: _confirmation,
+                    textInputAction: TextInputAction.next,
+                    hintText: '请再次输入新密码',
+                    enabled: !_saving,
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  if (_confirmation.text.isNotEmpty &&
+                      _confirmation.text != _password.text)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 8),
+                      child: Text(
+                        '两次输入的密码不一致',
+                        style: TextStyle(color: meSubText, fontSize: 12),
+                      ),
+                    ),
+                ]),
+                const SizedBox(height: 16),
+                _panel([
+                  const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.info_outline, color: meTeal, size: 20),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          '将向绑定手机号发送 6 位验证码以验证您的身份，验证通过后可直接设置新密码。',
+                          style: TextStyle(fontSize: 13, height: 1.6),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  if (_knownPhone)
+                    InputDecorator(
+                      decoration: _decoration('', Icons.phone_iphone_rounded),
+                      child: Text(
+                        _maskedPhone,
+                        style: const TextStyle(fontSize: 15),
+                      ),
+                    )
+                  else
+                    TextField(
+                      key: const ValueKey('reset-phone'),
+                      controller: _phone,
+                      textInputAction: TextInputAction.next,
+                      enabled: !_saving && !_sending,
+                      keyboardType: TextInputType.phone,
+                      onChanged: (_) {
+                        _code.clear();
+                        setState(() {});
+                      },
+                      decoration: _decoration(
+                        '请输入当前账号完整手机号',
+                        Icons.phone_iphone_rounded,
+                      ),
+                    ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    key: const ValueKey('reset-code'),
+                    controller: _code,
+                    textInputAction: TextInputAction.done,
+                    enabled: !_saving,
+                    keyboardType: TextInputType.number,
+                    autofillHints: const [AutofillHints.oneTimeCode],
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(6),
+                    ],
+                    onChanged: (_) => setState(() {}),
+                    decoration:
+                        _decoration(
+                          '输入 6 位验证码',
+                          Icons.lock_outline_rounded,
+                        ).copyWith(
+                          suffixIcon: TextButton(
+                            onPressed:
+                                !_saving &&
+                                    !_sending &&
+                                    _seconds == 0 &&
+                                    _validPhone(_phone.text)
+                                ? _sendCode
+                                : null,
+                            child: Text(
+                              _sending
+                                  ? '发送中…'
+                                  : _seconds > 0
+                                  ? '${_seconds}s 后重发'
+                                  : '发送验证码',
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ),
+                        ),
+                  ),
+                ]),
+                const SizedBox(height: 16),
+                MePrimaryButton(
+                  label: '确认重置',
+                  onPressed: _valid && !_sending && !_saving ? _save : null,
+                  loading: _saving && !_reset,
+                ),
+              ],
             ),
+          ),
         ],
       ),
     ),

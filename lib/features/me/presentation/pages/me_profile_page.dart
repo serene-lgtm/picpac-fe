@@ -1,8 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../shared/widgets/app_toast.dart';
 import '../../data/me.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../data/me_repository.dart';
@@ -31,8 +30,7 @@ class _MeProfilePageState extends State<MeProfilePage> {
   XFile? _pickedAvatar;
   bool _usernameTouched = false;
   bool _saving = false;
-  Timer? _toastTimer;
-  String? _errorMessage;
+  VoidCallback? _dismissToast;
 
   @override
   void initState() {
@@ -61,7 +59,6 @@ class _MeProfilePageState extends State<MeProfilePage> {
 
   @override
   void dispose() {
-    _toastTimer?.cancel();
     _usernameController.dispose();
     super.dispose();
   }
@@ -141,11 +138,8 @@ class _MeProfilePageState extends State<MeProfilePage> {
     }
 
     FocusScope.of(context).unfocus();
-    _toastTimer?.cancel();
-    setState(() {
-      _saving = true;
-      _errorMessage = null;
-    });
+    _dismissToast?.call();
+    setState(() => _saving = true);
     try {
       final updated = await widget.meRepository.updateProfile(
         username: username,
@@ -153,7 +147,9 @@ class _MeProfilePageState extends State<MeProfilePage> {
         birthday: _birthday,
         avatar: _pickedAvatar == null ? null : avatarPart(_pickedAvatar!),
       );
-      if (mounted) Navigator.of(context).pop(updated);
+      if (!mounted) return;
+      AppToast.show(context, '修改成功', success: true);
+      Navigator.of(context).pop(updated);
     } on ApiException catch (error) {
       if (!mounted) return;
       _showError(switch (error.statusCode) {
@@ -171,11 +167,7 @@ class _MeProfilePageState extends State<MeProfilePage> {
   }
 
   void _showError(String message) {
-    _toastTimer?.cancel();
-    setState(() => _errorMessage = message);
-    _toastTimer = Timer(const Duration(seconds: 2), () {
-      if (mounted) setState(() => _errorMessage = null);
-    });
+    _dismissToast = AppToast.show(context, message);
   }
 
   @override
@@ -186,78 +178,59 @@ class _MeProfilePageState extends State<MeProfilePage> {
         future: _meFuture,
         builder: (context, snapshot) {
           final profile = snapshot.data?.profile ?? widget.initialUser?.profile;
-          return Stack(
+          return Column(
             children: [
-              Column(
-                children: [
-                  const MeSimpleTopBar(title: '个人资料'),
-                  Expanded(
-                    child:
-                        snapshot.connectionState == ConnectionState.waiting &&
-                            profile == null
-                        ? const Center(
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                            ),
-                          )
-                        : snapshot.hasError && profile == null
-                        ? MeErrorState(
-                            message: snapshot.error.toString(),
-                            onRetry: () {
-                              setState(() => _meFuture = _loadMe());
-                            },
-                          )
-                        : LayoutBuilder(
-                            builder: (context, constraints) {
-                              final inset = meContentInset(
-                                constraints.maxWidth,
-                              );
-                              return ListView(
-                                padding: EdgeInsets.fromLTRB(
-                                  inset,
-                                  4,
-                                  inset,
-                                  34,
-                                ),
-                                children: [
-                                  MeProfileAvatarCard(
-                                    avatarUrl: profile?.avatarUrl ?? '',
-                                    avatarSourceUrl:
-                                        profile?.avatarSourceUrl ?? '',
-                                    pickedAvatar: _pickedAvatar,
-                                    onTap: _openAvatarActions,
-                                  ),
-                                  const SizedBox(height: 16),
-                                  MeProfileInfoCard(
-                                    usernameController: _usernameController,
-                                    showUsernameError:
-                                        _usernameTouched && !hasUsername,
-                                    gender: _gender,
-                                    birthday: _birthday,
-                                    onChanged: () => setState(() {}),
-                                    onGenderChanged: (value) {
-                                      setState(() => _gender = value);
-                                    },
-                                    onBirthdayTap: _pickBirthday,
-                                  ),
-                                  const SizedBox(height: 16),
-                                  MePrimaryButton(
-                                    label: '保存修改',
-                                    loading: _saving,
-                                    onPressed: _save,
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
-                  ),
-                ],
+              const MeSimpleTopBar(title: '个人资料'),
+              Expanded(
+                child:
+                    snapshot.connectionState == ConnectionState.waiting &&
+                        profile == null
+                    ? const Center(
+                        child: CircularProgressIndicator(color: Colors.white),
+                      )
+                    : snapshot.hasError && profile == null
+                    ? MeErrorState(
+                        message: snapshot.error.toString(),
+                        onRetry: () {
+                          setState(() => _meFuture = _loadMe());
+                        },
+                      )
+                    : LayoutBuilder(
+                        builder: (context, constraints) {
+                          final inset = meContentInset(constraints.maxWidth);
+                          return ListView(
+                            padding: EdgeInsets.fromLTRB(inset, 4, inset, 34),
+                            children: [
+                              MeProfileAvatarCard(
+                                avatarUrl: profile?.avatarUrl ?? '',
+                                avatarSourceUrl: profile?.avatarSourceUrl ?? '',
+                                pickedAvatar: _pickedAvatar,
+                                onTap: _openAvatarActions,
+                              ),
+                              const SizedBox(height: 16),
+                              MeProfileInfoCard(
+                                usernameController: _usernameController,
+                                showUsernameError:
+                                    _usernameTouched && !hasUsername,
+                                gender: _gender,
+                                birthday: _birthday,
+                                onChanged: () => setState(() {}),
+                                onGenderChanged: (value) {
+                                  setState(() => _gender = value);
+                                },
+                                onBirthdayTap: _pickBirthday,
+                              ),
+                              const SizedBox(height: 16),
+                              MePrimaryButton(
+                                label: '保存修改',
+                                loading: _saving,
+                                onPressed: _save,
+                              ),
+                            ],
+                          );
+                        },
+                      ),
               ),
-              if (_errorMessage != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: MeSuccessToast(message: _errorMessage!),
-                ),
             ],
           );
         },

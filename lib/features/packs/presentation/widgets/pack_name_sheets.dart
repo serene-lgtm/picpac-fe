@@ -100,7 +100,6 @@ class _CreatePackNameSheet extends StatelessWidget {
               maxLength: _packNameMaxLength,
               onChanged: (_) => onChanged(),
               textInputAction: TextInputAction.done,
-              onSubmitted: (_) => FocusScope.of(context).unfocus(),
               decoration: InputDecoration(
                 counterText: '',
                 hintText: '为你的套组取个名字',

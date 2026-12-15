@@ -9,6 +9,7 @@ class PasswordField extends StatefulWidget {
     this.enabled = true,
     this.fillColor = Colors.white,
     this.radius = 14,
+    this.textInputAction = TextInputAction.done,
     this.onSubmitted,
     this.autofillHints = const [AutofillHints.newPassword],
   });
@@ -19,6 +20,7 @@ class PasswordField extends StatefulWidget {
   final bool enabled;
   final Color fillColor;
   final double radius;
+  final TextInputAction textInputAction;
   final ValueChanged<String>? onSubmitted;
   final Iterable<String> autofillHints;
 
@@ -39,11 +41,8 @@ class _PasswordFieldState extends State<PasswordField> {
       enableSuggestions: false,
       autofillHints: widget.autofillHints,
       onChanged: widget.onChanged,
-      textInputAction: TextInputAction.done,
-      onSubmitted: (value) {
-        FocusScope.of(context).unfocus();
-        widget.onSubmitted?.call(value);
-      },
+      textInputAction: widget.textInputAction,
+      onSubmitted: widget.onSubmitted,
       style: const TextStyle(fontSize: 15, color: Color(0xFF26393D)),
       decoration: InputDecoration(
         hintText: widget.hintText,
@@ -59,17 +58,20 @@ class _PasswordFieldState extends State<PasswordField> {
           size: 19,
           color: Color(0xFF8D969C),
         ),
-        suffixIcon: IconButton(
-          tooltip: _obscure ? '显示密码' : '隐藏密码',
-          onPressed: widget.enabled
-              ? () => setState(() => _obscure = !_obscure)
-              : null,
-          icon: Icon(
-            _obscure
-                ? Icons.visibility_off_outlined
-                : Icons.visibility_outlined,
-            size: 19,
-            color: const Color(0xFF9CA4AE),
+        // Next must skip the visibility toggle and reach the next input.
+        suffixIcon: ExcludeFocusTraversal(
+          child: IconButton(
+            tooltip: _obscure ? '显示密码' : '隐藏密码',
+            onPressed: widget.enabled
+                ? () => setState(() => _obscure = !_obscure)
+                : null,
+            icon: Icon(
+              _obscure
+                  ? Icons.visibility_off_outlined
+                  : Icons.visibility_outlined,
+              size: 19,
+              color: const Color(0xFF9CA4AE),
+            ),
           ),
         ),
         border: OutlineInputBorder(
