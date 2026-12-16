@@ -550,7 +550,7 @@ curl -X PATCH 'http://localhost:9090/api/v1/me/profile' \
 
 `GET /api/v1/app/launch-screen`
 
-获取当前启动页配置。该接口不要求登录，App 启动时调用。后端从 MongoDB 读取当前配置，并为 OSS 媒体生成临时 signed URL；响应不会暴露 OSS object key。
+获取远程启动页配置。该接口不要求登录。当前 iOS 和 Android 客户端使用原生静态启动页，启动时不调用该接口。后端从 MongoDB 读取当前配置，并为 OSS 媒体生成临时 signed URL；响应不会暴露 OSS object key。
 
 成功响应：
 
@@ -592,7 +592,7 @@ curl -X PATCH 'http://localhost:9090/api/v1/me/profile' \
 }
 ```
 
-前端在请求失败或 `enabled=false` 时使用内置默认图片。响应带有 `Cache-Control: no-cache`；媒体资源应使用与 `revision` 对齐的 OSS 路径，例如 `app/launch-screen/2026-10-08/image.webp`、`app/launch-screen/2026-10-08-02/video.mp4` 和 `app/launch-screen/2026-10-08-02/poster.webp`。第一版不支持 `starts_at`、`ends_at` 或公开配置修改接口，当前配置通过 `launch_screen_configs` 集合维护。MongoDB 文档使用 Repository 定义的 BSON 字段名：`ena`、`rev`、`typ`、`mk`、`pk`、`dur`、`skip`、`uat`。
+响应带有 `Cache-Control: no-cache`；媒体资源应使用与 `revision` 对齐的 OSS 路径，例如 `app/launch-screen/2026-10-08/image.webp`、`app/launch-screen/2026-10-08-02/video.mp4` 和 `app/launch-screen/2026-10-08-02/poster.webp`。第一版不支持 `starts_at`、`ends_at` 或公开配置修改接口，当前配置通过 `launch_screen_configs` 集合维护。MongoDB 文档使用 Repository 定义的 BSON 字段名：`ena`、`rev`、`typ`、`mk`、`pk`、`dur`、`skip`、`uat`。
 
 失败响应：
 

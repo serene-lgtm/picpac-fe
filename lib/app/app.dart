@@ -9,8 +9,6 @@ import '../features/auth/presentation/pages/login_page.dart';
 import '../features/checklists/data/checklist_repository.dart';
 import '../features/items/data/item_repository.dart';
 import '../features/items/presentation/pages/items_page.dart';
-import '../features/launch_screen/data/launch_screen_repository.dart';
-import '../features/launch_screen/presentation/pages/launch_screen_page.dart';
 import '../features/me/data/me_repository.dart';
 import '../features/me/presentation/pages/me_page.dart';
 import '../features/packs/data/pack_repository.dart';
@@ -26,14 +24,12 @@ class PicpacApp extends StatefulWidget {
     MeRepository? meRepository,
     PackRepository? packRepository,
     SessionStore? sessionStore,
-    LaunchScreenRepository? launchScreenRepository,
   }) : _authRepositoryOverride = authRepository,
        _checklistRepositoryOverride = checklistRepository,
        _itemRepositoryOverride = itemRepository,
        _meRepositoryOverride = meRepository,
        _packRepositoryOverride = packRepository,
-       _sessionStoreOverride = sessionStore,
-       _launchScreenRepositoryOverride = launchScreenRepository;
+       _sessionStoreOverride = sessionStore;
 
   final AuthRepository? _authRepositoryOverride;
   final ChecklistRepository? _checklistRepositoryOverride;
@@ -41,7 +37,6 @@ class PicpacApp extends StatefulWidget {
   final MeRepository? _meRepositoryOverride;
   final PackRepository? _packRepositoryOverride;
   final SessionStore? _sessionStoreOverride;
-  final LaunchScreenRepository? _launchScreenRepositoryOverride;
 
   @override
   State<PicpacApp> createState() => _PicpacAppState();
@@ -51,8 +46,6 @@ class _PicpacAppState extends State<PicpacApp> {
   final _navigatorKey = GlobalKey<NavigatorState>();
   AuthSession? _session;
   bool _bootstrapping = true;
-  bool _launchFinished = false;
-  late final LaunchScreenRepository _launchScreenRepository;
   late final ApiClient _apiClient;
   late final AuthRepository _authRepository;
   late final ChecklistRepository _checklistRepository;
@@ -73,9 +66,6 @@ class _PicpacAppState extends State<PicpacApp> {
     );
     _authRepository =
         widget._authRepositoryOverride ?? ApiAuthRepository(_apiClient);
-    _launchScreenRepository =
-        widget._launchScreenRepositoryOverride ??
-        ApiLaunchScreenRepository(_apiClient);
     _checklistRepository =
         widget._checklistRepositoryOverride ??
         ApiChecklistRepository(_apiClient);
@@ -88,12 +78,24 @@ class _PicpacAppState extends State<PicpacApp> {
   }
 
   Future<void> _bootstrapSession() async {
-    final stored = await _sessionStore.read();
-    if (!mounted) return;
-    setState(() {
-      _session = stored;
-      _bootstrapping = false;
-    });
+    // Keep the native splash until we know which page to draw first.
+    final binding = WidgetsBinding.instance;
+    binding.deferFirstFrame();
+    try {
+      AuthSession? stored;
+      try {
+        stored = await _sessionStore.read();
+      } catch (error) {
+        debugPrint('Unable to restore session (${error.runtimeType})');
+      }
+      if (!mounted) return;
+      setState(() {
+        _session = stored;
+        _bootstrapping = false;
+      });
+    } finally {
+      binding.allowFirstFrame();
+    }
   }
 
   Future<void> _handleSessionExpired(String? requestToken) async {
@@ -174,13 +176,8 @@ class _PicpacAppState extends State<PicpacApp> {
           child: KeyboardDismissRegion(child: child ?? const SizedBox()),
         );
       },
-      home: !_launchFinished
-          ? LaunchScreenPage(
-              repository: _launchScreenRepository,
-              onFinished: () => setState(() => _launchFinished = true),
-            )
-          : _bootstrapping
-          ? const _AppBootstrapPage()
+      home: _bootstrapping
+          ? const SizedBox.shrink()
           : _session == null
           ? LoginPage(
               authRepository: _authRepository,
@@ -193,14 +190,5 @@ class _PicpacAppState extends State<PicpacApp> {
               meRepository: _meRepository,
             ),
     );
-  }
-}
-
-class _AppBootstrapPage extends StatelessWidget {
-  const _AppBootstrapPage();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 }

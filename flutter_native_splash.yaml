@@ -1,0 +1,15 @@
+# Regenerate all densities with: dart run scripts/generate_splash.dart
+flutter_native_splash:
+  android: true
+  ios: true
+  web: false
+
+  color: "#1EA4AA"
+  image: assets/launch-screen.png
+  ios_content_mode: scaleAspectFill
+  android_gravity: fill
+
+  # Android 12+ only supports a masked icon on a solid background.
+  android_12:
+    color: "#1EA4AA"
+    image: scripts/launch-android12.png
