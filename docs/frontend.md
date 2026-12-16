@@ -152,14 +152,12 @@ prod 必须填写真实的 HTTP 或 HTTPS API 地址；示例留空，Makefile �
 
 ## 验证命令
 
-### 启动页排查
+### 原生静态启动页
 
-- 启动页在冷启动或 hot restart 时请求 `GET /api/v1/app/launch-screen`；hot reload 和从后台回到前台不会再次展示。终端 `flutter run` 中按大写 `R` 可热重启。
-- 调试日志以 `[picpac.launch]` 开头，依次记录实际请求地址、配置、图片加载结果和展示结束。不会打印 OSS signed URL。
-- 配置请求最多等待 3 秒，远程图片最多等待 10 秒；失败后显示内置图片。远程图片加载完成后才开始计算 `duration_ms`。
-- 加载配置和远程图片期间仅显示纯色背景，不提前显示内置插画；失败或未启用配置时显示同色背景上的 picpac 标识，不显示 me_cover 插画。原生 LaunchScreen 同样显示 picpac 标识。
-- `skip_enabled=true` 时右上角显示“跳过”，包括图片下载期间；否则隐藏。
-- 电脑端 curl 成功仅说明电脑能访问后端；模拟器和真机应在 `config.json` 中配置对应的 `LOCAL_API_BASE_URL`。
+- iOS 和 Android 使用 `flutter_native_splash.yaml` 生成原生资源。启动时只等待本地会话读取完成，然后直接进入登录页或物品页，不请求 `GET /api/v1/app/launch-screen`，没有额外的倒计时或跳过按钮。
+- 源图为 `assets/launch-screen.png`。iOS 等比例铺满，边缘可能裁切。Android 11 及以下拉伸铺满。Android 12 及以上仅支持纯色背景和中心图标，生成脚本从同一张图中截取小鸟适配圆形安全区。
+- 替换素材时检查 `scripts/generate_splash.dart` 中的小鸟取景范围，然后在项目根目录运行 `flutter pub get` 和 `dart run scripts/generate_splash.dart`。提交原图、Android 12 图标和生成的两端资源。
+- 重新构建安装后从桌面冷启动验证。Hot reload 和 hot restart 均不会更新原生启动画面。
 
 ### 自动检查
 
@@ -184,5 +182,3 @@ export ALL_PROXY=socks5h://127.0.0.1:6268
 ```
 
 端口号以本机代理软件实际显示为准。
-
-启动图使用 `BoxFit.cover` 等比例铺满屏幕，可能裁切上下或左右边缘；文字、人物等关键内容应留在素材安全区域。原生启动页和 Flutter 加载背景统一为 `#FCF8F5`，修改原生配置后需要重新构建安装，hot restart 不会更新原生启动画面。

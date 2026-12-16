@@ -12,8 +12,6 @@ import 'package:picpac_fe/features/auth/presentation/pages/login_page.dart';
 import 'package:picpac_fe/features/items/data/item.dart';
 import 'package:picpac_fe/features/items/data/item_repository.dart';
 import 'package:picpac_fe/features/items/presentation/pages/items_page.dart';
-import 'package:picpac_fe/features/launch_screen/data/launch_screen.dart';
-import 'package:picpac_fe/features/launch_screen/data/launch_screen_repository.dart';
 import 'package:picpac_fe/features/me/data/me.dart';
 import 'package:picpac_fe/features/me/presentation/pages/me_session_scope.dart';
 
@@ -110,15 +108,10 @@ void main() {
     (tester) async {
       final store = _Store();
       await tester.pumpWidget(
-        PicpacApp(
-          sessionStore: store,
-          itemRepository: _Items(),
-          launchScreenRepository: _LaunchScreenRepository(),
-        ),
+        PicpacApp(sessionStore: store, itemRepository: _Items()),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('跳过'));
-      await tester.pumpAndSettle();
+      expect(find.text('跳过'), findsNothing);
       final context = tester.element(find.byType(ItemsPage));
       final session = MeSessionScope.of(context);
       final navigator = Navigator.of(context);
@@ -144,9 +137,4 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
-}
-
-class _LaunchScreenRepository implements LaunchScreenRepository {
-  @override
-  Future<LaunchScreen> getLaunchScreen() async => const LaunchScreen();
 }
