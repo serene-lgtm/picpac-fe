@@ -47,8 +47,14 @@ class _ChecklistsPageState extends State<ChecklistsPage> {
 
   Future<void> _refresh() async {
     final future = widget.checklistRepository.listChecklists();
-    setState(() => _checklistsFuture = future);
-    await future;
+    setState(() {
+      _checklistsFuture = future;
+    });
+    try {
+      await future;
+    } catch (_) {
+      // FutureBuilder renders the error and retry action.
+    }
   }
 
   void _openCreateSheet() {
@@ -142,8 +148,8 @@ class _ChecklistsPageState extends State<ChecklistsPage> {
           ChecklistTopBar(
             title: '我的清单',
             trailing: Icons.search_rounded,
-            onTrailingTap: () {
-              Navigator.of(context).push(
+            onTrailingTap: () async {
+              await Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => ChecklistSearchPage(
                     checklistRepository: widget.checklistRepository,
@@ -152,6 +158,7 @@ class _ChecklistsPageState extends State<ChecklistsPage> {
                   ),
                 ),
               );
+              if (mounted) await _refresh();
             },
           ),
           Expanded(

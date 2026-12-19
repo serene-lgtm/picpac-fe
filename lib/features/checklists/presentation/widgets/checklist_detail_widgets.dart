@@ -18,20 +18,36 @@ class ChecklistDetailMeta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      spacing: 8,
+      runSpacing: 4,
       children: [
-        const Icon(Icons.access_time_rounded, size: 14, color: Colors.white),
-        const SizedBox(width: 5),
-        Text(
-          checklistDisplayDate(checklist.targetDate),
-          style: const TextStyle(color: Colors.white, fontSize: 14),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.access_time_rounded,
+              size: 14,
+              color: Colors.white,
+            ),
+            const SizedBox(width: 5),
+            Text(
+              checklistDisplayDate(checklist.targetDate),
+              style: const TextStyle(color: Colors.white, fontSize: 14),
+            ),
+          ],
         ),
-        const Spacer(),
-        const Icon(Icons.checklist_rounded, size: 15, color: Colors.white),
-        const SizedBox(width: 5),
-        Text(
-          '已完成 $checked/${checklist.items.length} 项',
-          style: const TextStyle(color: Colors.white, fontSize: 14),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.checklist_rounded, size: 15, color: Colors.white),
+            const SizedBox(width: 5),
+            Text(
+              '已完成 $checked/${checklist.items.length} 项',
+              style: const TextStyle(color: Colors.white, fontSize: 14),
+            ),
+          ],
         ),
       ],
     );

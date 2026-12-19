@@ -17,6 +17,23 @@ class Checklist {
   final List<ChecklistLineItem> items;
   final String status;
 
+  Checklist withoutItem(String itemId) {
+    return Checklist(
+      id: id,
+      userId: userId,
+      name: name,
+      description: description,
+      targetDate: targetDate,
+      status: status,
+      items: items
+          .where(
+            (line) =>
+                line.referenceType != 'item' || line.referenceId != itemId,
+          )
+          .toList(growable: false),
+    );
+  }
+
   factory Checklist.fromJson(Map<String, dynamic> json) {
     return Checklist(
       id: _stringFrom(json, const ['id', '_id']) ?? '',

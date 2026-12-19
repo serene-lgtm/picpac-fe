@@ -109,7 +109,7 @@ class _ItemDetailSheetState extends State<_ItemDetailSheet> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
           ),
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(28, 34, 28, 26),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -123,10 +123,20 @@ class _ItemDetailSheetState extends State<_ItemDetailSheet> {
                 const SizedBox(height: 20),
                 Text(
                   '确认删除该物品吗？',
+                  textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: Colors.black,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  '该物品也会从所有相关套组和清单中移除。',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: const Color(0xFF465258),
+                    height: 1.45,
                   ),
                 ),
                 const SizedBox(height: 20),

@@ -37,7 +37,7 @@ class _PackList extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 14),
             child: _PackCard(
               pack: packs[index],
-              itemNames: _previewItemNames(packs[index], itemsById),
+              itemsById: itemsById,
               onTap: () => onPackTap(packs[index]),
             ),
           );
@@ -47,30 +47,28 @@ class _PackList extends StatelessWidget {
   }
 }
 
-String _previewItemNames(Pack pack, Map<String, Item> itemsById) {
-  final names = pack.items
-      .map((id) => itemsById[id]?.name.trim())
-      .whereType<String>()
-      .where((name) => name.isNotEmpty)
-      .take(4)
-      .toList(growable: false);
-  return names.join('，');
-}
-
 class _PackCard extends StatelessWidget {
   const _PackCard({
     required this.pack,
-    required this.itemNames,
+    required this.itemsById,
     required this.onTap,
   });
 
   final Pack pack;
-  final String itemNames;
+  final Map<String, Item> itemsById;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final preview = itemNames.isEmpty ? '暂无物品' : itemNames;
+    final items = pack.items
+        .map((id) => itemsById[id])
+        .whereType<Item>()
+        .toList();
+    final itemNames = items
+        .map((item) => item.name.trim())
+        .where((name) => name.isNotEmpty)
+        .take(4)
+        .join('，');
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
@@ -88,6 +86,7 @@ class _PackCard extends StatelessWidget {
             const SizedBox(width: 18),
             Expanded(
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
@@ -102,24 +101,26 @@ class _PackCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '${pack.items.length}件',
+                    '${items.length}件',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Colors.black,
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    preview,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.black,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
+                  if (itemNames.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      itemNames,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Colors.black,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),

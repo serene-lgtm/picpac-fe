@@ -43,7 +43,11 @@ class _PacksPageState extends State<PacksPage> {
     setState(() {
       _packsFuture = future;
     });
-    await future;
+    try {
+      await future;
+    } catch (_) {
+      // FutureBuilder renders the error and retry action.
+    }
   }
 
   Future<void> _openCreatePack() async {
@@ -68,8 +72,8 @@ class _PacksPageState extends State<PacksPage> {
     );
   }
 
-  void _openSearch(BuildContext context) {
-    Navigator.of(context).push(
+  Future<void> _openSearch(BuildContext context) async {
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => PackSearchPage(
           packRepository: widget.packRepository,
@@ -79,6 +83,7 @@ class _PacksPageState extends State<PacksPage> {
         ),
       ),
     );
+    if (mounted) await _refresh();
   }
 
   void _handleTabSelected(BuildContext context, BottomTab tab) {
@@ -150,8 +155,8 @@ class _PacksPageState extends State<PacksPage> {
                                 packs: packs,
                                 itemsById: data.itemsById,
                                 onRefresh: _refresh,
-                                onPackTap: (pack) {
-                                  Navigator.of(context).push(
+                                onPackTap: (pack) async {
+                                  await Navigator.of(context).push(
                                     MaterialPageRoute<void>(
                                       builder: (context) => PackDetailPage(
                                         pack: pack,
@@ -161,6 +166,7 @@ class _PacksPageState extends State<PacksPage> {
                                       ),
                                     ),
                                   );
+                                  if (mounted) await _refresh();
                                 },
                               ),
                       ),
