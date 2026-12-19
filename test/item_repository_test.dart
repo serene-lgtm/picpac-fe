@@ -8,6 +8,41 @@ import 'package:picpac_fe/features/items/data/item.dart';
 import 'package:picpac_fe/features/items/data/item_repository.dart';
 
 void main() {
+  test('authenticated repository resolves icons and posts only keys', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(server.close);
+    final base = 'http://127.0.0.1:${server.port}';
+    final repo = ApiItemRepository(
+      ApiClient(baseUrl: base, accessTokenProvider: () => 'token'),
+    );
+    final requests = server.take(2).asyncMap((request) async {
+      expect(
+        request.headers.value(HttpHeaders.authorizationHeader),
+        'Bearer token',
+      );
+      request.response.headers.contentType = ContentType.json;
+      if (request.method == 'GET') {
+        expect(request.uri.path, '/api/v1/preset-items');
+        request.response.write(
+          '{"groups":[{"category_key":"document","category_name":"证件","items":[{"key":"passport","name":"护照","icon_url":"/passport.webp"}]}]}',
+        );
+      } else {
+        expect(request.method, 'POST');
+        expect(request.uri.path, '/api/v1/preset-items/import');
+        expect(jsonDecode(await utf8.decodeStream(request)), {
+          'item_keys': ['passport'],
+        });
+        request.response.write('{"created_count":1}');
+      }
+      await request.response.close();
+    }).drain<void>();
+    final group = (await repo.listPresetItems()).single;
+    expect(group.categoryName, '证件');
+    expect(group.items.single.iconUrl, '$base/passport.webp');
+    expect(await repo.importPresetItems([group.items.single.key]), 1);
+    await requests;
+  });
+
   test('getItem reads wrapped item response image URL', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     final port = server.port;

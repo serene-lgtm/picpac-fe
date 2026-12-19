@@ -106,10 +106,12 @@ class ItemsBlank extends StatelessWidget {
     super.key,
     required this.onRefresh,
     this.categoryBarHeight = 52,
+    this.onOpenPresets,
   });
 
   final Future<void> Function() onRefresh;
   final double categoryBarHeight;
+  final VoidCallback? onOpenPresets;
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +121,22 @@ class ItemsBlank extends StatelessWidget {
         message: '请添加一些物品吧！',
         semanticLabel: '空物品列表',
         topInset: categoryBarHeight,
+        action: onOpenPresets == null
+            ? null
+            : FilledButton.icon(
+                onPressed: onOpenPresets,
+                icon: const Icon(Icons.playlist_add_rounded, size: 24),
+                label: const Text(
+                  '快速添加常用物品',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: const Color(0xFF167672),
+                  minimumSize: const Size(0, 48),
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                ),
+              ),
       ),
     );
   }

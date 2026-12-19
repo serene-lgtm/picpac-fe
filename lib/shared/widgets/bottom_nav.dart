@@ -30,10 +30,12 @@ class BottomNav extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: BottomTab.values.map((tab) {
-            return _NavItem(
-              tab: tab,
-              active: tab == currentTab,
-              onTap: onTabSelected == null ? null : () => onTabSelected!(tab),
+            return Flexible(
+              child: _NavItem(
+                tab: tab,
+                active: tab == currentTab,
+                onTap: onTabSelected == null ? null : () => onTabSelected!(tab),
+              ),
             );
           }).toList(),
         ),

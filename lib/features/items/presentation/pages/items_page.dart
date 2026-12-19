@@ -21,6 +21,7 @@ import '../widgets/item_detail_result.dart';
 import '../widgets/item_detail_sheet.dart';
 import '../widgets/item_list_widgets.dart';
 import '../widgets/item_shared_widgets.dart';
+import '../widgets/preset_items_sheet.dart';
 import 'item_search_page.dart';
 
 class ItemsPage extends StatefulWidget {
@@ -43,24 +44,34 @@ class ItemsPage extends StatefulWidget {
 
 class _ItemsPageState extends State<ItemsPage> {
   late Future<List<Item>> _itemsFuture;
-  List<Item> _allItems = const [];
-  List<Item> _items = const [];
   List<ItemCategory> _categories = const [];
   String? _selectedCategoryId;
 
   @override
   void initState() {
     super.initState();
-    _itemsFuture = _loadItems();
+    _itemsFuture = widget.repository.listItems();
     unawaited(_loadCategories());
   }
 
-  Future<List<Item>> _loadItems() async {
-    final items = await widget.repository.listItems();
-    final filteredItems = _filterItemsByCategory(items, _selectedCategoryId);
-    _allItems = items;
-    _items = filteredItems;
-    return filteredItems;
+  Future<void> _openPresets() async {
+    final count = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: const Color(0xA1091E20),
+      enableDrag: false,
+      builder: (_) => PresetItemsSheet(repository: widget.repository),
+    );
+    if (!mounted || count == null) return;
+    _selectedCategoryId = null;
+    AppToast.show(
+      context,
+      count == 0 ? '所选物品已在物品栏中' : '已添加 $count 件物品',
+      success: true,
+    );
+    await _refresh();
   }
 
   Future<void> _loadCategories() async {
@@ -77,7 +88,7 @@ class _ItemsPageState extends State<ItemsPage> {
   }
 
   Future<void> _refresh() async {
-    final future = _loadItems();
+    final future = widget.repository.listItems();
     setState(() {
       _itemsFuture = future;
     });
@@ -178,12 +189,7 @@ class _ItemsPageState extends State<ItemsPage> {
 
   void _handleCategorySelected(String? categoryId) {
     if (categoryId == _selectedCategoryId) return;
-    final filteredItems = _filterItemsByCategory(_allItems, categoryId);
-    setState(() {
-      _selectedCategoryId = categoryId;
-      _items = filteredItems;
-      _itemsFuture = Future.value(filteredItems);
-    });
+    setState(() => _selectedCategoryId = categoryId);
   }
 
   List<Item> _filterItemsByCategory(List<Item> items, String? categoryId) {
@@ -279,22 +285,30 @@ class _ItemsPageState extends State<ItemsPage> {
                       builder: (context, snapshot) {
                         if (snapshot.connectionState ==
                                 ConnectionState.waiting &&
-                            _items.isEmpty) {
+                            (snapshot.data?.isEmpty ?? true)) {
                           return const Center(
                             child: CircularProgressIndicator(
                               color: Colors.white,
                             ),
                           );
                         }
-                        if (snapshot.hasError && _items.isEmpty) {
+                        if (snapshot.hasError) {
                           return ItemErrorState(
-                            message: snapshot.error.toString(),
+                            message: '暂时无法加载物品，请稍后重试',
                             onRetry: _refresh,
                           );
                         }
-                        final items = snapshot.data ?? _items;
+                        final allItems = snapshot.requireData;
+                        final items = _filterItemsByCategory(
+                          allItems,
+                          _selectedCategoryId,
+                        );
                         if (items.isEmpty) {
                           return ItemsBlank(
+                            onOpenPresets:
+                                allItems.isEmpty && _selectedCategoryId == null
+                                ? _openPresets
+                                : null,
                             onRefresh: _refresh,
                             categoryBarHeight: _categories.isEmpty ? 8 : 52,
                           );

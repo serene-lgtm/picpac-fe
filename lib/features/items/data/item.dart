@@ -133,6 +133,7 @@ class Item {
     this.categoryName = '',
     this.description = '',
     this.coverImageUrl = '',
+    this.iconUrl = '',
     this.photos = const [],
     this.sourceImageUrl = '',
     this.imageThumbnailUrl = '',
@@ -148,6 +149,7 @@ class Item {
   final String name;
   final String description;
   final String coverImageUrl;
+  final String iconUrl;
   final List<ItemPhoto> photos;
   final String sourceImageUrl;
   final String imageThumbnailUrl;
@@ -162,8 +164,9 @@ class Item {
   List<String> get imageUrls {
     final urls = <String>[];
     for (final url in [
-      coverImageUrl,
+      if (coverImageUrl != iconUrl) coverImageUrl,
       for (final photo in photos) photo.bestDisplayUrl,
+      iconUrl,
       if (photos.isEmpty && coverImageUrl.isEmpty) ...[
         imageThumbnailUrl,
         if (imageThumbnailUrl.isEmpty) ...[
@@ -222,6 +225,7 @@ class Item {
       name: name,
       description: description,
       coverImageUrl: normalize(coverImageUrl),
+      iconUrl: normalize(iconUrl),
       photos: photos
           .map((photo) => photo.normalizeImageUrls(normalize))
           .toList(growable: false),
@@ -256,6 +260,7 @@ class Item {
           _stringFrom(json, const ['category_name', 'categoryName']) ?? '',
       name: _stringFrom(json, const ['name']) ?? '',
       description: _stringFrom(json, const ['description']) ?? '',
+      iconUrl: _stringFrom(json, const ['icon_url']) ?? '',
       coverImageUrl:
           _stringFrom(json, const [
             'cover_image_url',

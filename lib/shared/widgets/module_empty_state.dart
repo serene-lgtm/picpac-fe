@@ -8,20 +8,25 @@ class ModuleEmptyState extends StatelessWidget {
     required this.message,
     required this.semanticLabel,
     this.topInset = 0,
+    this.action,
   });
 
   final String message;
   final String semanticLabel;
   final double topInset;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
+    final topPadding = action == null
+        ? (size.height * .22).clamp(24, 180)
+        : (size.height * .32 - 136).clamp(0, 160);
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(
         28,
-        ((size.height * .22).clamp(24, 180) - topInset).clamp(0, 180),
+        (topPadding - topInset).clamp(action == null ? 0 : 12, 180),
         28,
         132,
       ),
@@ -40,11 +45,17 @@ class ModuleEmptyState extends StatelessWidget {
           child: SvgPicture.asset(
             'assets/common/empty.svg',
             width: (size.width - 56).clamp(0, 300),
-            height: 250,
+            height: action == null
+                ? 250
+                : (size.height * .32 - 32).clamp(100, 240),
             fit: BoxFit.contain,
             semanticsLabel: semanticLabel,
           ),
         ),
+        if (action != null) ...[
+          const SizedBox(height: 16),
+          Center(child: action),
+        ],
       ],
     );
   }

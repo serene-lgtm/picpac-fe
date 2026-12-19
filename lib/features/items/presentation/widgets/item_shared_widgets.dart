@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../data/item.dart';
+import 'item_icon_image.dart';
 
 class ItemImageFrame extends StatefulWidget {
   const ItemImageFrame({
@@ -46,7 +47,14 @@ class _ItemImageFrameState extends State<ItemImageFrame> {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(widget.borderRadius),
         child: imageUrl.isEmpty
-            ? _DefaultItemCover(iconSize: widget.iconSize)
+            ? DefaultItemCover(iconSize: widget.iconSize)
+            : imageUrl == widget.item.iconUrl
+            ? ColoredBox(
+                color: const Color(0xFFD4E2DD),
+                child: Center(
+                  child: ItemIconImage(url: imageUrl, size: widget.size * .72),
+                ),
+              )
             : Image.network(
                 imageUrl,
                 fit: BoxFit.cover,
@@ -61,62 +69,10 @@ class _ItemImageFrameState extends State<ItemImageFrame> {
                       setState(() => _failedUrlCount += 1);
                     }
                   });
-                  return _DefaultItemCover(iconSize: widget.iconSize);
+                  return DefaultItemCover(iconSize: widget.iconSize);
                 },
               ),
       ),
-    );
-  }
-}
-
-class _DefaultItemCover extends StatelessWidget {
-  const _DefaultItemCover({required this.iconSize});
-
-  final double iconSize;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final giftSize = (constraints.biggest.shortestSide * 0.5).clamp(
-          0.0,
-          iconSize,
-        );
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: const Color(0xFFD4E2DD),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Center(
-            child: SizedBox(
-              width: giftSize,
-              height: giftSize,
-              child: FittedBox(
-                fit: BoxFit.contain,
-                clipBehavior: Clip.hardEdge,
-                // Remove the asset's transparent margins, then size the visible
-                // gift to half the cover, matching the server default cover.
-                child: SizedBox(
-                  width: 961,
-                  height: 1112,
-                  child: Stack(
-                    clipBehavior: Clip.hardEdge,
-                    children: [
-                      Positioned(
-                        left: -304,
-                        top: -553,
-                        width: 2000,
-                        height: 2000,
-                        child: Image.asset('assets/common/gift_box.png'),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 }
@@ -137,7 +93,7 @@ class AppItemTile extends StatelessWidget {
     this.borderRadius = 8,
     this.height = 72,
     this.padding = const EdgeInsets.fromLTRB(20, 6, 14, 6),
-    this.imageSize = 50,
+    this.imageSize = 64,
     this.iconSize = 56,
     this.imageGap = 12,
     this.showCategory = true,
@@ -198,7 +154,7 @@ class AppItemTile extends StatelessWidget {
                 ? SizedBox(
                     width: imageSize,
                     height: imageSize,
-                    child: _DefaultItemCover(iconSize: iconSize),
+                    child: DefaultItemCover(iconSize: iconSize),
                   )
                 : ItemImageFrame(
                     item: item!,
