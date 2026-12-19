@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../../shared/widgets/app_toast.dart';
 import '../../../items/data/item.dart';
 import '../../../items/data/item_repository.dart';
+import '../../../items/presentation/widgets/item_detail_result.dart';
 import '../../../items/presentation/widgets/item_detail_sheet.dart';
 import '../../data/checklist.dart';
 import '../../data/checklist_repository.dart';
@@ -17,12 +18,14 @@ class ChecklistDetailSearchPage extends StatefulWidget {
     super.key,
     required this.checklist,
     required this.itemsById,
+    this.onItemDeleted,
     required this.checklistRepository,
     required this.itemRepository,
   });
 
   final Checklist checklist;
   final Map<String, Item> itemsById;
+  final ValueChanged<String>? onItemDeleted;
   final ChecklistRepository checklistRepository;
   final ItemRepository itemRepository;
 
@@ -138,13 +141,18 @@ class _ChecklistDetailSearchPageState extends State<ChecklistDetailSearchPage> {
     if (line.referenceType != 'item') return;
     final item = _itemsById[line.referenceId];
     if (item == null) return;
-    await showItemDetailSheet(
+    final result = await showItemDetailSheet(
       context: context,
       item: item,
       itemRepository: widget.itemRepository,
     );
     if (!mounted) return;
-    await _reloadItemsById();
+    if (result == ItemDetailResult.deleted) {
+      setState(() => _checklist = _checklist.withoutItem(item.id));
+      widget.onItemDeleted?.call(item.id);
+    } else {
+      await _reloadItemsById();
+    }
   }
 
   @override

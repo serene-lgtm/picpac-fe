@@ -46,6 +46,17 @@ class _ItemsPageState extends State<ItemsPage> {
   late Future<List<Item>> _itemsFuture;
   List<ItemCategory> _categories = const [];
   String? _selectedCategoryId;
+  bool _refreshOnTabReturn = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Other tabs can replace one another above the retained item list.
+    if (ModalRoute.isCurrentOf(context) == true && _refreshOnTabReturn) {
+      _refreshOnTabReturn = false;
+      _itemsFuture = widget.repository.listItems();
+    }
+  }
 
   @override
   void initState() {
@@ -217,6 +228,7 @@ class _ItemsPageState extends State<ItemsPage> {
 
   void _handleTabSelected(BottomTab tab) {
     if (tab == BottomTab.item) return;
+    _refreshOnTabReturn = true;
     if (tab == BottomTab.pack) {
       Navigator.of(context).push(
         noAnimationRoute<void>(

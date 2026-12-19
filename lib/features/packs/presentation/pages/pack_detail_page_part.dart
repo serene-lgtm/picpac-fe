@@ -177,9 +177,16 @@ class _PackDetailPageState extends State<PackDetailPage> {
       itemRepository: widget.itemRepository,
     );
     if (!mounted) return;
-    if (result == ItemDetailResult.updated ||
-        result == ItemDetailResult.deleted) {
-      setState(() => _packFuture = _loadPack());
+    if (result == ItemDetailResult.deleted) {
+      setState(() {
+        _pack = _pack.withoutItem(item.id);
+        _packItems = _packItems.where((other) => other.id != item.id).toList();
+        _packFuture = Future.value(_pack);
+      });
+    } else if (result == ItemDetailResult.updated) {
+      setState(() {
+        _packFuture = _loadPack();
+      });
     }
   }
 
@@ -306,15 +313,7 @@ class _PackDetailPageState extends State<PackDetailPage> {
                               onClear: _clearSearch,
                             ),
                             const SizedBox(height: 16),
-                            if (_packItems.isEmpty)
-                              const Padding(
-                                padding: EdgeInsets.only(bottom: 14),
-                                child: _PackDetailItemCard(
-                                  name: '暂无物品',
-                                  description: '添加物品后会显示在这里',
-                                ),
-                              )
-                            else if (visibleItems.isEmpty)
+                            if (_packItems.isNotEmpty && visibleItems.isEmpty)
                               const Padding(
                                 padding: EdgeInsets.only(top: 72),
                                 child: SearchEmptyIllustration(),

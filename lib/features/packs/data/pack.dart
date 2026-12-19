@@ -15,6 +15,17 @@ class Pack {
   final List<String> items;
   final String status;
 
+  Pack withoutItem(String itemId) {
+    return Pack(
+      id: id,
+      userId: userId,
+      name: name,
+      description: description,
+      status: status,
+      items: items.where((id) => id != itemId).toList(growable: false),
+    );
+  }
+
   factory Pack.fromJson(Map<String, dynamic> json) {
     return Pack(
       id: _stringFrom(json, const ['id', '_id']) ?? '',

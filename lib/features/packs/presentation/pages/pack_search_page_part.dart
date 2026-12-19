@@ -112,12 +112,9 @@ class _PackSearchPageState extends State<PackSearchPage> {
                                 padding: const EdgeInsets.only(bottom: 14),
                                 child: _PackCard(
                                   pack: pack,
-                                  itemNames: _previewItemNames(
-                                    pack,
-                                    data.itemsById,
-                                  ),
-                                  onTap: () {
-                                    Navigator.of(context).push(
+                                  itemsById: data.itemsById,
+                                  onTap: () async {
+                                    await Navigator.of(context).push(
                                       MaterialPageRoute<void>(
                                         builder: (context) => PackDetailPage(
                                           pack: pack,
@@ -127,6 +124,7 @@ class _PackSearchPageState extends State<PackSearchPage> {
                                         ),
                                       ),
                                     );
+                                    if (mounted) _controller.refresh();
                                   },
                                 ),
                               );

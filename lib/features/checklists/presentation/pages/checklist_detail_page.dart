@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../../shared/widgets/app_toast.dart';
 import '../../../items/data/item.dart';
 import '../../../items/data/item_repository.dart';
+import '../../../items/presentation/widgets/item_detail_result.dart';
 import '../../../items/presentation/widgets/item_detail_sheet.dart';
 import '../../../packs/data/pack_repository.dart';
 import '../../data/checklist.dart';
@@ -60,11 +61,12 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
   }
 
   Future<Checklist> _load() async {
+    final previous = _checklist;
     final checklist = await widget.checklistRepository.getChecklist(
       widget.checklist.id,
     );
     final itemsById = await _loadItemsById(checklist);
-    if (mounted) {
+    if (mounted && identical(_checklist, previous)) {
       setState(() {
         _checklist = checklist;
         _itemsById = itemsById;
@@ -140,6 +142,7 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
         builder: (_) => ChecklistDetailSearchPage(
           checklist: _checklist,
           itemsById: _itemsById,
+          onItemDeleted: _removeDeletedItem,
           checklistRepository: widget.checklistRepository,
           itemRepository: widget.itemRepository,
         ),
@@ -166,12 +169,28 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
     if (line.referenceType != 'item') return;
     final item = _itemsById[line.referenceId];
     if (item == null) return;
-    await showItemDetailSheet(
+    final result = await showItemDetailSheet(
       context: context,
       item: item,
       itemRepository: widget.itemRepository,
     );
-    if (mounted) _checklistFuture = _load();
+    if (!mounted) return;
+    if (result == ItemDetailResult.deleted) {
+      _removeDeletedItem(item.id);
+    } else {
+      setState(() {
+        _checklistFuture = _load();
+      });
+    }
+  }
+
+  void _removeDeletedItem(String itemId) {
+    if (!mounted) return;
+    setState(() {
+      _checklist = _checklist.withoutItem(itemId);
+      _checklistFuture = Future.value(_checklist);
+      _removeIds.retainAll(_checklist.items.map((line) => line.id));
+    });
   }
 
   Future<void> _addItems() async {
@@ -354,7 +373,9 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
                 if (snapshot.hasError && _checklist.items.isEmpty) {
                   return ChecklistErrorView(
                     message: snapshot.error.toString(),
-                    onRetry: () => setState(() => _checklistFuture = _load()),
+                    onRetry: () => setState(() {
+                      _checklistFuture = _load();
+                    }),
                   );
                 }
                 return ListView(
