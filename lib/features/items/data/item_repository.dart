@@ -2,8 +2,13 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/network/api_client.dart';
 import 'item.dart';
+import 'preset_item.dart';
 
 abstract class ItemRepository {
+  Future<List<PresetGroup>> listPresetItems();
+
+  Future<int> importPresetItems(List<String> keys);
+
   Future<List<ItemCategory>> listCategories();
 
   Future<List<Item>> listItems({String? userId, String? q, String? categoryId});
@@ -41,6 +46,29 @@ class ApiItemRepository implements ItemRepository {
   final ApiClient _client;
 
   @override
+  Future<List<PresetGroup>> listPresetItems() async {
+    final data = await _client.getJson('/api/v1/preset-items');
+    return (data['groups'] as List)
+        .map(
+          (group) => PresetGroup.fromJson(
+            group as Map<String, dynamic>,
+            _client.resolveUrl,
+          ),
+        )
+        .where((group) => group.items.isNotEmpty)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<int> importPresetItems(List<String> keys) async {
+    final data = await _client.postJson(
+      '/api/v1/preset-items/import',
+      body: {'item_keys': keys},
+    );
+    return data['created_count'] as int;
+  }
+
+  @override
   Future<List<ItemCategory>> listCategories() async {
     final response = await _client.getJson('/api/v1/categories');
     final categoriesJson = response['categories'];
@@ -70,10 +98,10 @@ class ApiItemRepository implements ItemRepository {
     );
     final itemsJson = response['items'];
     if (itemsJson is! List) {
-      return const [];
+      throw const FormatException('Invalid item list');
     }
     return itemsJson
-        .whereType<Map<String, dynamic>>()
+        .cast<Map<String, dynamic>>()
         .map(_itemFromJson)
         .toList(growable: false);
   }

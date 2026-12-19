@@ -68,6 +68,7 @@ flutter:
     - assets/pack.svg
     - assets/treasure_cuate.svg
     - assets/common/
+    - assets/preset_items/
     - assets/pages/item/
     - assets/pages/login/
     - assets/pages/me/

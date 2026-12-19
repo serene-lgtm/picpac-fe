@@ -7,6 +7,7 @@ import 'package:picpac_fe/features/checklists/data/checklist.dart';
 import 'package:picpac_fe/features/checklists/data/checklist_repository.dart';
 import 'package:picpac_fe/features/checklists/presentation/pages/checklist_import_page.dart';
 import 'package:picpac_fe/features/items/data/item.dart';
+import 'package:picpac_fe/features/items/data/preset_item.dart';
 import 'package:picpac_fe/features/items/data/item_repository.dart';
 import 'package:picpac_fe/features/items/presentation/pages/items_page.dart';
 import 'package:picpac_fe/features/me/data/me.dart';
@@ -243,6 +244,12 @@ class _FakeItemRepository implements ItemRepository {
 
   List<Item> _items;
   bool failList = false;
+
+  @override
+  Future<List<PresetGroup>> listPresetItems() async => const [];
+
+  @override
+  Future<int> importPresetItems(List<String> keys) async => 0;
   static const _categories = [
     ItemCategory(id: 'category-1', key: 'electronics', name: '电子产品'),
     ItemCategory(id: 'category-2', key: 'other', name: '其他'),

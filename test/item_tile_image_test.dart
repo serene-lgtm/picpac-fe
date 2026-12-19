@@ -5,6 +5,83 @@ import 'package:picpac_fe/features/items/presentation/widgets/item_list_widgets.
 import 'package:picpac_fe/features/items/presentation/widgets/item_shared_widgets.dart';
 
 void main() {
+  const icon =
+      'https://example.com/item_icons/daily_use/tissues.webp?Signature=x%2By';
+
+  Future<void> showTile(WidgetTester tester, Item item) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ItemListTile(item: item, onTap: () {}),
+        ),
+      ),
+    );
+  }
+
+  Finder bundledIcon(String key) => find.byWidgetPredicate((widget) {
+    if (widget is! Image) return false;
+    final provider = widget.image;
+    final asset = provider is ResizeImage ? provider.imageProvider : provider;
+    return asset is AssetImage &&
+        asset.assetName == 'assets/preset_items/$key.webp';
+  });
+
+  testWidgets('a renamed preset uses the local icon without fetching OSS', (
+    tester,
+  ) async {
+    final item = Item.fromJson({
+      'id': '1',
+      'name': '随身纸巾',
+      'icon_url': icon,
+      'cover_image_url': icon,
+      'photos': [],
+    });
+    await showTile(tester, item);
+    expect(find.image(const NetworkImage(icon)), findsNothing);
+    await tester.pumpAndSettle();
+    expect(bundledIcon('tissues'), findsOneWidget);
+    expect(
+      find.image(const AssetImage('assets/common/gift_box.png')),
+      findsNothing,
+    );
+  });
+
+  testWidgets(
+    'uploaded photo precedes a bundled icon even if cover is the icon',
+    (tester) async {
+      const photo = 'https://example.com/uploads/tissues.webp';
+      await showTile(
+        tester,
+        const Item(
+          id: '1',
+          name: '纸巾',
+          coverImageUrl: icon,
+          iconUrl: icon,
+          photos: [ItemPhoto(id: 'p', displayImageUrl: photo)],
+        ),
+      );
+      expect(find.image(const NetworkImage(photo)), findsOneWidget);
+      expect(bundledIcon('tissues'), findsNothing);
+      // The widget test HTTP client fails the photo request.
+      await tester.pumpAndSettle();
+      expect(bundledIcon('tissues'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'unbundled icon tries OSS and falls back to the gift on failure',
+    (tester) async {
+      const url = 'https://example.com/item_icons/daily_use/new_item.webp';
+      await showTile(tester, const Item(id: '2', name: '纸巾', iconUrl: url));
+      expect(find.image(const NetworkImage(url)), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(
+        find.image(const AssetImage('assets/common/gift_box.png')),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('gift without a URL opens item detail', (tester) async {
     var detailOpens = 0;
     await tester.pumpWidget(
