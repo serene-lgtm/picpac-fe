@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:picpac_fe/core/network/api_client.dart';
+import 'package:picpac_fe/core/network/api_exception.dart';
 import 'package:picpac_fe/features/items/data/item.dart';
 import 'package:picpac_fe/features/items/data/item_repository.dart';
 
@@ -109,6 +110,27 @@ void main() {
     expect(drafts.single.name, '手机');
     expect(drafts.single.categoryId, 'category-1');
     expect(drafts.single.categoryName, '电子产品');
+  });
+
+  test('generateItemDrafts preserves the daily limit status', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(server.close);
+    final response = server.first.then((request) async {
+      await request.drain<void>();
+      request.response
+        ..statusCode = HttpStatus.tooManyRequests
+        ..headers.contentType = ContentType.json
+        ..write('{"error":"item draft daily limit reached"}');
+      await request.response.close();
+    });
+    final repository = ApiItemRepository(
+      ApiClient(baseUrl: 'http://127.0.0.1:${server.port}'),
+    );
+    await expectLater(
+      repository.generateItemDrafts('手机'),
+      throwsA(isA<ApiException>().having((e) => e.statusCode, 'status', 429)),
+    );
+    await response;
   });
 
   test('batchCreateItems posts drafts and reads created items', () async {

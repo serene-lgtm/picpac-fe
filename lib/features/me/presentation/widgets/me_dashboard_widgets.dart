@@ -192,11 +192,11 @@ class MeStatsCard extends StatelessWidget {
           ),
           const MeVerticalDivider(),
           Expanded(
-            child: _Stat(value: packCount, label: '已创建套组'),
+            child: _Stat(value: packCount, label: '套组'),
           ),
           const MeVerticalDivider(),
           Expanded(
-            child: _Stat(value: checklistCount, label: '历史清单'),
+            child: _Stat(value: checklistCount, label: '清单'),
           ),
         ],
       ),
