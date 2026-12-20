@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../core/network/api_exception.dart';
 import '../../../../shared/widgets/app_toast.dart';
 import '../../data/item.dart';
 import '../../data/item_repository.dart';
@@ -124,7 +125,11 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
       _stopDots();
       setState(() {
         _step = _AiBulkStep.input;
-        _error = error.toString();
+        _error = switch (error) {
+          ApiException(statusCode: 429) => '今日批量解析已达 3 次上限，请明日再试',
+          ApiException(statusCode: 401) => '登录已过期，请重新登录。',
+          _ => '解析失败，请稍后重试。',
+        };
       });
     }
   }
@@ -271,6 +276,7 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
   Widget _buildInput() {
     final textLength = _controller.text.characters.length;
     return _ItemBottomPanel(
+      scrollable: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -281,9 +287,14 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
             onClose: () => Navigator.of(context).pop(),
           ),
           const SizedBox(height: 14),
-          const Text(
-            '用自然语言描述想添加的物品，AI 会自动识别并整理',
-            style: TextStyle(color: Color(0xFF8D969D), fontSize: 13),
+          Text(
+            _error ?? '输入物品名称，AI 会自动识别并分类。每个账号每天可解析 3 次。',
+            style: TextStyle(
+              color: _error == null
+                  ? const Color(0xFF8D969D)
+                  : Theme.of(context).colorScheme.error,
+              fontSize: 13,
+            ),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -345,13 +356,6 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
                 ),
             ],
           ),
-          if (_error != null) ...[
-            const SizedBox(height: 10),
-            Text(
-              _error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          ],
           const SizedBox(height: 18),
           SizedBox(
             width: double.infinity,
@@ -913,10 +917,12 @@ class _ItemBottomPanel extends StatelessWidget {
   const _ItemBottomPanel({
     required this.child,
     this.padding = const EdgeInsets.fromLTRB(20, 10, 20, 28),
+    this.scrollable = false,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
+  final bool scrollable;
 
   @override
   Widget build(BuildContext context) {
@@ -931,7 +937,10 @@ class _ItemBottomPanel extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
-        child: SafeArea(top: false, child: child),
+        child: SafeArea(
+          top: false,
+          child: scrollable ? SingleChildScrollView(child: child) : child,
+        ),
       ),
     );
   }

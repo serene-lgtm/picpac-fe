@@ -12,6 +12,7 @@ import 'package:picpac_fe/features/items/data/item_repository.dart';
 import 'package:picpac_fe/features/items/presentation/pages/items_page.dart';
 import 'package:picpac_fe/features/me/data/me.dart';
 import 'package:picpac_fe/features/me/data/me_repository.dart';
+import 'package:picpac_fe/features/me/presentation/widgets/me_dashboard_widgets.dart';
 import 'package:picpac_fe/features/packs/data/pack.dart';
 import 'package:picpac_fe/features/packs/data/pack_repository.dart';
 import 'package:picpac_fe/features/packs/presentation/pages/create_pack_page.dart';
@@ -19,6 +20,19 @@ import 'package:picpac_fe/shared/widgets/app_toast.dart';
 import 'package:picpac_fe/shared/widgets/module_floating_add_button.dart';
 
 void main() {
+  testWidgets('personal dashboard uses the short stat labels', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: MeStatsCard(itemCount: 1, packCount: 2, checklistCount: 3),
+        ),
+      ),
+    );
+    expect(find.text('物品资产'), findsOneWidget);
+    expect(find.text('套组'), findsOneWidget);
+    expect(find.text('清单'), findsOneWidget);
+  });
+
   testWidgets('item creation confirms success even if list refresh fails', (
     tester,
   ) async {
