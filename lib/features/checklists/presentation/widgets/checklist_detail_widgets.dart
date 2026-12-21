@@ -83,14 +83,15 @@ class ChecklistDetailSectionTitle extends StatelessWidget {
   }
 }
 
+String checklistLineName(ChecklistLineItem line, Item? item) =>
+    item?.name ?? (line.snapshotName.isEmpty ? '物品' : line.snapshotName);
+
 class ChecklistLineCard extends StatelessWidget {
   const ChecklistLineCard({
     super.key,
     required this.line,
     required this.item,
     required this.updating,
-    required this.removeMode,
-    required this.removeSelected,
     required this.onTap,
     required this.onToggle,
   });
@@ -98,19 +99,14 @@ class ChecklistLineCard extends StatelessWidget {
   final ChecklistLineItem line;
   final Item? item;
   final bool updating;
-  final bool removeMode;
-  final bool removeSelected;
   final VoidCallback onTap;
   final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
-    final name =
-        item?.name ?? (line.snapshotName.isEmpty ? '物品' : line.snapshotName);
-    final selected = removeMode ? removeSelected : line.checked;
     return AppItemTile(
       item: item,
-      title: name,
+      title: checklistLineName(line, item),
       onTap: onTap,
       checked: line.checked,
       backgroundColor: checklistCardColor,
@@ -124,7 +120,7 @@ class ChecklistLineCard extends StatelessWidget {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : ItemSelectionCircle(
-                selected: selected,
+                selected: line.checked,
                 selectedColor: checklistPrimary,
               ),
       ),

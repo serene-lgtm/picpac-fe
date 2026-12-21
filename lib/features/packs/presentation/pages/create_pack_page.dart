@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../shared/widgets/app_toast.dart';
+import '../../../../shared/widgets/delete_confirmation.dart';
 import '../../../checklists/data/checklist_repository.dart';
 import '../../../checklists/presentation/pages/checklists_page.dart';
 import '../../../items/data/item.dart';
@@ -13,6 +14,7 @@ import '../../../items/data/item_repository.dart';
 import '../../../items/presentation/widgets/item_detail_result.dart';
 import '../../../items/presentation/widgets/item_detail_sheet.dart';
 import '../../../items/presentation/widgets/item_list_widgets.dart';
+import '../../../items/presentation/widgets/item_removal_view.dart';
 import '../../../items/presentation/widgets/item_shared_widgets.dart';
 import '../../../me/data/me_repository.dart';
 import '../../../me/presentation/pages/me_page.dart';

@@ -128,24 +128,9 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
           .map((id) => _knownItemsById[id])
           .nonNulls
           .toList(growable: false);
-      if (existingPack != null) {
-        Navigator.of(
-          context,
-        ).pop(_PackItemsEditResult(pack: pack, items: selectedItems));
-        return;
-      }
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute<void>(
-          builder: (context) => PackDetailPage(
-            pack: pack,
-            items: selectedItems,
-            packRepository: widget.packRepository,
-            itemRepository: widget.itemRepository,
-            showSuccessBanner: true,
-          ),
-        ),
-        (route) => route.isFirst,
-      );
+      Navigator.of(
+        context,
+      ).pop(_PackItemsEditResult(pack: pack, items: selectedItems));
     } catch (error) {
       if (!mounted) return;
       setState(() {

@@ -110,6 +110,7 @@ void main() {
       await tester.pumpWidget(
         PicpacApp(sessionStore: store, itemRepository: _Items()),
       );
+      await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
       expect(find.text('跳过'), findsNothing);
       final context = tester.element(find.byType(ItemsPage));

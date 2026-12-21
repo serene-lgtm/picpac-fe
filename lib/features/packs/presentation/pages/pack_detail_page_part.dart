@@ -27,8 +27,6 @@ class _PackDetailPageState extends State<PackDetailPage> {
   bool _updatingName = false;
   bool _deleting = false;
   bool _removeMode = false;
-  bool _removingItems = false;
-  final _selectedForRemoval = <String>{};
   final _searchController = TextEditingController();
   String _searchQuery = '';
 
@@ -53,7 +51,6 @@ class _PackDetailPageState extends State<PackDetailPage> {
       setState(() {
         _pack = pack;
         _packItems = items;
-        _selectedForRemoval.retainAll(pack.items);
       });
     }
     return pack;
@@ -149,7 +146,7 @@ class _PackDetailPageState extends State<PackDetailPage> {
 
   Future<void> _deletePack() async {
     if (_deleting) return;
-    final shouldDelete = await _showPackDeleteDialog(
+    final shouldDelete = await showDeleteConfirmation(
       context: context,
       title: '确认删除该套组吗？',
       confirmLabel: '删除',
@@ -219,53 +216,21 @@ class _PackDetailPageState extends State<PackDetailPage> {
     setState(() => _removeMode = true);
   }
 
-  void _cancelRemoveMode() {
-    if (_removingItems) return;
-    setState(() {
-      _removeMode = false;
-      _selectedForRemoval.clear();
-    });
-  }
-
-  void _toggleRemoveSelection(String id) {
-    if (_removingItems) return;
-    setState(() {
-      if (!_selectedForRemoval.add(id)) _selectedForRemoval.remove(id);
-    });
-  }
-
-  Future<void> _removeSelectedItems() async {
-    if (_selectedForRemoval.isEmpty || _removingItems) return;
-    final shouldRemove = await _showPackDeleteDialog(
-      context: context,
-      title: '确认移除所选物品吗？',
-      confirmLabel: '移除',
+  Future<void> _removeSelectedItems(List<String> selectedIds) async {
+    final updated = await widget.packRepository.removePackItems(
+      packId: _pack.id,
+      itemIds: selectedIds,
     );
-    if (!mounted || shouldRemove != true || _selectedForRemoval.isEmpty) return;
-    final selectedIds = _selectedForRemoval.toList(growable: false);
-    setState(() => _removingItems = true);
-    try {
-      final updated = await widget.packRepository.removePackItems(
-        packId: _pack.id,
-        itemIds: selectedIds,
-      );
-      if (!mounted) return;
-      final remainingIds = updated.items.toSet();
-      setState(() {
-        _pack = updated;
-        _packFuture = Future.value(updated);
-        _packItems = _packItems
-            .where((item) => remainingIds.contains(item.id))
-            .toList();
-        _removeMode = false;
-        _selectedForRemoval.clear();
-      });
-      AppToast.show(context, '移除成功', success: true);
-    } catch (_) {
-      if (mounted) AppToast.show(context, '移除失败，请稍后重试');
-    } finally {
-      if (mounted) setState(() => _removingItems = false);
-    }
+    if (!mounted) return;
+    final remainingIds = updated.items.toSet();
+    setState(() {
+      _pack = updated;
+      _packFuture = Future.value(updated);
+      _packItems = _packItems
+          .where((item) => remainingIds.contains(item.id))
+          .toList();
+      _removeMode = false;
+    });
   }
 
   List<Item> get _visiblePackItems {
@@ -280,7 +245,22 @@ class _PackDetailPageState extends State<PackDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final page = AnnotatedRegion<SystemUiOverlayStyle>(
+    if (_removeMode) {
+      return ItemRemovalView(
+        contextLabel: _pack.name,
+        contextIcon: Icons.inventory_2_outlined,
+        sectionTitle: '套组物品',
+        gradientColors: _packGradientColors,
+        initialQuery: _searchController.text,
+        entries: [
+          for (final item in _packItems)
+            RemovalEntry(id: item.id, name: item.name, item: item),
+        ],
+        onCancel: () => setState(() => _removeMode = false),
+        onRemove: _removeSelectedItems,
+      );
+    }
+    return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: const Color(0xFFA7E399),
@@ -292,11 +272,9 @@ class _PackDetailPageState extends State<PackDetailPage> {
                   _PackTopBar(
                     title: _pack.name,
                     leading: Icons.chevron_left_rounded,
-                    onLeadingTap: _removeMode
-                        ? _cancelRemoveMode
-                        : () => Navigator.of(context).pop(),
+                    onLeadingTap: () => Navigator.of(context).pop(),
                     trailing: Icons.more_horiz,
-                    onTrailingTap: _removeMode ? null : _openMoreActions,
+                    onTrailingTap: _openMoreActions,
                   ),
                   Expanded(
                     child: FutureBuilder<Pack>(
@@ -326,14 +304,7 @@ class _PackDetailPageState extends State<PackDetailPage> {
                                     item: item,
                                     name: item.name,
                                     description: item.description,
-                                    selectedForRemoval: _removeMode
-                                        ? _selectedForRemoval.contains(item.id)
-                                        : null,
-                                    onTap: _removingItems
-                                        ? null
-                                        : _removeMode
-                                        ? () => _toggleRemoveSelection(item.id)
-                                        : () => _openItemDetail(item),
+                                    onTap: () => _openItemDetail(item),
                                   ),
                                 ),
                               ),
@@ -357,33 +328,16 @@ class _PackDetailPageState extends State<PackDetailPage> {
                 right: 0,
                 bottom: 0,
                 child: _PackDetailBottomActions(
-                  leftLabel: _removeMode ? '取消' : '添加',
-                  rightLabel: _removeMode
-                      ? (_removingItems ? '移除中…' : '确认移除')
-                      : '移除',
-                  onLeft: _removingItems
-                      ? null
-                      : _removeMode
-                      ? _cancelRemoveMode
-                      : _openAddItems,
-                  onRight: _removeMode
-                      ? (_selectedForRemoval.isEmpty || _removingItems
-                            ? null
-                            : _removeSelectedItems)
-                      : (_packItems.isEmpty ? null : _enterRemoveMode),
+                  leftLabel: '添加',
+                  rightLabel: '移除',
+                  onLeft: _openAddItems,
+                  onRight: _packItems.isEmpty ? null : _enterRemoveMode,
                 ),
               ),
             ],
           ),
         ),
       ),
-    );
-    return PopScope(
-      canPop: !_removeMode,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && _removeMode) _cancelRemoveMode();
-      },
-      child: page,
     );
   }
 }

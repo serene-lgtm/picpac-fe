@@ -16,8 +16,11 @@ Future<ItemDetailResult?> showItemDetailSheet({
   required Item item,
   required ItemRepository itemRepository,
   List<ItemCategory> categories = const [],
-}) {
-  return showModalBottomSheet<ItemDetailResult>(
+  ValueChanged<Item>? onUpdated,
+}) async {
+  // A drag, barrier tap or system back dismisses the sheet without a result.
+  ItemDetailResult? savedResult;
+  final result = await showModalBottomSheet<ItemDetailResult>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -26,8 +29,13 @@ Future<ItemDetailResult?> showItemDetailSheet({
       item: item,
       itemRepository: itemRepository,
       categories: categories,
+      onUpdated: (updated) {
+        savedResult = ItemDetailResult.updated;
+        onUpdated?.call(updated);
+      },
     ),
   );
+  return result ?? savedResult;
 }
 
 class _ItemDetailSheet extends StatefulWidget {
@@ -35,11 +43,13 @@ class _ItemDetailSheet extends StatefulWidget {
     required this.item,
     required this.itemRepository,
     required this.categories,
+    required this.onUpdated,
   });
 
   final Item item;
   final ItemRepository itemRepository;
   final List<ItemCategory> categories;
+  final ValueChanged<Item> onUpdated;
 
   @override
   State<_ItemDetailSheet> createState() => _ItemDetailSheetState();
@@ -95,6 +105,7 @@ class _ItemDetailSheetState extends State<_ItemDetailSheet> {
       _itemFuture = Future.value(updated);
       _editing = false;
     });
+    widget.onUpdated(updated);
     AppToast.show(context, '修改成功', success: true);
   }
 
@@ -241,8 +252,7 @@ class _ItemDetailSheetState extends State<_ItemDetailSheet> {
                   children: [
                     ItemSheetHeader(
                       title: '查看物品',
-                      onClose: () =>
-                          Navigator.of(context).pop(ItemDetailResult.updated),
+                      onClose: () => Navigator.of(context).pop(),
                     ),
                     const SizedBox(height: 20),
                     if (item.photos.isNotEmpty) ...[

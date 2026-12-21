@@ -18,14 +18,14 @@ class ChecklistDetailSearchPage extends StatefulWidget {
     super.key,
     required this.checklist,
     required this.itemsById,
-    this.onItemDeleted,
+    required this.onChanged,
     required this.checklistRepository,
     required this.itemRepository,
   });
 
   final Checklist checklist;
   final Map<String, Item> itemsById;
-  final ValueChanged<String>? onItemDeleted;
+  final void Function(Checklist, Map<String, Item>) onChanged;
   final ChecklistRepository checklistRepository;
   final ItemRepository itemRepository;
 
@@ -100,10 +100,6 @@ class _ChecklistDetailSearchPageState extends State<ChecklistDetailSearchPage> {
     setState(() => _query = value.trim().toLowerCase());
   }
 
-  void _close() {
-    Navigator.of(context).pop(_checklist);
-  }
-
   bool _matches(ChecklistLineItem line) {
     if (_query.isEmpty) return true;
     final item = _itemsById[line.referenceId];
@@ -130,6 +126,7 @@ class _ChecklistDetailSearchPageState extends State<ChecklistDetailSearchPage> {
       );
       if (!mounted) return;
       setState(() => _checklist = updated);
+      widget.onChanged(_checklist, _itemsById);
     } catch (_) {
       if (mounted) AppToast.show(context, '更新勾选状态失败，请重试');
     } finally {
@@ -145,13 +142,19 @@ class _ChecklistDetailSearchPageState extends State<ChecklistDetailSearchPage> {
       context: context,
       item: item,
       itemRepository: widget.itemRepository,
+      onUpdated: (updated) {
+        if (!mounted) return;
+        setState(() => _itemsById = {..._itemsById, updated.id: updated});
+        widget.onChanged(_checklist, _itemsById);
+      },
     );
     if (!mounted) return;
     if (result == ItemDetailResult.deleted) {
-      setState(() => _checklist = _checklist.withoutItem(item.id));
-      widget.onItemDeleted?.call(item.id);
-    } else {
-      await _reloadItemsById();
+      setState(() {
+        _checklist = _checklist.withoutItem(item.id);
+        _itemsById = {..._itemsById}..remove(item.id);
+      });
+      widget.onChanged(_checklist, _itemsById);
     }
   }
 
@@ -165,7 +168,7 @@ class _ChecklistDetailSearchPageState extends State<ChecklistDetailSearchPage> {
           ChecklistTopBar(
             title: '搜索物品',
             leading: Icons.chevron_left_rounded,
-            onLeadingTap: _close,
+            onLeadingTap: () => Navigator.of(context).pop(),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(30, 24, 30, 22),
@@ -191,8 +194,6 @@ class _ChecklistDetailSearchPageState extends State<ChecklistDetailSearchPage> {
                           line: line,
                           item: _itemsById[line.referenceId],
                           updating: _updatingIds.contains(line.id),
-                          removeMode: false,
-                          removeSelected: false,
                           onTap: () => _openItem(line),
                           onToggle: () => _toggleLine(line),
                         ),

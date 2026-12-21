@@ -152,11 +152,11 @@ prod 必须填写真实的 HTTP 或 HTTPS API 地址；示例留空，Makefile �
 
 ## 验证命令
 
-### 原生静态启动页
+### 静态启动页
 
-- iOS 和 Android 使用 `flutter_native_splash.yaml` 生成原生资源。启动时只等待本地会话读取完成，然后直接进入登录页或物品页，不请求 `GET /api/v1/app/launch-screen`，没有额外的倒计时或跳过按钮。
-- 源图为 `assets/launch-screen.png`。iOS 等比例铺满，边缘可能裁切。Android 11 及以下拉伸铺满。Android 12 及以上仅支持纯色背景和中心图标，生成脚本从同一张图中截取小鸟适配圆形安全区。
-- 替换素材时检查 `scripts/generate_splash.dart` 中的小鸟取景范围，然后在项目根目录运行 `flutter pub get` 和 `dart run scripts/generate_splash.dart`。提交原图、Android 12 图标和生成的两端资源。
+- 启动时展示约 2 秒插画，同时读取本地会话。两者完成后进入登录页或物品页，不请求 `GET /api/v1/app/launch-screen`，没有倒计时或跳过按钮。
+- 两端使用 `assets/launch-screen.png`，居中等比例铺满，边缘可能裁切。iOS 保留原生启动图。Android 先显示同色背景，由 Flutter 展示完整插画。Android 12 及以上使用透明占位图标，避免系统显示应用图标。
+- 替换素材后在项目根目录运行 `flutter pub get` 和 `make splash`，提交原图和生成的原生资源。
 - 重新构建安装后从桌面冷启动验证。Hot reload 和 hot restart 均不会更新原生启动画面。
 
 ### 自动检查

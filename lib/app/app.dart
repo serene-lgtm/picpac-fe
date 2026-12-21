@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../core/config/api_config.dart';
@@ -43,6 +44,9 @@ class PicpacApp extends StatefulWidget {
 }
 
 class _PicpacAppState extends State<PicpacApp> {
+  static const _launchDuration = Duration(seconds: 2);
+  static const _launchImage = AssetImage('assets/launch-screen.png');
+  final _useNativeSplash = defaultTargetPlatform == TargetPlatform.iOS;
   final _navigatorKey = GlobalKey<NavigatorState>();
   AuthSession? _session;
   bool _bootstrapping = true;
@@ -78,9 +82,11 @@ class _PicpacAppState extends State<PicpacApp> {
   }
 
   Future<void> _bootstrapSession() async {
-    // Keep the native splash until we know which page to draw first.
+    // iOS already displays the full illustration. Android needs a Flutter
+    // frame because the system splash only supports a masked icon on Android 12+.
     final binding = WidgetsBinding.instance;
-    binding.deferFirstFrame();
+    if (_useNativeSplash) binding.deferFirstFrame();
+    final displayTime = Future<void>.delayed(_launchDuration);
     try {
       AuthSession? stored;
       try {
@@ -88,13 +94,14 @@ class _PicpacAppState extends State<PicpacApp> {
       } catch (error) {
         debugPrint('Unable to restore session (${error.runtimeType})');
       }
+      await displayTime;
       if (!mounted) return;
       setState(() {
         _session = stored;
         _bootstrapping = false;
       });
     } finally {
-      binding.allowFirstFrame();
+      if (_useNativeSplash) binding.allowFirstFrame();
     }
   }
 
@@ -177,7 +184,7 @@ class _PicpacAppState extends State<PicpacApp> {
         );
       },
       home: _bootstrapping
-          ? const SizedBox.shrink()
+          ? _buildLaunchScreen()
           : _session == null
           ? LoginPage(
               authRepository: _authRepository,
@@ -189,6 +196,14 @@ class _PicpacAppState extends State<PicpacApp> {
               checklistRepository: _checklistRepository,
               meRepository: _meRepository,
             ),
+    );
+  }
+
+  Widget _buildLaunchScreen() {
+    if (_useNativeSplash) return const SizedBox.shrink();
+    return const ColoredBox(
+      color: Color(0xFF1EA4AA),
+      child: Image(image: _launchImage, fit: BoxFit.cover),
     );
   }
 }

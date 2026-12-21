@@ -120,6 +120,7 @@ class _MeProfilePageState extends State<MeProfilePage> {
     final parsedBirthday = DateTime.tryParse(_birthday);
     final date = await showDatePicker(
       context: context,
+      initialEntryMode: DatePickerEntryMode.calendarOnly,
       initialDate: parsedBirthday ?? DateTime(now.year - 18, 1, 1),
       firstDate: DateTime(1900),
       lastDate: now,

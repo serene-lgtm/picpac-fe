@@ -51,7 +51,7 @@ class AddItemMethodSheet extends StatelessWidget {
                 child: _AddMethodCard(
                   icon: Icons.auto_awesome_rounded,
                   title: 'AI 批量添加',
-                  subtitle: '通过一段文本批量识别',
+                  subtitle: '列出物品或描述使用场景',
                   selected: true,
                   onTap: onAiBulk,
                 ),
@@ -81,10 +81,10 @@ class AiBulkAddItemSheet extends StatefulWidget {
 class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
   static const _maxLength = 200;
   static const _examples = [
-    _QuickExample(label: '旅行装备', text: '护照夹、充电宝、旅行枕、眼罩、行李牌'),
-    _QuickExample(label: '露营用品', text: '帐篷、睡袋、防潮垫、头灯、折叠椅、保温杯'),
+    _QuickExample(label: '西藏旅行', text: '帮我添加去西藏旅行需要的东西'),
+    _QuickExample(label: '常用药', text: '帮我添加一些常用药'),
+    _QuickExample(label: '露营用品', text: '周末露营过夜，已有帐篷和睡袋，还需要带什么？'),
     _QuickExample(label: '办公必备', text: '笔记本电脑、鼠标、充电器、工牌、降噪耳机'),
-    _QuickExample(label: '健身装备', text: '运动鞋、速干衣、水壶、毛巾、护腕'),
   ];
 
   final _controller = TextEditingController();
@@ -118,7 +118,12 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
       _stopDots();
       setState(() {
         _drafts = drafts;
-        _step = _AiBulkStep.drafts;
+        if (drafts.isEmpty) {
+          _step = _AiBulkStep.input;
+          _error = '未解析出物品。试试补充目的地、活动或物品名称。';
+        } else {
+          _step = _AiBulkStep.drafts;
+        }
       });
     } catch (error) {
       if (!mounted) return;
@@ -288,7 +293,7 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
           ),
           const SizedBox(height: 14),
           Text(
-            _error ?? '输入物品名称，AI 会自动识别并分类。每个账号每天可解析 3 次。',
+            _error ?? '列出物品，或描述场景让 AI 推荐。场景推荐最多 12 件，每个账号每天可解析 3 次。',
             style: TextStyle(
               color: _error == null
                   ? const Color(0xFF8D969D)
@@ -304,9 +309,9 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
             maxLines: 4,
             maxLength: _maxLength,
             maxLengthEnforcement: MaxLengthEnforcement.enforced,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => setState(() => _error = null),
             decoration: InputDecoration(
-              hintText: '护照夹、充电宝、旅行枕、眼罩、行李牌',
+              hintText: '例如：去海边游泳要带什么？已有泳镜，只推荐 5 件。',
               hintStyle: const TextStyle(color: Color(0xFF9CA4AE)),
               filled: true,
               fillColor: const Color(0xFFF2F5F5),
@@ -341,7 +346,7 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
                     _controller.selection = TextSelection.collapsed(
                       offset: _controller.text.length,
                     );
-                    setState(() {});
+                    setState(() => _error = null);
                   },
                   labelStyle: const TextStyle(
                     color: Color(0xFF3DB7B5),
@@ -437,7 +442,7 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
             const Divider(height: 1, color: Color(0xFFE1E4E8)),
             const SizedBox(height: 10),
             const Text(
-              '可直接编辑名称和分类，确认后保存',
+              '请核对 AI 草稿，可编辑或删除，确认后再保存',
               style: TextStyle(color: Color(0xFF9CA4AE), fontSize: 13),
             ),
             const SizedBox(height: 12),

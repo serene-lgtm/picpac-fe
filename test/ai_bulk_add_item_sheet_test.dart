@@ -15,7 +15,57 @@ class _LimitedRepository extends Fake implements ItemRepository {
   }
 }
 
+class _ScenarioRepository extends Fake implements ItemRepository {
+  final requests = <String>[];
+
+  @override
+  Future<List<ItemDraft>> generateItemDrafts(String text) async {
+    requests.add(text);
+    if (requests.length == 1) return [];
+    return List.generate(12, (i) => ItemDraft(name: '旅行物品${i + 1}'));
+  }
+}
+
 void main() {
+  testWidgets('empty input result can be refined and reviewed before saving', (
+    tester,
+  ) async {
+    final repository = _ScenarioRepository();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AiBulkAddItemSheet(
+            repository: repository,
+            categories: const [],
+          ),
+        ),
+      ),
+    );
+    expect(find.textContaining('最多 12 件'), findsOneWidget);
+    await tester.tap(find.text('常用药'));
+    await tester.pump();
+    expect(find.text('帮我添加一些常用药'), findsOneWidget);
+    expect(repository.requests, isEmpty);
+    await tester.enterText(find.byType(TextField), '帮我添加一些东西');
+    await tester.pump();
+    await tester.tap(find.text('开始解析'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('未解析出物品'), findsOneWidget);
+    expect(find.text('帮我添加一些东西'), findsOneWidget);
+    await tester.tap(find.text('西藏旅行'));
+    await tester.pump();
+    expect(find.textContaining('未解析出物品'), findsNothing);
+    await tester.tap(find.text('开始解析'));
+    await tester.pumpAndSettle();
+    expect(repository.requests, ['帮我添加一些东西', '帮我添加去西藏旅行需要的东西']);
+    expect(find.text('旅行物品1'), findsOneWidget);
+    expect(find.text('全部保存（12 项）'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, -1000));
+    await tester.pumpAndSettle();
+    expect(find.text('旅行物品12'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'daily limit keeps input and shows the limit message on a small screen',
     (tester) async {

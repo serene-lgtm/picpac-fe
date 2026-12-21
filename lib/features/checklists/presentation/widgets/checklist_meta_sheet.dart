@@ -75,6 +75,7 @@ class _ChecklistMetaSheetState extends State<ChecklistMetaSheet> {
     final selectedDate = _targetDate ?? today;
     final picked = await showDatePicker(
       context: context,
+      initialEntryMode: DatePickerEntryMode.calendarOnly,
       initialDate: selectedDate.isBefore(firstDate)
           ? firstDate
           : selectedDate.isAfter(lastDate)

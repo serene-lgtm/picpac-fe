@@ -57,8 +57,8 @@ class _ChecklistsPageState extends State<ChecklistsPage> {
     }
   }
 
-  void _openCreateSheet() {
-    showModalBottomSheet<void>(
+  Future<void> _openCreateSheet() async {
+    final draft = await showModalBottomSheet<ChecklistDraft>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -66,38 +66,40 @@ class _ChecklistsPageState extends State<ChecklistsPage> {
       builder: (sheetContext) => ChecklistMetaSheet(
         title: '新增清单',
         submitLabel: '下一步',
-        onSubmit: (draft) {
-          Navigator.of(sheetContext).pop();
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => ChecklistImportPage.create(
-                draft: draft,
-                checklistRepository: widget.checklistRepository,
-                itemRepository: widget.itemRepository,
-                packRepository: widget.packRepository,
-              ),
-            ),
-          );
-        },
+        onSubmit: (draft) => Navigator.of(sheetContext).pop(draft),
       ),
     );
+    if (draft == null || !mounted) return;
+    final created = await Navigator.of(context).push(
+      MaterialPageRoute<Checklist>(
+        builder: (_) => ChecklistImportPage.create(
+          draft: draft,
+          checklistRepository: widget.checklistRepository,
+          itemRepository: widget.itemRepository,
+          packRepository: widget.packRepository,
+        ),
+      ),
+    );
+    if (created == null || !mounted) return;
+    await _openChecklist(created, showSuccessBanner: true);
   }
 
-  void _openChecklist(Checklist checklist) {
-    Navigator.of(context)
-        .push(
-          MaterialPageRoute<void>(
-            builder: (_) => ChecklistDetailPage(
-              checklist: checklist,
-              checklistRepository: widget.checklistRepository,
-              itemRepository: widget.itemRepository,
-              packRepository: widget.packRepository,
-            ),
-          ),
-        )
-        .then((_) {
-          if (mounted) _refresh();
-        });
+  Future<void> _openChecklist(
+    Checklist checklist, {
+    bool showSuccessBanner = false,
+  }) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ChecklistDetailPage(
+          checklist: checklist,
+          checklistRepository: widget.checklistRepository,
+          itemRepository: widget.itemRepository,
+          packRepository: widget.packRepository,
+          showSuccessBanner: showSuccessBanner,
+        ),
+      ),
+    );
+    if (mounted) await _refresh();
   }
 
   void _handleTabSelected(BottomTab tab) {
