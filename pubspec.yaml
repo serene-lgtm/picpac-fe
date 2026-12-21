@@ -61,7 +61,7 @@ flutter:
   uses-material-design: true
 
   assets:
-    # The launch illustration is compiled into native resources only.
+    - assets/launch-screen.png
     - assets/checklist.svg
     - assets/item.svg
     - assets/me.svg

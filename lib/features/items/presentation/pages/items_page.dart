@@ -110,6 +110,12 @@ class _ItemsPageState extends State<ItemsPage> {
     }
   }
 
+  Future<void> _refreshAfterCreation(List<Item> created) {
+    final visible = _filterItemsByCategory(created, _selectedCategoryId);
+    if (visible.length != created.length) _selectedCategoryId = null;
+    return _refresh();
+  }
+
   Future<void> _openAddItem() async {
     if (_categories.isEmpty) {
       final categories = await widget.repository.listCategories();
@@ -144,7 +150,7 @@ class _ItemsPageState extends State<ItemsPage> {
       );
       if (items != null && items.isNotEmpty && mounted) {
         AppToast.show(context, '添加成功', success: true);
-        await _refresh();
+        await _refreshAfterCreation(items);
       }
       return;
     }
@@ -168,7 +174,7 @@ class _ItemsPageState extends State<ItemsPage> {
       },
     );
     if (created != null && mounted) {
-      unawaited(_refresh());
+      unawaited(_refreshAfterCreation([created]));
       await _openItemDetail(created);
     }
   }

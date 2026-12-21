@@ -5,11 +5,11 @@ flutter_native_splash:
   web: false
 
   color: "#1EA4AA"
-  image: assets/launch-screen.png
+  image_ios: assets/launch-screen.png
   ios_content_mode: scaleAspectFill
-  android_gravity: fill
 
-  # Android 12+ only supports a masked icon on a solid background.
+  # Android shows a solid color until Flutter draws the full illustration.
+  # A transparent icon prevents Android 12+ from inserting the launcher icon.
   android_12:
     color: "#1EA4AA"
     image: scripts/launch-android12.png

@@ -5,7 +5,6 @@ import '../../../../shared/widgets/bottom_nav.dart';
 import '../../../checklists/data/checklist_repository.dart';
 import '../../../checklists/presentation/pages/checklists_page.dart';
 import '../../../items/data/item_repository.dart';
-import '../../../items/presentation/pages/items_page.dart';
 import '../../../packs/data/pack_repository.dart';
 import '../../../packs/presentation/pages/create_pack_page.dart';
 import '../../data/me.dart';
@@ -105,22 +104,12 @@ class _MePageState extends State<MePage> {
 
   void _handleTabSelected(BottomTab tab) {
     if (tab == BottomTab.me) return;
-    if (tab == BottomTab.item) _replaceWithItems();
+    if (tab == BottomTab.item) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      return;
+    }
     if (tab == BottomTab.pack) _replaceWithPacks();
     if (tab == BottomTab.checklist) _replaceWithChecklists();
-  }
-
-  void _replaceWithItems() {
-    Navigator.of(context).pushReplacement(
-      noAnimationRoute<void>(
-        (_) => ItemsPage(
-          repository: widget.itemRepository,
-          packRepository: widget.packRepository,
-          checklistRepository: widget.checklistRepository,
-          meRepository: widget.meRepository,
-        ),
-      ),
-    );
   }
 
   void _replaceWithPacks() {

@@ -6,6 +6,7 @@ import '../../../items/data/item.dart';
 import '../../../items/data/item_repository.dart';
 import '../../../items/presentation/widgets/item_detail_result.dart';
 import '../../../items/presentation/widgets/item_detail_sheet.dart';
+import '../../../items/presentation/widgets/item_removal_view.dart';
 import '../../../packs/data/pack_repository.dart';
 import '../../data/checklist.dart';
 import '../../data/checklist_repository.dart';
@@ -13,6 +14,7 @@ import '../widgets/checklist_common_widgets.dart';
 import '../widgets/checklist_detail_widgets.dart';
 import '../widgets/checklist_list_widgets.dart';
 import '../widgets/checklist_meta_sheet.dart';
+import '../widgets/checklist_theme.dart';
 import 'checklist_detail_search_page.dart';
 import 'checklist_import_page.dart';
 
@@ -41,7 +43,6 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
   late Future<Checklist> _checklistFuture;
   Map<String, Item> _itemsById = const {};
   final Set<String> _updatingIds = {};
-  final Set<String> _removeIds = {};
   bool _removeMode = false;
   bool _savingMetadata = false;
   @override
@@ -122,50 +123,30 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
     }
   }
 
-  void _toggleRemoveLine(ChecklistLineItem line) {
-    if (!_removeMode) {
-      _toggleLine(line);
-      return;
-    }
-    setState(() {
-      if (_removeIds.contains(line.id)) {
-        _removeIds.remove(line.id);
-      } else {
-        _removeIds.add(line.id);
-      }
-    });
-  }
-
-  Future<void> _openSearch() async {
-    final updated = await Navigator.of(context).push<Checklist>(
-      MaterialPageRoute<Checklist>(
+  void _openSearch() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
         builder: (_) => ChecklistDetailSearchPage(
           checklist: _checklist,
           itemsById: _itemsById,
-          onItemDeleted: _removeDeletedItem,
+          onChanged: _applySearchChanges,
           checklistRepository: widget.checklistRepository,
           itemRepository: widget.itemRepository,
         ),
       ),
     );
-    if (updated == null || !mounted) return;
+  }
+
+  void _applySearchChanges(Checklist updated, Map<String, Item> itemsById) {
+    if (!mounted) return;
     setState(() {
       _checklist = updated;
       _checklistFuture = Future.value(updated);
+      _itemsById = itemsById;
     });
   }
 
   Future<void> _openItem(ChecklistLineItem line) async {
-    if (_removeMode) {
-      setState(() {
-        if (_removeIds.contains(line.id)) {
-          _removeIds.remove(line.id);
-        } else {
-          _removeIds.add(line.id);
-        }
-      });
-      return;
-    }
     if (line.referenceType != 'item') return;
     final item = _itemsById[line.referenceId];
     if (item == null) return;
@@ -177,7 +158,7 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
     if (!mounted) return;
     if (result == ItemDetailResult.deleted) {
       _removeDeletedItem(item.id);
-    } else {
+    } else if (result == ItemDetailResult.updated) {
       setState(() {
         _checklistFuture = _load();
       });
@@ -189,7 +170,6 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
     setState(() {
       _checklist = _checklist.withoutItem(itemId);
       _checklistFuture = Future.value(_checklist);
-      _removeIds.retainAll(_checklist.items.map((line) => line.id));
     });
   }
 
@@ -225,38 +205,17 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
     }
   }
 
-  Future<void> _removeSelected() async {
-    if (!_removeMode) {
-      setState(() => _removeMode = true);
-      return;
-    }
-    if (_removeIds.isEmpty) {
-      setState(() => _removeMode = false);
-      return;
-    }
-    final shouldRemove = await showDialog<bool>(
-      context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.38),
-      builder: (_) =>
-          const DeleteChecklistDialog(title: '确认移除选中物品吗？', confirmLabel: '移除'),
+  Future<void> _removeSelected(List<String> lineIds) async {
+    final updated = await widget.checklistRepository.removeLineItems(
+      checklistId: _checklist.id,
+      lineItemIds: lineIds,
     );
-    if (shouldRemove != true || !mounted) return;
-    try {
-      final updated = await widget.checklistRepository.removeLineItems(
-        checklistId: _checklist.id,
-        lineItemIds: _removeIds.toList(growable: false),
-      );
-      if (!mounted) return;
-      setState(() {
-        _checklist = updated;
-        _checklistFuture = Future.value(updated);
-        _removeMode = false;
-        _removeIds.clear();
-      });
-      _showSuccess('移除成功');
-    } catch (_) {
-      if (mounted) AppToast.show(context, '移除失败，请稍后重试');
-    }
+    if (!mounted) return;
+    setState(() {
+      _checklist = updated;
+      _checklistFuture = Future.value(updated);
+      _removeMode = false;
+    });
   }
 
   void _openMoreActions() {
@@ -344,19 +303,33 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
     final unchecked = _checklist.items.where((line) => !line.checked);
     final checkedLines = _checklist.items.where((line) => line.checked);
     final lines = [...unchecked, ...checkedLines];
+    if (_removeMode) {
+      return ItemRemovalView(
+        contextLabel: checklistDisplayDate(_checklist.targetDate),
+        contextIcon: Icons.access_time_rounded,
+        sectionTitle: '装备清单',
+        gradientColors: checklistGradientColors,
+        entries: [
+          for (final line in lines)
+            RemovalEntry(
+              id: line.id,
+              name: checklistLineName(line, _itemsById[line.referenceId]),
+              item: _itemsById[line.referenceId],
+              checked: line.checked,
+            ),
+        ],
+        onCancel: () => setState(() => _removeMode = false),
+        onRemove: _removeSelected,
+      );
+    }
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: ChecklistScaffold(
         bottomBar: ChecklistBottomActionBar(
-          leftLabel: _removeMode ? '取消' : '添加',
-          rightLabel: _removeMode ? '确认' : '移除',
-          onLeft: _removeMode
-              ? () => setState(() {
-                  _removeMode = false;
-                  _removeIds.clear();
-                })
-              : _addItems,
-          onRight: _removeSelected,
+          onLeft: _addItems,
+          onRight: lines.isEmpty || _updatingIds.isNotEmpty
+              ? null
+              : () => setState(() => _removeMode = true),
         ),
         children: [
           ChecklistTopBar(
@@ -392,10 +365,8 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
                         line: line,
                         item: _itemsById[line.referenceId],
                         updating: _updatingIds.contains(line.id),
-                        removeMode: _removeMode,
-                        removeSelected: _removeIds.contains(line.id),
                         onTap: () => _openItem(line),
-                        onToggle: () => _toggleRemoveLine(line),
+                        onToggle: () => _toggleLine(line),
                       ),
                       const SizedBox(height: 14),
                     ],

@@ -61,8 +61,8 @@ class _PacksPageState extends State<PacksPage> {
       builder: (_) => const _CreatePackNameForm(),
     );
     if (name == null || !mounted) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
+    final created = await Navigator.of(context).push(
+      MaterialPageRoute<_PackItemsEditResult>(
         builder: (_) => PackItemPickerPage(
           packName: name,
           itemRepository: widget.itemRepository,
@@ -70,6 +70,31 @@ class _PacksPageState extends State<PacksPage> {
         ),
       ),
     );
+    if (created == null || !mounted) return;
+    await _openPack(
+      created.pack,
+      items: created.items,
+      showSuccessBanner: true,
+    );
+  }
+
+  Future<void> _openPack(
+    Pack pack, {
+    List<Item> items = const [],
+    bool showSuccessBanner = false,
+  }) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PackDetailPage(
+          pack: pack,
+          items: items,
+          packRepository: widget.packRepository,
+          itemRepository: widget.itemRepository,
+          showSuccessBanner: showSuccessBanner,
+        ),
+      ),
+    );
+    if (mounted) await _refresh();
   }
 
   Future<void> _openSearch(BuildContext context) async {
@@ -155,19 +180,7 @@ class _PacksPageState extends State<PacksPage> {
                                 packs: packs,
                                 itemsById: data.itemsById,
                                 onRefresh: _refresh,
-                                onPackTap: (pack) async {
-                                  await Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (context) => PackDetailPage(
-                                        pack: pack,
-                                        items: const [],
-                                        packRepository: widget.packRepository,
-                                        itemRepository: widget.itemRepository,
-                                      ),
-                                    ),
-                                  );
-                                  if (mounted) await _refresh();
-                                },
+                                onPackTap: _openPack,
                               ),
                       ),
                     ],

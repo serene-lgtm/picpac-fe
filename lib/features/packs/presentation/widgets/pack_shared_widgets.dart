@@ -239,38 +239,24 @@ class _PackDetailItemCard extends StatelessWidget {
     required this.name,
     required this.description,
     this.onTap,
-    this.selectedForRemoval,
   });
 
   final Item? item;
   final String name;
   final String description;
   final VoidCallback? onTap;
-  final bool? selectedForRemoval;
 
   @override
   Widget build(BuildContext context) {
-    final selected = selectedForRemoval;
-    return Semantics(
-      checked: selected,
-      enabled: selected == null ? null : onTap != null,
-      onTap: selected == null ? null : onTap,
-      child: AppItemTile(
-        item: item,
-        title: name,
-        description: description,
-        onTap: onTap,
-        leading: selected == null
-            ? null
-            : SizedBox(
-                width: 24,
-                child: Center(child: ItemSelectionCircle(selected: selected)),
-              ),
-        backgroundColor: _packCardColor,
-        border: Border.all(color: Colors.white.withValues(alpha: 0.55)),
-        borderRadius: 6,
-        padding: const EdgeInsets.fromLTRB(20, 6, 18, 6),
-      ),
+    return AppItemTile(
+      item: item,
+      title: name,
+      description: description,
+      onTap: onTap,
+      backgroundColor: _packCardColor,
+      border: Border.all(color: Colors.white.withValues(alpha: 0.55)),
+      borderRadius: 6,
+      padding: const EdgeInsets.fromLTRB(20, 6, 18, 6),
     );
   }
 }

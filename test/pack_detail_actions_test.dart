@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:picpac_fe/features/items/data/item.dart';
 import 'package:picpac_fe/features/items/data/item_repository.dart';
-import 'package:picpac_fe/features/items/presentation/widgets/item_shared_widgets.dart';
+import 'package:picpac_fe/features/items/presentation/widgets/item_removal_tile.dart';
 import 'package:picpac_fe/features/packs/data/pack.dart';
 import 'package:picpac_fe/features/packs/data/pack_repository.dart';
 import 'package:picpac_fe/features/packs/presentation/pages/create_pack_page.dart';
@@ -53,7 +53,7 @@ void main() {
       await openPack(tester, packs);
       final detail = find.byType(PackDetailPage);
       final detailState = tester.state(detail);
-      final circles = find.byType(ItemSelectionCircle);
+      final circles = find.byIcon(Icons.radio_button_unchecked_rounded);
 
       await tester.tap(find.text('移除'));
       await tester.pumpAndSettle();
@@ -64,11 +64,13 @@ void main() {
         lessThan(tester.getTopLeft(find.text('护照')).dx),
       );
       expect(
-        tester.widget<ItemSelectionCircle>(circles.first).selected,
+        tester
+            .widget<ItemRemovalTile>(find.byType(ItemRemovalTile).first)
+            .selected,
         isFalse,
       );
-      final confirm = find.widgetWithText(TextButton, '确认移除');
-      expect(tester.widget<TextButton>(confirm).onPressed, isNull);
+      final empty = find.widgetWithText(FilledButton, '确认移除（0）');
+      expect(tester.widget<FilledButton>(empty).onPressed, isNull);
 
       await tester.tap(find.text('护照'));
       await tester.pump();
@@ -81,6 +83,9 @@ void main() {
       await tester.pump();
       await tester.tap(circles.first);
       await tester.pump();
+      expect(find.byIcon(Icons.remove_circle_rounded), findsOneWidget);
+      expect(find.text('已选 1 项'), findsOneWidget);
+      final confirm = find.text('确认移除（1）');
       for (var attempt = 0; attempt < 2; attempt++) {
         await tester.tap(confirm);
         await tester.pumpAndSettle();
@@ -91,7 +96,9 @@ void main() {
         if (attempt == 0) {
           expect(find.text('移除失败，请稍后重试'), findsOneWidget);
           expect(
-            tester.widget<ItemSelectionCircle>(circles.first).selected,
+            tester
+                .widget<ItemRemovalTile>(find.byType(ItemRemovalTile).first)
+                .selected,
             isTrue,
           );
         }

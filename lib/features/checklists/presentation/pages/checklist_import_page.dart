@@ -15,7 +15,6 @@ import '../widgets/checklist_meta_sheet.dart';
 import '../../../../shared/widgets/debounced_search_controller.dart';
 import '../../../../shared/widgets/search_empty_state.dart';
 import '../../../../shared/widgets/search_pill_field.dart';
-import 'checklist_detail_page.dart';
 
 class ChecklistImportPage extends StatefulWidget {
   const ChecklistImportPage.create({
@@ -154,22 +153,8 @@ class _ChecklistImportPageState extends State<ChecklistImportPage> {
               items: inputs,
             );
       if (!mounted) return;
-      if (_isCreate) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute<void>(
-            builder: (context) => ChecklistDetailPage(
-              checklist: checklist,
-              checklistRepository: widget.checklistRepository,
-              itemRepository: widget.itemRepository,
-              packRepository: widget.packRepository,
-              showSuccessBanner: true,
-            ),
-          ),
-        );
-      } else {
-        AppToast.show(context, '添加成功', success: true);
-        Navigator.of(context).pop(checklist);
-      }
+      if (!_isCreate) AppToast.show(context, '添加成功', success: true);
+      Navigator.of(context).pop(checklist);
     } catch (error) {
       if (!mounted) return;
       setState(() {
