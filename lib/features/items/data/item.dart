@@ -182,6 +182,15 @@ class Item {
     return urls;
   }
 
+  // Ignore signed placeholders in older responses, including legacy JPGs.
+  static bool _isDefaultCover(String url) {
+    final path = Uri.tryParse(url)?.path ?? '';
+    return '/$path'.contains('/items/default/');
+  }
+
+  List<String> get avatarUrls =>
+      imageUrls.where((url) => !_isDefaultCover(url)).toList(growable: false);
+
   List<String> get displayImageUrls {
     if (photos.isNotEmpty) {
       return photos
@@ -241,7 +250,20 @@ class Item {
     final nestedImage = imageJson is Map<String, dynamic>
         ? imageJson
         : const <String, dynamic>{};
-    final deepUrls = _deepImageStrings(json);
+    // The legacy image search also sees cover_image_url. Exclude placeholders
+    // before they can become a source, thumbnail, or rendered image.
+    final deepUrls = _deepImageStrings(
+      json,
+    ).where((url) => !_isDefaultCover(url)).toList(growable: false);
+    final cover =
+        _stringFrom(json, const [
+          'cover_image_url',
+          'coverImageUrl',
+          'coverImageURL',
+          'CoverImageUrl',
+          'CoverImageURL',
+        ]) ??
+        '';
     final photosJson = json['photos'];
     final photos = photosJson is List
         ? photosJson
@@ -261,15 +283,7 @@ class Item {
       name: _stringFrom(json, const ['name']) ?? '',
       description: _stringFrom(json, const ['description']) ?? '',
       iconUrl: _stringFrom(json, const ['icon_url']) ?? '',
-      coverImageUrl:
-          _stringFrom(json, const [
-            'cover_image_url',
-            'coverImageUrl',
-            'coverImageURL',
-            'CoverImageUrl',
-            'CoverImageURL',
-          ]) ??
-          '',
+      coverImageUrl: _isDefaultCover(cover) ? '' : cover,
       photos: photos,
       sourceImageUrl:
           _stringFrom(json, const [

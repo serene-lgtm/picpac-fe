@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 
+const itemIconBackground = Color(0xFFD4E2DD);
+
 class ItemIconImage extends StatelessWidget {
   const ItemIconImage({
     super.key,
     required this.url,
     required this.size,
     this.presetKey,
+    this.tiled = false,
   });
 
   final String url;
   final double size;
   final String? presetKey;
+  final bool tiled;
 
   static const _bundledKeys = {
     'phone',
@@ -49,7 +53,7 @@ class ItemIconImage extends StatelessWidget {
       dimension: size,
       child: _bundledKeys.contains(key)
           ? Image.asset(
-              'assets/preset_items/$key.webp',
+              'assets/preset_item_tiles/$key.webp',
               fit: BoxFit.contain,
               cacheWidth: (size * 3).ceil(),
               excludeFromSemantics: true,
@@ -60,63 +64,51 @@ class ItemIconImage extends StatelessWidget {
   }
 
   Widget _remoteIcon() {
-    if (url.isEmpty) return DefaultItemCover(iconSize: size);
+    // Embedded icons share the surrounding tile or pack background.
+    final fallback = DefaultItemCover(
+      iconSize: size,
+      backgroundColor: Colors.transparent,
+      tiled: tiled,
+    );
+    if (url.isEmpty) return fallback;
     return Image.network(
       url,
       fit: BoxFit.contain,
-      errorBuilder: (_, _, _) => DefaultItemCover(iconSize: size),
+      errorBuilder: (_, _, _) => fallback,
     );
   }
 }
 
 class DefaultItemCover extends StatelessWidget {
-  const DefaultItemCover({super.key, required this.iconSize});
+  const DefaultItemCover({
+    super.key,
+    required this.iconSize,
+    this.backgroundColor = itemIconBackground,
+    this.tiled = false,
+  });
 
+  static const asset = 'assets/common/cover.webp';
+  static const tileAsset = 'assets/common/cover_tile.webp';
   final double iconSize;
+  final Color backgroundColor;
+  final bool tiled;
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final giftSize = (constraints.biggest.shortestSide * 0.5).clamp(
-          0.0,
-          iconSize,
-        );
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: const Color(0xFFD4E2DD),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Center(
-            child: SizedBox(
-              width: giftSize,
-              height: giftSize,
-              child: FittedBox(
-                fit: BoxFit.contain,
-                clipBehavior: Clip.hardEdge,
-                // Remove the asset's transparent margins, then size the visible
-                // gift to half the cover, matching the server default cover.
-                child: SizedBox(
-                  width: 961,
-                  height: 1112,
-                  child: Stack(
-                    clipBehavior: Clip.hardEdge,
-                    children: [
-                      Positioned(
-                        left: -304,
-                        top: -553,
-                        width: 2000,
-                        height: 2000,
-                        child: Image.asset('assets/common/gift_box.png'),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
+    final image = Image.asset(
+      tiled ? tileAsset : asset,
+      width: iconSize,
+      height: iconSize,
+      fit: BoxFit.contain,
+      excludeFromSemantics: true,
+    );
+    if (tiled) return image;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Center(child: image),
     );
   }
 }

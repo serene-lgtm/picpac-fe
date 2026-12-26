@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:picpac_fe/features/items/data/item.dart';
+import 'package:picpac_fe/features/items/presentation/widgets/item_icon_image.dart';
 import 'package:picpac_fe/features/items/presentation/widgets/item_list_widgets.dart';
 import 'package:picpac_fe/features/items/presentation/widgets/item_shared_widgets.dart';
 
@@ -23,8 +24,39 @@ void main() {
     final provider = widget.image;
     final asset = provider is ResizeImage ? provider.imageProvider : provider;
     return asset is AssetImage &&
-        asset.assetName == 'assets/preset_items/$key.webp';
+        asset.assetName == 'assets/preset_item_tiles/$key.webp';
   });
+
+  testWidgets('default and preset covers share the same background', (
+    tester,
+  ) async {
+    await showTile(tester, const Item(id: '1', name: '眼罩'));
+    final background = tester
+        .widget<DefaultItemCover>(find.byType(DefaultItemCover))
+        .backgroundColor;
+    expect(background, const Color(0xFFD4E2DD));
+
+    await showTile(tester, const Item(id: '2', name: '纸巾', iconUrl: icon));
+    final frame = find.descendant(
+      of: find.byType(ItemImageFrame),
+      matching: find.byType(ColoredBox),
+    );
+    expect(tester.widget<ColoredBox>(frame).color, background);
+  });
+
+  for (final ext in ['webp', 'jpg']) {
+    testWidgets('signed default .$ext renders the bundled mystery cover', (
+      tester,
+    ) async {
+      final url = 'https://oss.example/items/default/cover.$ext?Signature=a';
+      await showTile(tester, Item(id: 'x', name: '小样', coverImageUrl: url));
+      expect(find.image(NetworkImage(url)), findsNothing);
+      expect(
+        find.image(const AssetImage('assets/common/cover.webp')),
+        findsOneWidget,
+      );
+    });
+  }
 
   testWidgets('a renamed preset uses the local icon without fetching OSS', (
     tester,
@@ -41,7 +73,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(bundledIcon('tissues'), findsOneWidget);
     expect(
-      find.image(const AssetImage('assets/common/gift_box.png')),
+      find.image(const AssetImage('assets/common/cover.webp')),
       findsNothing,
     );
   });
@@ -69,20 +101,20 @@ void main() {
   );
 
   testWidgets(
-    'unbundled icon tries OSS and falls back to the gift on failure',
+    'unbundled icon tries OSS and falls back to the default cover on failure',
     (tester) async {
       const url = 'https://example.com/item_icons/daily_use/new_item.webp';
       await showTile(tester, const Item(id: '2', name: '纸巾', iconUrl: url));
       expect(find.image(const NetworkImage(url)), findsOneWidget);
       await tester.pumpAndSettle();
       expect(
-        find.image(const AssetImage('assets/common/gift_box.png')),
+        find.image(const AssetImage('assets/common/cover.webp')),
         findsOneWidget,
       );
     },
   );
 
-  testWidgets('gift without a URL opens item detail', (tester) async {
+  testWidgets('default cover without a URL opens item detail', (tester) async {
     var detailOpens = 0;
     await tester.pumpWidget(
       MaterialApp(

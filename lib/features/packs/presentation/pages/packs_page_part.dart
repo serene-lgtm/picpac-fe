@@ -158,8 +158,9 @@ class _PacksPageState extends State<PacksPage> {
                   final packs = data.packs;
                   return Column(
                     children: [
-                      _PackTopBar(
+                      ModuleTopBar(
                         title: '我的套组',
+                        foregroundColor: ListingStyle.header,
                         trailing: Icons.search_rounded,
                         onTrailingTap: () => _openSearch(context),
                       ),

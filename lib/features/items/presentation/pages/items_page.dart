@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../../../shared/navigation/no_animation_route.dart';
 import '../../../../shared/widgets/app_toast.dart';
 import '../../../../shared/widgets/bottom_nav.dart';
+import '../../../../shared/widgets/listing_style.dart';
 import '../../../../shared/widgets/module_floating_add_button.dart';
 import '../../../checklists/data/checklist_repository.dart';
 import '../../../checklists/presentation/pages/checklists_page.dart';
@@ -293,6 +294,10 @@ class _ItemsPageState extends State<ItemsPage> {
                 children: [
                   ItemsHeader(onSearch: _openSearch),
                   ItemCategoryTabs(
+                    showAll: true,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: ListingStyle.inset,
+                    ),
                     categories: _categories,
                     selectedCategoryId: _selectedCategoryId,
                     onSelected: _handleCategorySelected,

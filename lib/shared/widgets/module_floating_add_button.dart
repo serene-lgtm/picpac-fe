@@ -3,18 +3,12 @@ import 'package:flutter/material.dart';
 const moduleFloatingButtonRight = 18.0;
 const moduleFloatingButtonBottom = 92.0;
 const moduleFloatingButtonSize = 58.0;
+const moduleFloatingButtonClearance = moduleFloatingButtonSize + 12;
 
 class ModuleFloatingAddButton extends StatelessWidget {
-  const ModuleFloatingAddButton({
-    super.key,
-    required this.onPressed,
-    this.backgroundColor = const Color(0xFF4DBDBB),
-    this.foregroundColor = Colors.white,
-  });
+  const ModuleFloatingAddButton({super.key, required this.onPressed});
 
   final VoidCallback onPressed;
-  final Color backgroundColor;
-  final Color foregroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -29,8 +23,8 @@ class ModuleFloatingAddButton extends StatelessWidget {
             onPressed: onPressed,
             style: FilledButton.styleFrom(
               padding: EdgeInsets.zero,
-              backgroundColor: backgroundColor,
-              foregroundColor: foregroundColor,
+              backgroundColor: const Color(0xFFFC819E),
+              foregroundColor: Colors.white,
               shape: const CircleBorder(),
               elevation: 8,
               shadowColor: const Color(0x33000000),

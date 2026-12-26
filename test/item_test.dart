@@ -3,9 +3,9 @@ import 'package:picpac_fe/features/checklists/data/checklist.dart';
 import 'package:picpac_fe/features/items/data/item.dart';
 
 void main() {
-  test('OSS default cover displays without becoming an uploaded photo', () {
+  test('legacy default cover never becomes a display or preview URL', () {
     const cover =
-        'https://picpac.oss-cn-shanghai.aliyuncs.com/items/default/cover.jpg'
+        'https://picpac.oss-cn-shanghai.aliyuncs.com/items/default/cover.webp'
         '?Expires=1783588103&OSSAccessKeyId=test&Signature=test%2Bsignature';
     final item = Item.fromJson({
       'id': 'item-1',
@@ -14,9 +14,11 @@ void main() {
       'photos': [],
     });
 
-    expect(item.bestImageUrl, cover);
-    expect(item.displayImageUrls, [cover]);
-    expect(item.sourceImageUrls, [cover]);
+    expect(item.coverImageUrl, isEmpty);
+    expect(item.bestImageUrl, isEmpty);
+    expect(item.displayImageUrls, isEmpty);
+    expect(item.sourceImageUrls, isEmpty);
+    expect(item.avatarUrls, isEmpty);
     expect(item.photos, isEmpty);
   });
 

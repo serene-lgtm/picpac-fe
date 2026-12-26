@@ -148,14 +148,14 @@ void main() {
     (tester) async {
       await open(tester);
       await tap(tester, find.text('套组'));
-      expect(find.text('1件'), findsOneWidget);
+      expect(find.text('1 件物品'), findsOneWidget);
       await tap(tester, find.text('雪山装备'));
       await delete(tester);
       expect(find.text('护照'), findsNothing);
       expect(find.text('暂无物品'), findsNothing);
       expect(find.text('添加'), findsOneWidget);
       await tap(tester, find.byIcon(Icons.chevron_left_rounded));
-      expect(find.text('0件'), findsOneWidget);
+      expect(find.text('0 件物品'), findsOneWidget);
       expect(find.text('暂无物品'), findsNothing);
       await tap(tester, find.text('物品'));
       expect(find.text('护照'), findsNothing);
@@ -170,7 +170,7 @@ void main() {
     await delete(tester);
     expect(find.text('护照'), findsNothing);
     await tap(tester, find.text('套组'));
-    expect(find.text('0件'), findsOneWidget);
+    expect(find.text('0 件物品'), findsOneWidget);
     await tap(tester, find.text('清单'));
     expect(find.text('已完成 0/1 项'), findsOneWidget);
   });
@@ -189,7 +189,7 @@ void main() {
     await tap(tester, find.byIcon(Icons.chevron_left_rounded));
     expect(find.text('0件'), findsOneWidget);
     await tap(tester, find.byIcon(Icons.chevron_left_rounded));
-    expect(find.text('0件'), findsOneWidget);
+    expect(find.text('0 件物品'), findsOneWidget);
   });
 
   for (final search in [false, true]) {

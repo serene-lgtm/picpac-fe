@@ -57,9 +57,16 @@ class MeProfile {
       username: json['username'] as String? ?? '',
       gender: json['gender'] as String? ?? '',
       birthday: json['birthday'] as String? ?? '',
-      avatarUrl: json['avatar_url'] as String? ?? '',
-      avatarSourceUrl: json['avatar_source_url'] as String? ?? '',
+      avatarUrl: _uploadedAvatarUrl(json['avatar_url'] as String?),
+      avatarSourceUrl: _uploadedAvatarUrl(json['avatar_source_url'] as String?),
     );
+  }
+
+  // Cached profiles from older releases may contain signed placeholders.
+  static String _uploadedAvatarUrl(String? value) {
+    final url = value?.trim() ?? '';
+    final path = Uri.tryParse(url)?.path ?? '';
+    return '/$path'.contains('/users/default/') ? '' : url;
   }
 
   Map<String, dynamic> toJson() {

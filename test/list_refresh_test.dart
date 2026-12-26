@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:picpac_fe/app/theme.dart';
 import 'package:picpac_fe/core/network/api_client.dart';
@@ -26,9 +29,12 @@ class _Data extends Fake
   Item? created;
   Pack? pack;
   Checklist? checklist;
+  Completer<MeUser>? pendingProfile;
 
   @override
-  Future<MeUser> getMe() async => const MeUser(id: 'me', profile: MeProfile());
+  Future<MeUser> getMe() =>
+      pendingProfile?.future ??
+      Future.value(const MeUser(id: 'me', profile: MeProfile()));
 
   @override
   Future<List<ItemCategory>> listCategories() async => const [
@@ -224,7 +230,7 @@ void main() {
     await back(tester);
     expect(find.text('我的套组'), findsOneWidget);
     expect(find.text('周末出行'), findsOneWidget);
-    expect(find.text('1件'), findsOneWidget);
+    expect(find.text('1 件物品'), findsOneWidget);
   });
 
   for (final tab in [BottomTab.pack, BottomTab.checklist]) {
@@ -250,6 +256,54 @@ void main() {
       },
     );
   }
+
+  testWidgets('Me keeps the shared navigation during loading and failure', (
+    tester,
+  ) async {
+    final profile = data.pendingProfile = Completer<MeUser>();
+    await open(tester);
+    await tester.tap(find.text('我的'));
+    await tester.pump();
+    await tester.pump();
+    final nav = find.byType(BottomNav);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(tester.widget<BottomNav>(nav).currentTab, BottomTab.me);
+    profile.completeError(StateError('offline'));
+    await tester.pumpAndSettle();
+    expect(find.text('加载失败'), findsOneWidget);
+    expect(tester.widget<BottomNav>(nav).currentTab, BottomTab.me);
+    await tap(tester, find.text('物品'));
+    expect(tester.widget<BottomNav>(nav).currentTab, BottomTab.item);
+  });
+
+  testWidgets('all routes into Me use the same icons and active tab', (
+    tester,
+  ) async {
+    await open(tester);
+    final nav = find.byType(BottomNav);
+    for (final (label, tab) in [
+      ('我的', BottomTab.me),
+      ('套组', BottomTab.pack),
+      ('我的', BottomTab.me),
+      ('清单', BottomTab.checklist),
+      ('我的', BottomTab.me),
+      ('物品', BottomTab.item),
+    ]) {
+      await tap(tester, find.descendant(of: nav, matching: find.text(label)));
+      expect(nav, findsOneWidget);
+      expect(tester.widget<BottomNav>(nav).currentTab, tab);
+      final icons = tester.widgetList<SvgPicture>(
+        find.descendant(of: nav, matching: find.byType(SvgPicture)),
+      );
+      expect(icons, hasLength(BottomTab.values.length));
+      for (final (index, icon) in icons.indexed) {
+        final loader = icon.bytesLoader as SvgAssetLoader;
+        final entry = BottomTab.values[index];
+        expect(loader.assetName, 'assets/navigation/${entry.name}.svg');
+        expect(loader.colorMapper == null, entry == tab);
+      }
+    }
+  });
 
   testWidgets('switching from Me to Items returns to the original item list', (
     tester,
@@ -348,7 +402,7 @@ void main() {
     await create(tester, '套组', '完成');
     await rename(tester);
     await back(tester);
-    expect(find.text('新护照'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('套组封面，新护照')), findsOneWidget);
   });
 
   testWidgets('checklist search keeps item edits and progress on system back', (

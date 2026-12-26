@@ -6,9 +6,11 @@
 
 | 组件 | 代表什么 | 形状 / 视觉 | 代码位置 | 当前使用场景 |
 | --- | --- | --- | --- | --- |
-| `BottomNav` | App 底部四个主入口：清单、套组、物品、我的 | 半透明白色圆角胶囊，高 64，圆角 32，带阴影；每个 tab 是 SVG 图标 + 文字 | [`lib/shared/widgets/bottom_nav.dart:6`](../lib/shared/widgets/bottom_nav.dart#L6) | 物品列表、套组列表、清单列表等主 tab 页面 |
-| `BottomTab` | 底部导航 tab 枚举 | 非视觉组件，定义 tab 名称和 icon asset 映射 | [`lib/shared/widgets/bottom_nav.dart:4`](../lib/shared/widgets/bottom_nav.dart#L4) | `BottomNav` 和各主页面的 tab 切换逻辑 |
-| `TopControls` | 列表页顶部搜索入口和添加按钮 | 左侧白色圆角搜索胶囊，高 56，圆角 28；右侧白色圆形 `+` 按钮 | [`lib/shared/widgets/top_controls.dart:3`](../lib/shared/widgets/top_controls.dart#L3) | 物品列表页顶部控制区 |
+| `BottomNav` | 清单、套组、物品、我的 | 高 64 的奶油白胶囊。未选中图标为灰黑色，仅选中项显示彩色图标、浅绿底和加粗文字。物品选中时以青绿袋身为主 | [bottom_nav.dart](../lib/shared/widgets/bottom_nav.dart) | 四个主页面 |
+| `BottomTab` | 底部导航 tab 枚举 | 定义 tab 名称和 SVG 资源映射 | [bottom_nav.dart](../lib/shared/widgets/bottom_nav.dart) | `BottomNav` 和各主页面的 tab 切换逻辑 |
+| `TopControls` | 顶部搜索和添加入口 | 左侧搜索胶囊，右侧圆形加号 | [top_controls.dart](../lib/shared/widgets/top_controls.dart) | 旧版组件，当前两页未使用 |
+| `ModuleFloatingAddButton` | 右下角新增入口 | 直径 58 的珊瑚粉圆形按钮，白色加号。距安全区右侧 18、底部 92，各页面只传点击回调 | [module_floating_add_button.dart](../lib/shared/widgets/module_floating_add_button.dart) | 清单、套组和物品主列表 |
+| `ListingListView`、`ListingStyle` | 列表滚动区与样式 | 统一浅色卡面、标题和说明文字。列表在底栏上方淡出，末行可滚到加号上方 | [listing_style.dart](../lib/shared/widgets/listing_style.dart) | 物品和套组主列表 |
 | `noAnimationRoute` | 无转场页面路由 | 非视觉组件；页面切换时没有左右滑动方向感 | [`lib/shared/navigation/no_animation_route.dart:3`](../lib/shared/navigation/no_animation_route.dart#L3) | bottom nav 切换、部分详情页跳转 |
 | `PicpacTheme.light` | App 全局主题 | Material 3；主色 `#48B3AF`，浅绿色辅助色，默认输入框圆角 18 | [`lib/app/theme.dart:6`](../lib/app/theme.dart#L6) | 全 App 的颜色、字体、输入框默认样式 |
 
@@ -16,7 +18,7 @@
 
 | 组件 | 代表什么 | 形状 / 视觉 | 代码位置 | 当前使用场景 |
 | --- | --- | --- | --- | --- |
-| `ItemsPage` | 我的物品主页面 | 渐变背景、顶部标题、搜索/添加控制、网格或空态、底部导航 | [`lib/features/items/presentation/pages/items_page.dart:25`](../lib/features/items/presentation/pages/items_page.dart#L25) | bottom nav 的“物品”页 |
+| `ItemsPage` | 我的物品主页面 | 顶部标题和搜索入口、分类、单列卡片或空态、右下角添加按钮 | [items_page.dart](../lib/features/items/presentation/pages/items_page.dart) | 底部导航的“物品”页 |
 | `AddItemSheet` | 添加物品表单 bottom sheet | 白色圆角上边 sheet，包含输入项、选择项和提交按钮 | [`lib/features/items/presentation/widgets/add_item_sheet.dart:8`](../lib/features/items/presentation/widgets/add_item_sheet.dart#L8) | 物品列表点击添加时弹出 |
 | `_FieldLabel` | 添加物品 sheet 内的字段标签 | 文本 label，可带必填星号 | [`lib/features/items/presentation/widgets/add_item_sheet.dart:211`](../lib/features/items/presentation/widgets/add_item_sheet.dart#L211) | `AddItemSheet` 表单字段 |
 | `_TreasureBackground` | 物品页底部插画背景 | SVG 插画定位在页面下方，可通过 `Positioned` 调整位置 | [`lib/features/items/presentation/pages/items_page.dart:246`](../lib/features/items/presentation/pages/items_page.dart#L246) | 物品空态 / 列表背景 |
@@ -25,9 +27,9 @@
 | `_ItemDetailPanel` | 物品详情信息容器 | 白色面板，承载图片和详情行 | [`lib/features/items/presentation/pages/items_page.dart:431`](../lib/features/items/presentation/pages/items_page.dart#L431) | `ItemDetailPage` |
 | `_ItemDetailRow` | 物品详情信息行 | 左侧 icon，右侧 label/value 纵向文本 | [`lib/features/items/presentation/pages/items_page.dart:480`](../lib/features/items/presentation/pages/items_page.dart#L480) | `ItemDetailPage` 多个信息字段 |
 | `_ItemsBlank` | 物品空态 | 居中文案 + 背景插画 + bottom nav + 添加入口 | [`lib/features/items/presentation/pages/items_page.dart:540`](../lib/features/items/presentation/pages/items_page.dart#L540) | 没有物品时 |
-| `_ItemsGrid` | 物品网格 | 4 列网格，固定间距，承载 `_ItemIcon` | [`lib/features/items/presentation/pages/items_page.dart:574`](../lib/features/items/presentation/pages/items_page.dart#L574) | 有物品时 |
-| `_ItemIcon` | 单个物品入口 | 绿色圆角方块图标区域 + 下方物品名称 | [`lib/features/items/presentation/pages/items_page.dart:635`](../lib/features/items/presentation/pages/items_page.dart#L635) | 物品网格 cell |
-| `_ItemImageFrame` | 物品图片/占位图框 | 圆角矩形，图片裁剪或默认手机 icon 占位 | [`lib/features/items/presentation/pages/items_page.dart:679`](../lib/features/items/presentation/pages/items_page.dart#L679) | 物品网格、物品详情 |
+| `ItemCategoryTabs` | 横向分类筛选 | 主列表显示“全部”，浅色胶囊标记当前分类 | [item_list_widgets.dart](../lib/features/items/presentation/widgets/item_list_widgets.dart) | 主列表和选物页 |
+| `ItemsList`、`_ItemCard` | 物品列表和卡片 | 左图右文，筛选后与“全部”使用相同的卡片样式，名称下方保留分类副标题 | [item_list_widgets.dart](../lib/features/items/presentation/widgets/item_list_widgets.dart) | 物品主列表 |
+| `ItemImageFrame` | 物品图片 | 首张照片、预置图标、默认封面依次回退 | [item_shared_widgets.dart](../lib/features/items/presentation/widgets/item_shared_widgets.dart) | 物品卡片 |
 | `_ErrorState` | 物品模块错误态 | 居中文案 + 重试按钮 | [`lib/features/items/presentation/pages/items_page.dart:734`](../lib/features/items/presentation/pages/items_page.dart#L734) | 物品列表加载失败 |
 | `_AddItemSuccessBanner` | 添加物品成功提示 | 底部黑色小横幅，圆角胶囊，左侧 check icon + 成功文案 | [`lib/features/items/presentation/pages/items_page.dart:768`](../lib/features/items/presentation/pages/items_page.dart#L768) | 添加物品成功后 |
 
@@ -35,16 +37,15 @@
 
 | 组件 | 代表什么 | 形状 / 视觉 | 代码位置 | 当前使用场景 |
 | --- | --- | --- | --- | --- |
-| `PacksPage` | 我的套组主页面 | 顶部渐变栏、搜索入口、空态或列表、悬浮添加按钮、bottom nav | [`lib/features/packs/presentation/pages/create_pack_page.dart:18`](../lib/features/packs/presentation/pages/create_pack_page.dart#L18) | bottom nav 的“套组”页 |
+| `PacksPage` | 我的套组主页面 | 顶部标题和搜索入口、双列套组或空态、右下角添加按钮 | [packs_page_part.dart](../lib/features/packs/presentation/pages/packs_page_part.dart) | 底部导航的“套组”页 |
 | `CreatePackPage` | 创建套组入口页面 | 包装创建流程，主要触发命名 sheet | [`lib/features/packs/presentation/pages/create_pack_page.dart:184`](../lib/features/packs/presentation/pages/create_pack_page.dart#L184) | 从套组添加入口进入 |
 | `_PackEmptyState` | 套组空态 | 居中文案 + 打包插画 | [`lib/features/packs/presentation/pages/create_pack_page.dart:239`](../lib/features/packs/presentation/pages/create_pack_page.dart#L239) | 没有套组时 |
-| `_PackList` | 套组列表 | 可刷新列表，承载 `_PackCard` | [`lib/features/packs/presentation/pages/create_pack_page.dart:277`](../lib/features/packs/presentation/pages/create_pack_page.dart#L277) | 有套组时 |
+| `_PackList`、`_PackGridCard` | 双列套组列表 | 方形拼图封面下展示套组名和件数 | [pack_list_widgets.dart](../lib/features/packs/presentation/widgets/pack_list_widgets.dart) | 套组主列表 |
 | `PackSearchPage` | 套组搜索页 | 顶部搜索框 + 搜索结果列表 | [`lib/features/packs/presentation/pages/create_pack_page.dart:310`](../lib/features/packs/presentation/pages/create_pack_page.dart#L310) | 套组搜索 |
 | `_PackLoadError` | 套组加载错误态 | 文案 + 重试按钮 | [`lib/features/packs/presentation/pages/create_pack_page.dart:468`](../lib/features/packs/presentation/pages/create_pack_page.dart#L468) | 套组列表/搜索失败 |
 | `_PackSearchInput` | 套组搜索输入框 | 圆角搜索框，带搜索 icon 和清除按钮 | [`lib/features/packs/presentation/pages/create_pack_page.dart:496`](../lib/features/packs/presentation/pages/create_pack_page.dart#L496) | 套组搜索页 |
-| `_PackCard` | 套组列表卡片 | 绿色渐变圆角卡片，展示套组名和箱子插画 | [`lib/features/packs/presentation/pages/create_pack_page.dart:545`](../lib/features/packs/presentation/pages/create_pack_page.dart#L545) | 套组列表和搜索结果 |
-| `_PackBoxArt` | 套组卡片箱子插画容器 | 固定尺寸绘制区域 | [`lib/features/packs/presentation/pages/create_pack_page.dart:625`](../lib/features/packs/presentation/pages/create_pack_page.dart#L625) | `_PackCard` |
-| `_PackBoxPainter` | 套组卡片箱子自绘图形 | CustomPainter 绘制红色箱子图形 | [`lib/features/packs/presentation/pages/create_pack_page.dart:634`](../lib/features/packs/presentation/pages/create_pack_page.dart#L634) | `_PackBoxArt` |
+| `_PackCard` | 套组搜索结果 | 横排卡片，展示小封面、套组名、件数和物品摘要 | [pack_list_widgets.dart](../lib/features/packs/presentation/widgets/pack_list_widgets.dart) | 套组搜索 |
+| `PackAvatar` | 套组动态头像 | 取前四件物品，仅合并默认头像，不补位。空套组使用开盖收纳盒 | [pack_avatar.dart](../lib/features/packs/presentation/widgets/pack_avatar.dart) | `_PackGridCard`、`_PackCard` |
 | `_CreatePackNameSheet` | 创建套组第一步命名 sheet | 页面变暗后从底部弹出的白色圆角 sheet，包含拖拽条、关闭按钮、输入框和下一步按钮 | [`lib/features/packs/presentation/pages/create_pack_page.dart:658`](../lib/features/packs/presentation/pages/create_pack_page.dart#L658) | 点击套组页 floating button 后 |
 | `PackItemPickerPage` | 套组导入/添加物品选择页 | 渐变顶栏、搜索框、已选数量、可选择物品行 | [`lib/features/packs/presentation/pages/create_pack_page.dart:810`](../lib/features/packs/presentation/pages/create_pack_page.dart#L810) | 创建套组第二步、套组详情添加物品 |
 | `_PackItemsEditResult` | 套组物品编辑结果 | 非视觉数据对象，携带编辑后的物品和操作结果 | [`lib/features/packs/presentation/pages/create_pack_page.dart:1024`](../lib/features/packs/presentation/pages/create_pack_page.dart#L1024) | 添加/移除套组物品后的页面回传 |
