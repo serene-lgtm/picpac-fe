@@ -57,16 +57,24 @@ class MeProfile {
       username: json['username'] as String? ?? '',
       gender: json['gender'] as String? ?? '',
       birthday: json['birthday'] as String? ?? '',
-      avatarUrl: _uploadedAvatarUrl(json['avatar_url'] as String?),
-      avatarSourceUrl: _uploadedAvatarUrl(json['avatar_source_url'] as String?),
+      avatarUrl: uploadedAvatarUrl(json['avatar_url'] as String?),
+      avatarSourceUrl: uploadedAvatarUrl(json['avatar_source_url'] as String?),
     );
   }
 
-  // Cached profiles from older releases may contain signed placeholders.
-  static String _uploadedAvatarUrl(String? value) {
+  // Older signed placeholders can contain URL-encoded slashes in the object key.
+  static String uploadedAvatarUrl(String? value) {
     final url = value?.trim() ?? '';
-    final path = Uri.tryParse(url)?.path ?? '';
-    return '/$path'.contains('/users/default/') ? '' : url;
+    if (url.isEmpty) return '';
+    final uri = Uri.tryParse(url);
+    if (uri == null) return '';
+    final path = '/${uri.pathSegments.join('/')}';
+    if (path.contains('/users/default/') ||
+        path.endsWith('/default_avatar.png') ||
+        path.endsWith('/default.png')) {
+      return '';
+    }
+    return url;
   }
 
   Map<String, dynamic> toJson() {

@@ -10,7 +10,9 @@ import '../../data/checklist.dart';
 import '../../data/checklist_repository.dart';
 import '../../../../shared/navigation/no_animation_route.dart';
 import '../../../../shared/widgets/bottom_nav.dart';
+import '../../../../shared/widgets/listing_style.dart';
 import '../../../../shared/widgets/module_floating_add_button.dart';
+import '../../../../shared/widgets/module_top_bar.dart';
 import '../widgets/checklist_common_widgets.dart';
 import '../widgets/checklist_list_widgets.dart';
 import '../widgets/checklist_meta_sheet.dart';
@@ -147,8 +149,9 @@ class _ChecklistsPageState extends State<ChecklistsPage> {
           ),
         ),
         children: [
-          ChecklistTopBar(
+          ModuleTopBar(
             title: '我的清单',
+            foregroundColor: ListingStyle.header,
             trailing: Icons.search_rounded,
             onTrailingTap: () async {
               await Navigator.of(context).push(
@@ -181,10 +184,7 @@ class _ChecklistsPageState extends State<ChecklistsPage> {
                 if (checklists.isEmpty) return const ChecklistEmptyState();
                 return ChecklistList(
                   checklists: checklists,
-                  bottomPadding:
-                      MediaQuery.paddingOf(context).bottom +
-                      moduleFloatingButtonBottom +
-                      moduleFloatingButtonClearance,
+                  hasFloatingButton: true,
                   onRefresh: _refresh,
                   onTap: _openChecklist,
                 );

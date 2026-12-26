@@ -222,7 +222,7 @@ void main() {
     await tap(tester, find.byIcon(Icons.chevron_left_rounded));
     expect(find.text('我的清单'), findsOneWidget);
     expect(find.text('周末出行'), findsOneWidget);
-    expect(find.text('已完成 1/1 项'), findsOneWidget);
+    expect(find.text('已打包 1/1 件'), findsOneWidget);
   });
 
   testWidgets('new pack returns to the refreshed pack list', (tester) async {

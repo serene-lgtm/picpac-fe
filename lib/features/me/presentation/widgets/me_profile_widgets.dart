@@ -5,8 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/network/api_client.dart';
-import 'me_common_widgets.dart';
 import '../../../../shared/widgets/fullscreen_image.dart';
+import '../../data/me.dart';
+import 'me_common_widgets.dart';
 
 class MeAvatar extends StatelessWidget {
   const MeAvatar({
@@ -24,23 +25,35 @@ class MeAvatar extends StatelessWidget {
   final bool editable;
   final String avatarSourceUrl;
 
+  static const _defaultAsset = 'assets/common/default_avatar.png';
+
+  Widget _defaultAvatar() {
+    return Transform.translate(
+      offset: const Offset(8, -6),
+      child: Transform.scale(
+        scale: 1.15,
+        child: Image.asset(_defaultAsset, fit: BoxFit.cover),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final ImageProvider<Object> provider = switch ((
+    final displayUrl = MeProfile.uploadedAvatarUrl(avatarUrl);
+    final sourceUrl = MeProfile.uploadedAvatarUrl(avatarSourceUrl);
+    final ImageProvider<Object>? provider = switch ((
       pickedAvatar,
-      avatarUrl.trim(),
+      displayUrl,
     )) {
       (final XFile file?, _) => FileImage(File(file.path)),
       (_, final String url) when url.isNotEmpty => NetworkImage(url),
-      _ => const AssetImage('assets/common/default_avatar.png'),
+      _ => null,
     };
 
     return ImagePreview(
-      fallbackAsset: pickedAvatar == null
-          ? 'assets/common/default_avatar.png'
-          : null,
-      sourceUrl: pickedAvatar == null
-          ? (avatarSourceUrl.isNotEmpty ? avatarSourceUrl : avatarUrl)
+      fallbackAsset: pickedAvatar == null ? _defaultAsset : null,
+      sourceUrl: provider is NetworkImage
+          ? (sourceUrl.isNotEmpty ? sourceUrl : displayUrl)
           : '',
       child: SizedBox(
         width: size,
@@ -56,41 +69,35 @@ class MeAvatar extends StatelessWidget {
                   border: Border.all(color: Colors.white, width: 2),
                 ),
                 clipBehavior: Clip.antiAlias,
-                child: Image(
-                  image: provider,
-                  fit: BoxFit.cover,
-                  width: size,
-                  height: size,
-                  frameBuilder:
-                      (context, child, frame, wasSynchronouslyLoaded) {
-                        if (provider is AssetImage ||
-                            wasSynchronouslyLoaded ||
-                            frame != null) {
-                          return child;
-                        }
-                        return Image.asset(
-                          'assets/common/default_avatar.png',
-                          fit: BoxFit.cover,
-                        );
-                      },
-                  errorBuilder: (context, error, stackTrace) {
-                    // 不记录 error.toString()，避免泄露 OSS URL 的签名参数。
-                    assert(() {
-                      final status = error is NetworkImageLoadException
-                          ? ' HTTP ${error.statusCode}'
-                          : '';
-                      debugPrint(
-                        '[picpac.avatar] load failed: ${error.runtimeType}'
-                        '$status; using local default avatar',
-                      );
-                      return true;
-                    }());
-                    return Image.asset(
-                      'assets/common/default_avatar.png',
-                      fit: BoxFit.cover,
-                    );
-                  },
-                ),
+                child: provider == null
+                    ? _defaultAvatar()
+                    : Image(
+                        image: provider,
+                        fit: BoxFit.cover,
+                        width: size,
+                        height: size,
+                        frameBuilder:
+                            (context, child, frame, wasSynchronouslyLoaded) {
+                              if (wasSynchronouslyLoaded || frame != null) {
+                                return child;
+                              }
+                              return _defaultAvatar();
+                            },
+                        errorBuilder: (context, error, stackTrace) {
+                          // 不记录 error.toString()，避免泄露 OSS URL 的签名参数。
+                          assert(() {
+                            final status = error is NetworkImageLoadException
+                                ? ' HTTP ${error.statusCode}'
+                                : '';
+                            debugPrint(
+                              '[picpac.avatar] load failed: ${error.runtimeType}'
+                              '$status; using local default avatar',
+                            );
+                            return true;
+                          }());
+                          return _defaultAvatar();
+                        },
+                      ),
               ),
             ),
             if (editable)

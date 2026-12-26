@@ -231,11 +231,6 @@ class _MeDashboardView extends StatelessWidget {
                   checklistCount: data.checklistCount,
                 ),
               ),
-              const SizedBox(height: 14),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: inset),
-                child: const MeGiftTile(),
-              ),
             ],
           );
         },
