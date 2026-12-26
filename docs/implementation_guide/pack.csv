@@ -12,7 +12,7 @@ Flow,"从bottom nav bar点击套组栏会跳到pack初始页或pack列表页，�
 Page Name,Reference Image,Datasource,API Endpoint,Note,Reference Asset
 pack初始页（空页面）,pack_blank.png,用户的packs，为空,GET /api/v1/pack,,屏幕中心的empty提示图：empty.svg
 pack列表页,packs.png,用户的packs,GET /api/v1/pack,"每个tile单独抽取component；
-tile显示pack name, total number of items, 和一定字数的items，不够的地方画省略号；",pack tile cover ：pack_tile_cover.svg
+tile显示pack name, total number of items, 和一定字数的items，不够的地方画省略号；",取前四件拼图，只合并默认头像，不补位；空套组使用开盖收纳盒（open_box.webp）
 创建pack第一步,pack_add_step1.png,,POST /api/v1/pack,套组名不超过20个中文字符，必填，有相应的报错信息,
 创建pack第二步,pack_add_step2.png,用户的items,POST /api/v1/pack,"按照首字母顺序显示全部items；
 所有的items初始状态都是unselected，可直接选择，也可通过搜索过滤选择；

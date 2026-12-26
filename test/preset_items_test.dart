@@ -215,7 +215,7 @@ void main() {
               ? provider.imageProvider
               : provider;
           if (asset is AssetImage &&
-              asset.assetName.startsWith('assets/preset_items/')) {
+              asset.assetName.startsWith('assets/preset_item_tiles/')) {
             assets.add(asset.assetName);
           }
         }

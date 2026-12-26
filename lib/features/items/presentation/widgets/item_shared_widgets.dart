@@ -12,12 +12,14 @@ class ItemImageFrame extends StatefulWidget {
     required this.size,
     required this.iconSize,
     this.borderRadius = 16,
+    this.tiled = false,
   });
 
   final Item item;
   final double size;
   final double iconSize;
   final double borderRadius;
+  final bool tiled;
 
   @override
   State<ItemImageFrame> createState() => _ItemImageFrameState();
@@ -29,32 +31,31 @@ class _ItemImageFrameState extends State<ItemImageFrame> {
   @override
   void didUpdateWidget(covariant ItemImageFrame oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.item.imageUrls.join('\n') !=
-        widget.item.imageUrls.join('\n')) {
+    if (oldWidget.item.avatarUrls.join('\n') !=
+        widget.item.avatarUrls.join('\n')) {
       _failedUrlCount = 0;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final imageUrls = widget.item.imageUrls;
+    final imageUrls = widget.item.avatarUrls;
     final imageUrl = _failedUrlCount < imageUrls.length
         ? imageUrls[_failedUrlCount]
         : '';
+    final fallback = DefaultItemCover(
+      iconSize: widget.tiled ? widget.size : widget.iconSize,
+      tiled: widget.tiled,
+    );
     return SizedBox(
       width: widget.size,
       height: widget.size,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(widget.borderRadius),
         child: imageUrl.isEmpty
-            ? DefaultItemCover(iconSize: widget.iconSize)
+            ? fallback
             : imageUrl == widget.item.iconUrl
-            ? ColoredBox(
-                color: const Color(0xFFD4E2DD),
-                child: Center(
-                  child: ItemIconImage(url: imageUrl, size: widget.size * .72),
-                ),
-              )
+            ? _icon(imageUrl)
             : Image.network(
                 imageUrl,
                 fit: BoxFit.cover,
@@ -69,9 +70,21 @@ class _ItemImageFrameState extends State<ItemImageFrame> {
                       setState(() => _failedUrlCount += 1);
                     }
                   });
-                  return DefaultItemCover(iconSize: widget.iconSize);
+                  return fallback;
                 },
               ),
+      ),
+    );
+  }
+
+  Widget _icon(String imageUrl) {
+    if (widget.tiled) {
+      return ItemIconImage(url: imageUrl, size: widget.size, tiled: true);
+    }
+    return ColoredBox(
+      color: itemIconBackground,
+      child: Center(
+        child: ItemIconImage(url: imageUrl, size: widget.size * .72),
       ),
     );
   }
@@ -94,7 +107,7 @@ class AppItemTile extends StatelessWidget {
     this.height = 72,
     this.padding = const EdgeInsets.fromLTRB(20, 6, 14, 6),
     this.imageSize = 64,
-    this.iconSize = 56,
+    this.iconSize = 44,
     this.imageGap = 12,
     this.showCategory = true,
   });

@@ -9,6 +9,7 @@ import '../../../../shared/widgets/app_toast.dart';
 import '../../data/item.dart';
 import '../../data/item_repository.dart';
 import 'add_item_sheet.dart';
+import 'item_icon_image.dart';
 import 'item_shared_widgets.dart';
 
 enum AddItemMethod { manual, aiBulk }
@@ -580,7 +581,7 @@ class _DraftPreviewSheet extends StatelessWidget {
           const SizedBox(height: 20),
           Center(
             child: Image.asset(
-              'assets/common/gift_box.png',
+              DefaultItemCover.asset,
               width: 180,
               height: 180,
             ),

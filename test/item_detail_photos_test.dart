@@ -23,7 +23,7 @@ void main() {
       final item = Item(
         id: 'item-1',
         name: '裙子',
-        coverImageUrl: 'https://example.com/items/default/cover.jpg',
+        coverImageUrl: 'https://example.com/items/default/cover.webp',
         photos: hasPhotos
             ? const [
                 ItemPhoto(

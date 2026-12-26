@@ -32,7 +32,7 @@ dependencies:
     sdk: flutter
 
   cupertino_icons: ^1.0.8
-  flutter_svg: ^2.0.10
+  flutter_svg: ^2.1.0
   image_picker: ^1.1.2
   shared_preferences: ^2.5.3
 
@@ -61,19 +61,12 @@ flutter:
   uses-material-design: true
 
   assets:
+    # assets/pages/ contains design references only.
     - assets/launch-screen.png
-    - assets/checklist.svg
-    - assets/item.svg
-    - assets/me.svg
-    - assets/pack.svg
-    - assets/treasure_cuate.svg
+    - assets/navigation/
     - assets/common/
-    - assets/preset_items/
-    - assets/pages/item/
-    - assets/pages/login/
-    - assets/pages/me/
-    - assets/pages/pack/
-    - assets/pages/checklist/
+    - assets/preset_avatars/pack/open_box.webp
+    - assets/preset_item_tiles/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

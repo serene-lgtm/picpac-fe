@@ -59,7 +59,7 @@ items/
 
 ### `assets/`
 
-本地 SVG 和图片资源。已在 `pubspec.yaml` 中注册整个 `assets/` 目录。
+App 使用的本地图片和图标在 `pubspec.yaml` 中按文件或目录注册。[页面参考图](../assets/pages/) 供 [界面实现指南](implementation_guide/) 使用，保留原路径，不随 App 打包。
 
 ### `docs/`
 
@@ -162,7 +162,8 @@ prod 必须填写真实的 HTTP 或 HTTPS API 地址；示例留空，Makefile �
 ### 自动检查
 
 - 登录续期：受保护接口的 access token 过期时先调用 `/api/v1/auth/refresh`，成功后保留用户资料并保存新 token、重试原请求。并发失败共享一次刷新；刷新返回 400/401/403/404 才清理会话，临时网络/服务错误保留会话。密码错误不会触发续期或退出登录。
-- iOS 图片预览只限制一个解码维度以保留比例；物品原图支持左右翻页。默认头像原图加载失败时使用本地默认头像。
+- iOS 图片预览只限制一个解码维度以保留比例；物品原图支持左右翻页。未设置头像时，缩略图和全屏预览都直接显示本地默认头像。用户上传的头像加载失败时也使用本地图。
+- 默认头像使用 [default_avatar.png](../assets/common/default_avatar.png)，物品盲盒使用 [透明底](../assets/common/cover.webp) 和 [彩底](../assets/common/cover_tile.webp) 两个版本，空套组使用 [open_box.webp](../assets/preset_avatars/pack/open_box.webp)。这些资源随 App 打包。
 
 ```bash
 flutter analyze

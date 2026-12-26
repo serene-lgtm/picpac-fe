@@ -181,6 +181,10 @@ class _ChecklistsPageState extends State<ChecklistsPage> {
                 if (checklists.isEmpty) return const ChecklistEmptyState();
                 return ChecklistList(
                   checklists: checklists,
+                  bottomPadding:
+                      MediaQuery.paddingOf(context).bottom +
+                      moduleFloatingButtonBottom +
+                      moduleFloatingButtonClearance,
                   onRefresh: _refresh,
                   onTap: _openChecklist,
                 );

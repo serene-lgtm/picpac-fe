@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../shared/widgets/app_toast.dart';
 import '../../../../shared/widgets/delete_confirmation.dart';
@@ -20,8 +19,10 @@ import '../../../me/data/me_repository.dart';
 import '../../../me/presentation/pages/me_page.dart';
 import '../../data/pack.dart';
 import '../../data/pack_repository.dart';
+import '../widgets/pack_avatar.dart';
 import '../../../../shared/navigation/no_animation_route.dart';
 import '../../../../shared/widgets/bottom_nav.dart';
+import '../../../../shared/widgets/listing_style.dart';
 import '../../../../shared/widgets/module_empty_state.dart';
 import '../../../../shared/widgets/module_floating_add_button.dart';
 import '../../../../shared/widgets/module_top_bar.dart';

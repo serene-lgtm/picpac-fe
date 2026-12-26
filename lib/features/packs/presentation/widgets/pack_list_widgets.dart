@@ -26,22 +26,88 @@ class _PackList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(
+    return ListingListView(
       onRefresh: onRefresh,
-      child: ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 148),
-        itemCount: packs.length,
-        itemBuilder: (context, index) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: _PackCard(
-              pack: packs[index],
-              itemsById: itemsById,
-              onTap: () => onPackTap(packs[index]),
+      top: 19,
+      spacing: 20,
+      itemCount: (packs.length + 1) ~/ 2,
+      itemBuilder: (context, row) {
+        // Let the captions set the row height at larger text scales.
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 14,
+          children: [
+            for (final index in [row * 2, row * 2 + 1])
+              Expanded(
+                child: index >= packs.length
+                    ? const SizedBox.shrink()
+                    : _PackGridCard(
+                        pack: packs[index],
+                        itemsById: itemsById,
+                        onTap: () => onPackTap(packs[index]),
+                      ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _PackGridCard extends StatelessWidget {
+  const _PackGridCard({
+    required this.pack,
+    required this.itemsById,
+    required this.onTap,
+  });
+
+  final Pack pack;
+  final Map<String, Item> itemsById;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final count = pack.items.where(itemsById.containsKey).length;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) => PackAvatar(
+              items: pack.items.map((id) => itemsById[id]),
+              coverSize: constraints.maxWidth,
             ),
-          );
-        },
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 4),
+            child: Text(
+              pack.name,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ListingStyle.title.copyWith(
+                color: const Color(0xFF0A3036),
+                fontSize: 16,
+                letterSpacing: .55,
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              '$count 件物品',
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ListingStyle.caption.copyWith(
+                color: const Color(0xFF19403D),
+                letterSpacing: .16,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -82,7 +148,7 @@ class _PackCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const _PackBoxArt(),
+            PackAvatar(items: pack.items.map((id) => itemsById[id])),
             const SizedBox(width: 18),
             Expanded(
               child: Column(
@@ -127,21 +193,6 @@ class _PackCard extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _PackBoxArt extends StatelessWidget {
-  const _PackBoxArt();
-
-  @override
-  Widget build(BuildContext context) {
-    return SvgPicture.asset(
-      'assets/common/pack_tile_cover.svg',
-      width: 66,
-      height: 66,
-      fit: BoxFit.contain,
-      semanticsLabel: '套组封面',
     );
   }
 }

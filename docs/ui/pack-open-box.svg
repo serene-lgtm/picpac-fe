@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 100 100">
+  <g id="open-box">
+    <path fill="#A7E399" d="M8 52L16 41Q18 38 24 38H76Q82 38 84 41L92 52L90 64H10Z"/>
+    <path fill="#48B3AF" d="M7 54Q6.6 51 10.5 51H89.5Q93.4 51 93 54L89.5 80Q88 91 77 91H23Q12 91 10.5 80Z"/>
+    <rect fill="#A7E399" x="34" y="62" width="32" height="10" rx="5"/>
+    <g transform="rotate(-17 40 21)">
+      <rect fill="#FEC7B4" x="2" y="13.5" width="76" height="15" rx="6.4"/>
+    </g>
+    <g transform="translate(76 27) scale(0.8)">
+      <path fill="#A7E399" d="M-1.4-8Q0-12 1.4-8C2.8-3.9 3.9-2.8 8-1.4Q12 0 8 1.4C3.9 2.8 2.8 3.9 1.4 8Q0 12-1.4 8C-2.8 3.9-3.9 2.8-8 1.4Q-12 0-8-1.4C-3.9-2.8-2.8-3.9-1.4-8Z"/>
+    </g>
+    <g transform="translate(89 14) scale(0.55)">
+      <path fill="#48B3AF" d="M-1.4-8Q0-12 1.4-8C2.8-3.9 3.9-2.8 8-1.4Q12 0 8 1.4C3.9 2.8 2.8 3.9 1.4 8Q0 12-1.4 8C-2.8 3.9-3.9 2.8-8 1.4Q-12 0-8-1.4C-3.9-2.8-2.8-3.9-1.4-8Z"/>
+    </g>
+  </g>
+</svg>

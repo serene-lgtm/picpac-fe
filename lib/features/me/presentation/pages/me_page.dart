@@ -141,31 +141,44 @@ class _MePageState extends State<MePage> {
   @override
   Widget build(BuildContext context) {
     return MeGradientScaffold(
-      child: FutureBuilder<_MeDashboardData>(
-        future: _dashboardFuture ??= _loadDashboard(),
-        builder: (context, snapshot) {
-          final data = snapshot.data;
-          final user = data?.user ?? _cachedUser;
-          if (snapshot.connectionState == ConnectionState.waiting &&
-              user == null) {
-            return const Center(
-              child: CircularProgressIndicator(color: Colors.white),
-            );
-          }
-          if (snapshot.hasError && user == null) {
-            return MeErrorState(
-              message: snapshot.error.toString(),
-              onRetry: _refresh,
-            );
-          }
-          return _MeDashboardView(
-            data: data ?? _fallbackData(user),
-            onRefresh: _refresh,
-            onSettingsTap: _openSettings,
-            onProfileTap: _openProfile,
-            onTabSelected: _handleTabSelected,
-          );
-        },
+      child: Stack(
+        children: [
+          FutureBuilder<_MeDashboardData>(
+            future: _dashboardFuture ??= _loadDashboard(),
+            builder: (context, snapshot) {
+              final data = snapshot.data;
+              final user = data?.user ?? _cachedUser;
+              if (snapshot.connectionState == ConnectionState.waiting &&
+                  user == null) {
+                return const Center(
+                  child: CircularProgressIndicator(color: Colors.white),
+                );
+              }
+              if (snapshot.hasError && user == null) {
+                return MeErrorState(
+                  message: snapshot.error.toString(),
+                  onRetry: _refresh,
+                );
+              }
+              return _MeDashboardView(
+                data: data ?? _fallbackData(user),
+                onRefresh: _refresh,
+                onSettingsTap: _openSettings,
+                onProfileTap: _openProfile,
+              );
+            },
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: SafeArea(
+              top: false,
+              child: BottomNav(
+                currentTab: BottomTab.me,
+                onTabSelected: _handleTabSelected,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -186,63 +199,47 @@ class _MeDashboardView extends StatelessWidget {
     required this.onRefresh,
     required this.onSettingsTap,
     required this.onProfileTap,
-    required this.onTabSelected,
   });
 
   final _MeDashboardData data;
   final Future<void> Function() onRefresh;
   final VoidCallback onSettingsTap;
   final VoidCallback onProfileTap;
-  final ValueChanged<BottomTab> onTabSelected;
 
   @override
   Widget build(BuildContext context) {
     final bottomPadding = 96 + MediaQuery.paddingOf(context).bottom;
-    return Stack(
-      children: [
-        RefreshIndicator(
-          onRefresh: onRefresh,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final inset = meContentInset(constraints.maxWidth);
-              return ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.only(bottom: bottomPadding),
-                children: [
-                  MeDashboardHeader(
-                    user: data.user,
-                    onSettingsTap: onSettingsTap,
-                    onProfileTap: onProfileTap,
-                  ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: inset),
-                    child: MeStatsCard(
-                      itemCount: data.itemCount,
-                      packCount: data.packCount,
-                      checklistCount: data.checklistCount,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: inset),
-                    child: const MeGiftTile(),
-                  ),
-                ],
-              );
-            },
-          ),
-        ),
-        Align(
-          alignment: Alignment.bottomCenter,
-          child: SafeArea(
-            top: false,
-            child: BottomNav(
-              currentTab: BottomTab.me,
-              onTabSelected: onTabSelected,
-            ),
-          ),
-        ),
-      ],
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final inset = meContentInset(constraints.maxWidth);
+          return ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.only(bottom: bottomPadding),
+            children: [
+              MeDashboardHeader(
+                user: data.user,
+                onSettingsTap: onSettingsTap,
+                onProfileTap: onProfileTap,
+              ),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: inset),
+                child: MeStatsCard(
+                  itemCount: data.itemCount,
+                  packCount: data.packCount,
+                  checklistCount: data.checklistCount,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: inset),
+                child: const MeGiftTile(),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

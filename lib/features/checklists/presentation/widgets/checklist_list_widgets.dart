@@ -22,11 +22,13 @@ class ChecklistList extends StatelessWidget {
     required this.checklists,
     required this.onRefresh,
     required this.onTap,
+    this.bottomPadding = 156,
   });
 
   final List<Checklist> checklists;
   final Future<void> Function() onRefresh;
   final ValueChanged<Checklist> onTap;
+  final double bottomPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +36,7 @@ class ChecklistList extends StatelessWidget {
       onRefresh: onRefresh,
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(24, 26, 24, 156),
+        padding: EdgeInsets.fromLTRB(24, 26, 24, bottomPadding),
         itemCount: checklists.length,
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
@@ -70,8 +72,9 @@ class ChecklistCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: SizedBox(
-          height: 126,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 126),
+          padding: const EdgeInsets.symmetric(vertical: 12),
           child: Row(
             children: [
               const SizedBox(width: 18),
