@@ -4,7 +4,9 @@ const checklistGradientColors = [Color(0xFF48B3AF), Color(0xFFA7E399)];
 const checklistCardColor = Color(0xDDF1FFFB);
 const checklistPrimary = Color(0xFF48B8B4);
 const checklistMutedText = Color(0xFF8D9A9C);
-const checklistCoverAsset = 'assets/common/checklist_tile_cover.png';
+const checklistPeach = Color(0xFFFEC7B4);
+const checklistPink = Color(0xFFFC819E);
+const checklistRose = Color(0xFFF7418F);
 
 BoxDecoration checklistGradientDecoration() {
   return const BoxDecoration(

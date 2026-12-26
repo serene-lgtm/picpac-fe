@@ -172,7 +172,7 @@ void main() {
     await tap(tester, find.text('套组'));
     expect(find.text('0 件物品'), findsOneWidget);
     await tap(tester, find.text('清单'));
-    expect(find.text('已完成 0/1 项'), findsOneWidget);
+    expect(find.text('已打包 0/1 件'), findsOneWidget);
   });
 
   testWidgets('pack search and parent list both update after deletion', (
@@ -198,7 +198,7 @@ void main() {
       (tester) async {
         await open(tester);
         await tap(tester, find.text('清单'));
-        expect(find.text('已完成 1/3 项'), findsOneWidget);
+        expect(find.text('已打包 1/3 件'), findsOneWidget);
         await tap(tester, find.text('雪山出行'));
         if (search) {
           await tap(tester, find.byIcon(Icons.search_rounded));
@@ -212,7 +212,7 @@ void main() {
         }
         expect(find.text('已完成 0/1 项'), findsOneWidget);
         await tap(tester, find.byIcon(Icons.chevron_left_rounded));
-        expect(find.text('已完成 0/1 项'), findsOneWidget);
+        expect(find.text('已打包 0/1 件'), findsOneWidget);
       },
     );
   }

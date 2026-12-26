@@ -70,8 +70,9 @@
 | `ChecklistsPage` | 我的清单主页面 | 顶部渐变栏、空态或列表、floating button、bottom nav | [`lib/features/checklists/presentation/pages/checklists_page.dart:19`](../lib/features/checklists/presentation/pages/checklists_page.dart#L19) | bottom nav 的“清单”页 |
 | `_ChecklistTopBar` | 清单模块顶部栏 | 渐变矩形顶栏，可配置返回、标题、右侧操作 | [`lib/features/checklists/presentation/pages/checklists_page.dart:182`](../lib/features/checklists/presentation/pages/checklists_page.dart#L182) | 清单列表、导入、详情页 |
 | `_ChecklistEmptyState` | 清单空态 | 居中文字和插画 | [`lib/features/checklists/presentation/pages/checklists_page.dart:250`](../lib/features/checklists/presentation/pages/checklists_page.dart#L250) | 没有清单时 |
-| `_ChecklistList` | 清单列表 | 可刷新列表，承载 `_ChecklistCard` | [`lib/features/checklists/presentation/pages/checklists_page.dart:286`](../lib/features/checklists/presentation/pages/checklists_page.dart#L286) | 有清单时 |
-| `_ChecklistCard` | 清单卡片 | 浅色圆角卡片，展示清单名称、日期等信息 | [`lib/features/checklists/presentation/pages/checklists_page.dart:320`](../lib/features/checklists/presentation/pages/checklists_page.dart#L320) | 清单列表 |
+| `ChecklistList` | 清单列表 | 可下拉刷新，首页为底栏和新增按钮留出空间 | [checklist_list_widgets.dart](../lib/features/checklists/presentation/widgets/checklist_list_widgets.dart) | 清单首页和搜索结果 |
+| `ChecklistCard` | 清单卡片 | 日历、清单名称、已打包件数与进度环 | [checklist_list_widgets.dart](../lib/features/checklists/presentation/widgets/checklist_list_widgets.dart) | 清单首页和搜索结果 |
+| `ChecklistCalendar` | 清单日历头像 | 展示月份和两位日期，读屏提供完整年月日 | [checklist_calendar.dart](../lib/features/checklists/presentation/widgets/checklist_calendar.dart) | 清单卡片 |
 | `_ChecklistDraft` | 创建清单草稿 | 非视觉数据对象，临时保存名称、时间、导入项等 | [`lib/features/checklists/presentation/pages/checklists_page.dart:367`](../lib/features/checklists/presentation/pages/checklists_page.dart#L367) | 创建清单流程 |
 | `_ChecklistMetaSheet` | 创建清单基础信息 sheet | 底部白色圆角 sheet，填写清单名、备注、日期等 | [`lib/features/checklists/presentation/pages/checklists_page.dart:379`](../lib/features/checklists/presentation/pages/checklists_page.dart#L379) | 清单创建第一步 |
 | `_ChecklistImportPage` | 清单导入页 | 顶部栏、tab、搜索框、可选列表 | [`lib/features/checklists/presentation/pages/checklists_page.dart:546`](../lib/features/checklists/presentation/pages/checklists_page.dart#L546) | 导入物品或套组到清单 |

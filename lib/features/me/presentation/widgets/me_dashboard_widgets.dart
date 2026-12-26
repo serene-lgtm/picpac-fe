@@ -204,48 +204,6 @@ class MeStatsCard extends StatelessWidget {
   }
 }
 
-class MeGiftTile extends StatelessWidget {
-  const MeGiftTile({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {},
-      borderRadius: BorderRadius.circular(14),
-      child: MeCard(
-        height: 52,
-        child: const Row(
-          children: [
-            SizedBox(width: 24),
-            Icon(
-              Icons.card_giftcard_rounded,
-              color: Color(0xFF7D898B),
-              size: 24,
-            ),
-            SizedBox(width: 18),
-            Expanded(
-              child: Text(
-                '邀请好友',
-                style: TextStyle(
-                  color: meText,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            Icon(
-              Icons.chevron_right_rounded,
-              color: Color(0xFFC4CECC),
-              size: 26,
-            ),
-            SizedBox(width: 24),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _Stat extends StatelessWidget {
   const _Stat({required this.value, required this.label});
 

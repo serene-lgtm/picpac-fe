@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:picpac_fe/features/me/data/me.dart';
 import 'package:picpac_fe/features/me/presentation/widgets/me_profile_widgets.dart';
+import 'package:picpac_fe/shared/widgets/fullscreen_image.dart';
 
 void main() {
   testWidgets(
@@ -45,16 +46,63 @@ void main() {
     expect(tester.widget<Image>(find.byType(Image)).image, asset);
   });
 
+  testWidgets('default thumbnail and preview ignore stale remote URLs', (
+    tester,
+  ) async {
+    const asset = AssetImage('assets/common/default_avatar.png');
+    for (final url in [
+      '',
+      'https://oss.example/users%2Fdefault%2Favatar.png?Signature=test',
+      'https://oss.example/default_avatar.png',
+      'https://oss.example/default.png',
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: MeAvatar(
+              avatarUrl: url,
+              avatarSourceUrl: 'https://oss.example/stale-source.jpg',
+              size: 80,
+            ),
+          ),
+        ),
+      );
+      expect(tester.widget<Image>(find.byType(Image)).image, asset);
+      expect(
+        tester.widget<ImagePreview>(find.byType(ImagePreview)).sourceUrl,
+        isEmpty,
+      );
+      await tester.tap(find.byType(MeAvatar));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Image>(find.byType(Image)).image, asset);
+      await tester.tap(find.byTooltip('关闭原图'));
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('failed remote avatar falls back to the bundled default', (
     tester,
   ) async {
     // Widget tests return HTTP 400 for network images.
+    const display =
+        'https://oss.example/users/user_1/profile/avatar/display.jpg';
+    const source = 'https://oss.example/users/user_1/profile/avatar/source.png';
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
-          body: MeAvatar(avatarUrl: 'https://example.com/avatar.png', size: 80),
+          body: MeAvatar(avatarUrl: display, avatarSourceUrl: source, size: 80),
         ),
       ),
+    );
+    expect(
+      tester.widget<ImagePreview>(find.byType(ImagePreview)).sourceUrl,
+      source,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is Image && w.image == const NetworkImage(display),
+      ),
+      findsOneWidget,
     );
     // The first frame shows the local avatar while the network request is pending.
     expect(

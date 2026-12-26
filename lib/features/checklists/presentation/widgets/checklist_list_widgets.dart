@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../data/checklist.dart';
+import '../../../../shared/widgets/listing_style.dart';
 import '../../../../shared/widgets/module_empty_state.dart';
+import '../../../../shared/widgets/module_floating_add_button.dart';
+import '../../data/checklist.dart';
+import 'checklist_calendar.dart';
 import 'checklist_theme.dart';
 
 class ChecklistEmptyState extends StatelessWidget {
@@ -22,30 +25,42 @@ class ChecklistList extends StatelessWidget {
     required this.checklists,
     required this.onRefresh,
     required this.onTap,
-    this.bottomPadding = 156,
+    this.hasFloatingButton = false,
   });
 
   final List<Checklist> checklists;
   final Future<void> Function() onRefresh;
   final ValueChanged<Checklist> onTap;
-  final double bottomPadding;
+  final bool hasFloatingButton;
 
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: ListView.separated(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(24, 26, 24, bottomPadding),
-        itemCount: checklists.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          final checklist = checklists[index];
-          return ChecklistCard(
-            checklist: checklist,
-            onTap: () => onTap(checklist),
-          );
-        },
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom:
+            MediaQuery.paddingOf(context).bottom +
+            (hasFloatingButton ? moduleFloatingButtonBottom : 0),
+      ),
+      child: RefreshIndicator(
+        onRefresh: onRefresh,
+        child: ListView.separated(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(
+            18,
+            20,
+            18,
+            hasFloatingButton ? moduleFloatingButtonClearance : 20,
+          ),
+          itemCount: checklists.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 11),
+          itemBuilder: (context, index) {
+            final checklist = checklists[index];
+            return ChecklistCard(
+              checklist: checklist,
+              onTap: () => onTap(checklist),
+            );
+          },
+        ),
       ),
     );
   }
@@ -67,66 +82,66 @@ class ChecklistCard extends StatelessWidget {
     final checked = checklist.items.where((item) => item.checked).length;
     final progress = total == 0 ? 0.0 : checked / total;
     return Material(
-      color: checklistCardColor,
-      borderRadius: BorderRadius.circular(8),
+      color: Colors.white.withValues(alpha: .85),
+      borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 126),
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Row(
-            children: [
-              const SizedBox(width: 18),
-              Image.asset(
-                checklistCoverAsset,
-                width: 74,
-                height: 74,
-                fit: BoxFit.contain,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final compact =
+                constraints.maxWidth < 328 ||
+                MediaQuery.textScalerOf(context).scale(20) > 24;
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                compact ? 12 : 19,
+                8,
+                compact ? 22 : 27,
+                8,
               ),
-              const SizedBox(width: 18),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      checklist.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.black,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                      ),
+              child: Row(
+                children: [
+                  ChecklistCalendar(
+                    targetDate: checklist.targetDate,
+                    compact: compact,
+                  ),
+                  SizedBox(width: compact ? 12 : 21),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          checklist.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: ListingStyle.title.copyWith(
+                            fontSize: compact ? 18 : 20,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '已打包 $checked/$total 件',
+                          style: ListingStyle.caption.copyWith(
+                            fontSize: compact ? 14 : 15,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 9),
-                    Text(
-                      checklistDisplayDate(checklist.targetDate),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFF5F7372),
-                        fontSize: 13,
-                      ),
+                  ),
+                  const SizedBox(width: 8),
+                  ExcludeSemantics(
+                    child: ChecklistProgressCircle(
+                      progress: progress,
+                      size: compact ? 28 : 36,
                     ),
-                    const SizedBox(height: 7),
-                    Text(
-                      '已完成 $checked/$total 项',
-                      style: const TextStyle(
-                        color: Color(0xFF5F7372),
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              Padding(
-                padding: const EdgeInsets.only(right: 20),
-                child: ChecklistProgressCircle(progress: progress),
-              ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
@@ -134,31 +149,85 @@ class ChecklistCard extends StatelessWidget {
 }
 
 class ChecklistProgressCircle extends StatelessWidget {
-  const ChecklistProgressCircle({super.key, required this.progress});
+  const ChecklistProgressCircle({
+    super.key,
+    required this.progress,
+    this.size = 56,
+  });
 
   final double progress;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     final value = progress.clamp(0.0, 1.0);
-    if (value >= 1.0) {
-      return const CircleAvatar(
-        radius: 15,
-        backgroundColor: checklistPrimary,
-        child: Icon(Icons.check_rounded, color: Colors.white, size: 20),
-      );
-    }
+    final teal = checklistGradientColors.first;
+    // Keep the 28 × 25 star pair centered just above the circle's top-right corner.
+    final starUnit = size / 32;
     return SizedBox.square(
-      dimension: 34,
-      child: CircularProgressIndicator(
-        value: value,
-        strokeWidth: 4,
-        backgroundColor: Colors.white.withValues(alpha: 0.65),
-        color: checklistPrimary,
-        strokeCap: StrokeCap.round,
-      ),
+      dimension: size,
+      child: value == 1
+          ? Stack(
+              fit: StackFit.expand,
+              clipBehavior: Clip.none,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: teal,
+                  ),
+                  child: Icon(
+                    Icons.check_rounded,
+                    color: Colors.white,
+                    size: size * .68,
+                  ),
+                ),
+                Positioned(
+                  top: -13 * starUnit,
+                  right: -14 * starUnit,
+                  width: 28 * starUnit,
+                  height: 25 * starUnit,
+                  child: const CustomPaint(painter: _CompletionStars()),
+                ),
+              ],
+            )
+          : CircularProgressIndicator(
+              value: value,
+              strokeWidth: size / 7,
+              strokeAlign: CircularProgressIndicator.strokeAlignInside,
+              backgroundColor: const Color(0xFFC6F4E2),
+              color: teal,
+              strokeCap: StrokeCap.round,
+            ),
     );
   }
+}
+
+class _CompletionStars extends CustomPainter {
+  const _CompletionStars();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final star = Path()
+      ..moveTo(0, -7)
+      ..quadraticBezierTo(1, -1, 7, 0)
+      ..quadraticBezierTo(1, 1, 0, 7)
+      ..quadraticBezierTo(-1, 1, -7, 0)
+      ..quadraticBezierTo(-1, -1, 0, -7)
+      ..close();
+    canvas.scale(size.width / 28);
+    canvas.drawPath(
+      star.shift(const Offset(8, 7)),
+      Paint()..color = checklistGradientColors.last,
+    );
+    canvas.drawPath(
+      star.shift(const Offset(21, 18)),
+      Paint()..color = checklistPeach,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CompletionStars oldDelegate) => false;
 }
 
 class ChecklistErrorView extends StatelessWidget {
