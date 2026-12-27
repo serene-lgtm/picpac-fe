@@ -11,6 +11,7 @@
 | `TopControls` | 顶部搜索和添加入口 | 左侧搜索胶囊，右侧圆形加号 | [top_controls.dart](../lib/shared/widgets/top_controls.dart) | 旧版组件，当前两页未使用 |
 | `ModuleFloatingAddButton` | 右下角新增入口 | 直径 58 的珊瑚粉圆形按钮，白色加号。距安全区右侧 18、底部 92，各页面只传点击回调 | [module_floating_add_button.dart](../lib/shared/widgets/module_floating_add_button.dart) | 清单、套组和物品主列表 |
 | `ListingListView`、`ListingStyle` | 列表滚动区与样式 | 统一浅色卡面、标题和说明文字。列表在底栏上方淡出，末行可滚到加号上方 | [listing_style.dart](../lib/shared/widgets/listing_style.dart) | 物品和套组主列表 |
+| `ListingCard` | 物品和清单共用的列表卡片 | 默认高 69，圆角 16，左右内边距 10、上下 9。左侧图标占位 51，图文间距 15，标题与副标题间距 4，右侧可插入进度环 | [listing_card.dart](../lib/shared/widgets/listing_card.dart) | 物品主列表、清单首页和清单搜索结果 |
 | `noAnimationRoute` | 无转场页面路由 | 非视觉组件；页面切换时没有左右滑动方向感 | [`lib/shared/navigation/no_animation_route.dart:3`](../lib/shared/navigation/no_animation_route.dart#L3) | bottom nav 切换、部分详情页跳转 |
 | `PicpacTheme.light` | App 全局主题 | Material 3；主色 `#48B3AF`，浅绿色辅助色，默认输入框圆角 18 | [`lib/app/theme.dart:6`](../lib/app/theme.dart#L6) | 全 App 的颜色、字体、输入框默认样式 |
 
@@ -28,7 +29,7 @@
 | `_ItemDetailRow` | 物品详情信息行 | 左侧 icon，右侧 label/value 纵向文本 | [`lib/features/items/presentation/pages/items_page.dart:480`](../lib/features/items/presentation/pages/items_page.dart#L480) | `ItemDetailPage` 多个信息字段 |
 | `_ItemsBlank` | 物品空态 | 居中文案 + 背景插画 + bottom nav + 添加入口 | [`lib/features/items/presentation/pages/items_page.dart:540`](../lib/features/items/presentation/pages/items_page.dart#L540) | 没有物品时 |
 | `ItemCategoryTabs` | 横向分类筛选 | 主列表显示“全部”，浅色胶囊标记当前分类 | [item_list_widgets.dart](../lib/features/items/presentation/widgets/item_list_widgets.dart) | 主列表和选物页 |
-| `ItemsList`、`_ItemCard` | 物品列表和卡片 | 左图右文，筛选后与“全部”使用相同的卡片样式，名称下方保留分类副标题 | [item_list_widgets.dart](../lib/features/items/presentation/widgets/item_list_widgets.dart) | 物品主列表 |
+| `ItemsList`、`ListingCard` | 物品列表和卡片 | 左图右文，筛选后与“全部”使用相同的卡片样式，名称下方保留分类副标题 | [item_list_widgets.dart](../lib/features/items/presentation/widgets/item_list_widgets.dart) | 物品主列表 |
 | `ItemImageFrame` | 物品图片 | 首张照片、预置图标、默认封面依次回退 | [item_shared_widgets.dart](../lib/features/items/presentation/widgets/item_shared_widgets.dart) | 物品卡片 |
 | `_ErrorState` | 物品模块错误态 | 居中文案 + 重试按钮 | [`lib/features/items/presentation/pages/items_page.dart:734`](../lib/features/items/presentation/pages/items_page.dart#L734) | 物品列表加载失败 |
 | `_AddItemSuccessBanner` | 添加物品成功提示 | 底部黑色小横幅，圆角胶囊，左侧 check icon + 成功文案 | [`lib/features/items/presentation/pages/items_page.dart:768`](../lib/features/items/presentation/pages/items_page.dart#L768) | 添加物品成功后 |
@@ -72,7 +73,7 @@
 | `_ChecklistEmptyState` | 清单空态 | 居中文字和插画 | [`lib/features/checklists/presentation/pages/checklists_page.dart:250`](../lib/features/checklists/presentation/pages/checklists_page.dart#L250) | 没有清单时 |
 | `ChecklistList` | 清单列表 | 可下拉刷新，首页为底栏和新增按钮留出空间 | [checklist_list_widgets.dart](../lib/features/checklists/presentation/widgets/checklist_list_widgets.dart) | 清单首页和搜索结果 |
 | `ChecklistCard` | 清单卡片 | 日历、清单名称、已打包件数与进度环 | [checklist_list_widgets.dart](../lib/features/checklists/presentation/widgets/checklist_list_widgets.dart) | 清单首页和搜索结果 |
-| `ChecklistCalendar` | 清单日历头像 | 展示月份和两位日期，读屏提供完整年月日 | [checklist_calendar.dart](../lib/features/checklists/presentation/widgets/checklist_calendar.dart) | 清单卡片 |
+| `ChecklistCalendar` | 清单日历头像 | 按清单 ID 稳定选择四组配色之一，展示月份和两位日期，读屏提供完整年月日 | [checklist_calendar.dart](../lib/features/checklists/presentation/widgets/checklist_calendar.dart) | 清单卡片 |
 | `_ChecklistDraft` | 创建清单草稿 | 非视觉数据对象，临时保存名称、时间、导入项等 | [`lib/features/checklists/presentation/pages/checklists_page.dart:367`](../lib/features/checklists/presentation/pages/checklists_page.dart#L367) | 创建清单流程 |
 | `_ChecklistMetaSheet` | 创建清单基础信息 sheet | 底部白色圆角 sheet，填写清单名、备注、日期等 | [`lib/features/checklists/presentation/pages/checklists_page.dart:379`](../lib/features/checklists/presentation/pages/checklists_page.dart#L379) | 清单创建第一步 |
 | `_ChecklistImportPage` | 清单导入页 | 顶部栏、tab、搜索框、可选列表 | [`lib/features/checklists/presentation/pages/checklists_page.dart:546`](../lib/features/checklists/presentation/pages/checklists_page.dart#L546) | 导入物品或套组到清单 |

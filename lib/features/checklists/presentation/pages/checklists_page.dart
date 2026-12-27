@@ -16,6 +16,7 @@ import '../../../../shared/widgets/module_top_bar.dart';
 import '../widgets/checklist_common_widgets.dart';
 import '../widgets/checklist_list_widgets.dart';
 import '../widgets/checklist_meta_sheet.dart';
+import '../widgets/checklist_sunset.dart';
 import 'checklist_detail_page.dart';
 import 'checklist_import_page.dart';
 import 'checklist_search_page.dart';
@@ -140,6 +141,7 @@ class _ChecklistsPageState extends State<ChecklistsPage> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: ChecklistScaffold(
+        background: const ChecklistSunset(),
         floating: ModuleFloatingAddButton(onPressed: _openCreateSheet),
         bottomBar: SafeArea(
           top: false,
@@ -185,6 +187,8 @@ class _ChecklistsPageState extends State<ChecklistsPage> {
                 return ChecklistList(
                   checklists: checklists,
                   hasFloatingButton: true,
+                  topPadding: ChecklistSunset.listPadding(context),
+                  spacing: 12,
                   onRefresh: _refresh,
                   onTap: _openChecklist,
                 );

@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:picpac_fe/app/theme.dart';
 import 'package:picpac_fe/features/checklists/data/checklist.dart';
 import 'package:picpac_fe/features/checklists/data/checklist_repository.dart';
+import 'package:picpac_fe/features/checklists/presentation/pages/checklists_page.dart';
 import 'package:picpac_fe/features/checklists/presentation/widgets/checklist_list_widgets.dart';
+import 'package:picpac_fe/features/checklists/presentation/widgets/checklist_sunset.dart';
 import 'package:picpac_fe/features/items/data/item.dart';
 import 'package:picpac_fe/features/items/data/item_repository.dart';
 import 'package:picpac_fe/features/items/presentation/pages/items_page.dart';
@@ -58,6 +60,53 @@ class _Library extends Fake
 }
 
 void main() {
+  testWidgets('sunset and wider row gaps stay on the checklist home', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 870);
+    tester.view.padding = const FakeViewPadding(top: 44, bottom: 34);
+    addTearDown(tester.view.reset);
+    final data = _Library();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: PicpacTheme.light(),
+        home: ChecklistsPage(
+          checklistRepository: data,
+          itemRepository: data,
+          packRepository: data,
+          meRepository: data,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final cards = find.byType(ChecklistCard);
+    double gap() =>
+        tester.getTopLeft(cards.at(1)).dy -
+        tester.getBottomLeft(cards.first).dy;
+    expect(tester.getSize(find.byType(ChecklistSunset)), const Size(400, 220));
+    expect(tester.getTopLeft(cards.first), const Offset(20, 182));
+    expect(gap(), 12);
+    expect(
+      tester.getBottomLeft(cards.at(5)).dy,
+      lessThan(tester.getTopLeft(find.byType(ModuleFloatingAddButton)).dy),
+    );
+
+    await tester.tap(find.byIcon(Icons.search_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChecklistSunset), findsNothing);
+    await tester.enterText(find.byType(TextField), '清单');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(gap(), 9);
+    expect(
+      tester.getTopLeft(cards.first).dy -
+          tester.getTopLeft(find.byType(ListView)).dy,
+      20,
+    );
+  });
+
   for (final compact in [false, true]) {
     testWidgets(
       'listing layout, filters and bottom clearance, compact=$compact',

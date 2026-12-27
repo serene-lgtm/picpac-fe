@@ -8,11 +8,13 @@ class ChecklistScaffold extends StatelessWidget {
   const ChecklistScaffold({
     super.key,
     required this.children,
+    this.background,
     this.bottomBar,
     this.floating,
   });
 
   final List<Widget> children;
+  final Widget? background;
   final Widget? bottomBar;
   final Widget? floating;
 
@@ -24,6 +26,7 @@ class ChecklistScaffold extends StatelessWidget {
         decoration: checklistGradientDecoration(),
         child: Stack(
           children: [
+            if (background != null) background!,
             Column(children: children),
             if (floating != null) floating!,
             if (bottomBar != null)
