@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../shared/widgets/listing_card.dart';
 import '../../../../shared/widgets/listing_style.dart';
 import '../../../../shared/widgets/module_empty_state.dart';
 import '../../../../shared/widgets/module_top_bar.dart';
@@ -192,73 +193,25 @@ class ItemsList extends StatelessWidget {
     return ListingListView(
       onRefresh: onRefresh,
       top: 6,
-      spacing: 9,
+      spacing: ListingCard.spacing,
       itemCount: items.length,
       itemBuilder: (context, index) {
         final item = items[index];
-        return _ItemCard(
+        return ListingCard(
           key: ValueKey(item.id),
-          item: item,
+          leading: ItemImageFrame(
+            item: item,
+            size: ListingCard.leadingSize,
+            iconSize: 36,
+            borderRadius: 12,
+            tiled: true,
+          ),
+          title: item.name,
+          caption: item.categoryName,
+          captionMaxLines: 1,
           onTap: () => onItemSelected(item),
         );
       },
-    );
-  }
-}
-
-class _ItemCard extends StatelessWidget {
-  const _ItemCard({super.key, required this.item, required this.onTap});
-
-  final Item item;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(16);
-    return Material(
-      color: ListingStyle.surface.withValues(alpha: 0.85),
-      borderRadius: radius,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: radius,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-          child: Row(
-            children: [
-              ItemImageFrame(
-                item: item,
-                size: 51,
-                iconSize: 36,
-                borderRadius: 12,
-                tiled: true,
-              ),
-              const SizedBox(width: 15),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: ListingStyle.title,
-                    ),
-                    if (item.categoryName.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        item.categoryName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: ListingStyle.caption,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

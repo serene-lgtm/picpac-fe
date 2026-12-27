@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-const checklistGradientColors = [Color(0xFF48B3AF), Color(0xFFA7E399)];
+const checklistTeal = Color(0xFF48B3AF);
+const checklistLeaf = Color(0xFFA7E399);
+const checklistGradientColors = [checklistTeal, checklistLeaf];
 const checklistCardColor = Color(0xDDF1FFFB);
 const checklistPrimary = Color(0xFF48B8B4);
 const checklistMutedText = Color(0xFF8D9A9C);
