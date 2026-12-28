@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../app/typography.dart';
+
 class ImagePreview extends StatelessWidget {
   const ImagePreview({
     super.key,
@@ -100,9 +102,11 @@ class _FullscreenImageState extends State<_FullscreenImage> {
                                     widget.fallbackAsset!,
                                     fit: BoxFit.contain,
                                   )
-                                : const Text(
+                                : Text(
                                     '原图加载失败，请返回后重试',
-                                    style: TextStyle(color: Colors.white),
+                                    style: PicpacTypography.body.copyWith(
+                                      color: Colors.white,
+                                    ),
                                   ),
                           ),
                   ),
@@ -117,7 +121,7 @@ class _FullscreenImageState extends State<_FullscreenImage> {
                 child: Text(
                   '${_index + 1} / ${widget.urls.length}',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white),
+                  style: PicpacTypography.caption.copyWith(color: Colors.white),
                 ),
               ),
             Positioned(

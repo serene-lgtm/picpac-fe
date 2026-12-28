@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../app/typography.dart';
 import 'listing_style.dart';
 
 enum BottomTab { checklist, pack, item, me }
@@ -54,7 +55,9 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final style = active
+        ? PicpacTypography.selectedNavigation
+        : PicpacTypography.navigation;
     final isItem = tab == BottomTab.item;
     final highlight = isItem
         ? const Color(0xFFD9F5DE)
@@ -90,13 +93,10 @@ class _NavItem extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     child: Text(
                       tab.label,
-                      style: theme.textTheme.labelSmall?.copyWith(
+                      style: style.copyWith(
                         color: active
                             ? const Color(0xFF115753)
                             : _InactiveIconColors.ink,
-                        fontSize: 12,
-                        fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                        height: 1.3,
                       ),
                     ),
                   ),

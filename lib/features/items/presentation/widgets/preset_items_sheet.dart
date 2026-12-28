@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/typography.dart';
 import '../../data/item_repository.dart';
 import '../../data/preset_item.dart';
 import 'preset_item_grid.dart';
@@ -169,12 +170,14 @@ class _PresetItemsSheetState extends State<PresetItemsSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (_saveFailed)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
                 '添加失败，已保留选择，请重试',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Color(0xFFAE3F37)),
+                style: PicpacTypography.caption.copyWith(
+                  color: const Color(0xFFAE3F37),
+                ),
               ),
             ),
           FilledButton(
@@ -185,10 +188,7 @@ class _PresetItemsSheetState extends State<PresetItemsSheet> {
               foregroundColor: Colors.white,
               disabledBackgroundColor: const Color(0x6B27AAA4),
               disabledForegroundColor: Colors.white,
-              textStyle: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
+              textStyle: PicpacTypography.action,
             ),
             child: Text(_saving ? '添加中…' : '一键添加（${_selected.length} 件）'),
           ),
@@ -241,15 +241,8 @@ class _Header extends StatelessWidget {
           const SizedBox(height: 5),
           Row(
             children: [
-              const Expanded(
-                child: Text(
-                  '添加常用物品',
-                  style: TextStyle(
-                    fontSize: 23,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF152625),
-                  ),
-                ),
+              Expanded(
+                child: Text('添加常用物品', style: PicpacTypography.contentTitle),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).maybePop(),
@@ -263,10 +256,7 @@ class _Header extends StatelessWidget {
               ),
             ],
           ),
-          const Text(
-            '选好常带的物品，下次打包就能直接用。',
-            style: TextStyle(fontSize: 14, height: 1.5, color: _muted),
-          ),
+          Text('选好常带的物品，下次打包就能直接用。', style: PicpacTypography.hint),
         ],
       ),
     );
@@ -290,7 +280,6 @@ class _CategoryTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.titleMedium;
     final labels = [
       for (final group in groups)
         _labels[group.categoryKey] ?? group.categoryName,
@@ -299,7 +288,9 @@ class _CategoryTabs extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final fontSize = MediaQuery.textScalerOf(context).scale(16);
+          final fontSize = MediaQuery.textScalerOf(
+            context,
+          ).scale(PicpacTypography.label.fontSize!);
           final scroll = labels.any(
             (label) =>
                 label.length * fontSize + 12 >
@@ -312,14 +303,8 @@ class _CategoryTabs extends StatelessWidget {
               isScrollable: scroll,
               tabAlignment: scroll ? TabAlignment.start : TabAlignment.fill,
               labelPadding: EdgeInsets.symmetric(horizontal: scroll ? 12 : 0),
-              labelStyle: style?.copyWith(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
-              unselectedLabelStyle: style?.copyWith(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-              ),
+              labelStyle: PicpacTypography.selectedLabel,
+              unselectedLabelStyle: PicpacTypography.label,
               labelColor: _brand,
               unselectedLabelColor: _muted,
               dividerColor: const Color(0xFFE8EEEC),
@@ -366,16 +351,14 @@ class _SelectionBar extends StatelessWidget {
                 children: [
                   TextSpan(
                     text: '$selected',
-                    style: const TextStyle(
+                    style: PicpacTypography.selectedLabel.copyWith(
                       color: _brand,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 14,
                     ),
                   ),
                   TextSpan(text: ' / $total'),
                 ],
               ),
-              style: const TextStyle(color: _muted, fontSize: 13),
+              style: PicpacTypography.label.copyWith(color: _muted),
             ),
           ),
           TextButton(

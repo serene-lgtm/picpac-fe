@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../app/typography.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../shared/widgets/app_toast.dart';
 import '../../data/item.dart';
@@ -336,8 +337,11 @@ class _AddItemSheetState extends State<AddItemSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  height: 56,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: double.infinity,
+                    minHeight: 56,
+                  ),
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
@@ -352,16 +356,11 @@ class _AddItemSheetState extends State<AddItemSheet> {
                           ),
                         ),
                       ),
-                      Positioned(
-                        top: 27,
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(36, 27, 36, 5),
                         child: Text(
                           widget.title,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(
-                                color: Colors.black,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                              ),
+                          style: PicpacTypography.contentTitle,
                         ),
                       ),
                       if (widget.onBack != null)
@@ -463,16 +462,13 @@ class _AddItemSheetState extends State<AddItemSheet> {
                 ),
                 if (widget.initialItem == null) ...[
                   const SizedBox(height: 8),
-                  const Text(
-                    '照片（选填）',
-                    style: TextStyle(color: Color(0xFF9CA4AE), fontSize: 13),
-                  ),
+                  Text('照片（选填）', style: PicpacTypography.caption),
                 ],
                 if (_error != null) ...[
                   const SizedBox(height: 12),
                   Text(
                     _error!,
-                    style: TextStyle(
+                    style: PicpacTypography.caption.copyWith(
                       color: Theme.of(context).colorScheme.error,
                     ),
                   ),
@@ -486,7 +482,7 @@ class _AddItemSheetState extends State<AddItemSheet> {
                       onPressed: _submitting || _pickingPhotos ? null : _submit,
                       style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xFF4DBDBB),
-                        foregroundColor: Colors.white,
+                        foregroundColor: PicpacTypography.heading,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(25),
                         ),
@@ -503,10 +499,7 @@ class _AddItemSheetState extends State<AddItemSheet> {
                             )
                           : Text(
                               widget.submitLabel,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                              ),
+                              style: PicpacTypography.action,
                             ),
                     ),
                   ),
@@ -522,7 +515,7 @@ class _AddItemSheetState extends State<AddItemSheet> {
   InputDecoration _inputDecoration(String hintText) {
     return InputDecoration(
       hintText: hintText,
-      hintStyle: const TextStyle(color: Color(0xFFB7BBC3), fontSize: 15),
+      hintStyle: PicpacTypography.hint,
       filled: true,
       fillColor: const Color(0xFFF0F1F6),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
@@ -548,11 +541,10 @@ class _AddItemSheetState extends State<AddItemSheet> {
     int? maxLength,
   }) => Text(
     '$currentLength/$maxLength${currentLength == maxLength ? ' · 已达字数上限' : ''}',
-    style: TextStyle(
-      fontSize: 12,
+    style: PicpacTypography.caption.copyWith(
       color: currentLength == maxLength
           ? Theme.of(context).colorScheme.error
-          : Colors.black54,
+          : PicpacTypography.muted,
     ),
   );
 }
@@ -909,13 +901,9 @@ class _CategoryPickerFieldState extends State<_CategoryPickerField> {
                       hasValue ? widget.label : widget.hintText,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: hasValue
-                            ? const Color(0xFF26393D)
-                            : const Color(0xFFB7BBC3),
-                        fontSize: 15,
-                        fontWeight: FontWeight.w400,
-                      ),
+                      style: hasValue
+                          ? PicpacTypography.body
+                          : PicpacTypography.hint,
                     ),
                   ),
                   Icon(
@@ -934,9 +922,8 @@ class _CategoryPickerFieldState extends State<_CategoryPickerField> {
               padding: const EdgeInsets.only(left: 12),
               child: Text(
                 widget.errorText!,
-                style: TextStyle(
+                style: PicpacTypography.caption.copyWith(
                   color: Theme.of(context).colorScheme.error,
-                  fontSize: 12,
                 ),
               ),
             ),
@@ -991,10 +978,7 @@ class _CategoryPickerMenu extends StatelessWidget {
                 onChanged: onSearchChanged,
                 decoration: InputDecoration(
                   hintText: '搜索分类',
-                  hintStyle: const TextStyle(
-                    color: Color(0xFFB7BBC3),
-                    fontSize: 14,
-                  ),
+                  hintStyle: PicpacTypography.hint,
                   prefixIcon: const Icon(
                     Icons.search_rounded,
                     color: Color(0xFFAEB5BE),
@@ -1014,12 +998,9 @@ class _CategoryPickerMenu extends StatelessWidget {
           ),
           Flexible(
             child: categories.isEmpty
-                ? const Padding(
+                ? Padding(
                     padding: EdgeInsets.symmetric(vertical: 28),
-                    child: Text(
-                      '没有匹配分类',
-                      style: TextStyle(color: Color(0xFF9CA4AE)),
-                    ),
+                    child: Text('没有匹配分类', style: PicpacTypography.hint),
                   )
                 : ListView.builder(
                     padding: const EdgeInsets.only(bottom: 6),
@@ -1036,11 +1017,7 @@ class _CategoryPickerMenu extends StatelessWidget {
                           ),
                           child: Text(
                             category.name,
-                            style: const TextStyle(
-                              color: Color(0xFF26393D),
-                              fontSize: 15,
-                              fontWeight: FontWeight.w500,
-                            ),
+                            style: PicpacTypography.listTitle,
                           ),
                         ),
                       );

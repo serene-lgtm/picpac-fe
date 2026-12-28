@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../app/typography.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../shared/widgets/app_toast.dart';
 import '../../data/item.dart';
@@ -27,6 +28,7 @@ class AddItemMethodSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _ItemBottomPanel(
+      scrollable: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,28 +38,31 @@ class AddItemMethodSheet extends StatelessWidget {
             onClose: () => Navigator.of(context).pop(),
           ),
           const SizedBox(height: 18),
-          Row(
-            children: [
-              Expanded(
-                child: _AddMethodCard(
-                  icon: Icons.add_rounded,
-                  title: '逐一添加',
-                  subtitle: '手动填写物品信息',
-                  selected: false,
-                  onTap: onManual,
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _AddMethodCard(
+                    icon: Icons.add_rounded,
+                    title: '逐一添加',
+                    subtitle: '手动填写物品信息',
+                    selected: false,
+                    onTap: onManual,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _AddMethodCard(
-                  icon: Icons.auto_awesome_rounded,
-                  title: 'AI 批量添加',
-                  subtitle: '列出物品或描述使用场景',
-                  selected: true,
-                  onTap: onAiBulk,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _AddMethodCard(
+                    icon: Icons.auto_awesome_rounded,
+                    title: 'AI 批量添加',
+                    subtitle: '列出物品或描述使用场景',
+                    selected: true,
+                    onTap: onAiBulk,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -215,10 +220,7 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
               children: [
                 SvgPicture.asset('assets/common/trash.svg', width: 118),
                 const SizedBox(height: 18),
-                const Text(
-                  '确认删除该草稿吗？',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-                ),
+                Text('确认删除该草稿吗？', style: PicpacTypography.contentTitle),
                 const SizedBox(height: 20),
                 SizedBox(
                   width: 158,
@@ -295,11 +297,10 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
           const SizedBox(height: 14),
           Text(
             _error ?? '列出物品，或描述场景让 AI 推荐。场景推荐最多 12 件，每个账号每天可解析 3 次。',
-            style: TextStyle(
+            style: PicpacTypography.caption.copyWith(
               color: _error == null
-                  ? const Color(0xFF8D969D)
+                  ? PicpacTypography.muted
                   : Theme.of(context).colorScheme.error,
-              fontSize: 13,
             ),
           ),
           const SizedBox(height: 12),
@@ -313,11 +314,11 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
             onChanged: (_) => setState(() => _error = null),
             decoration: InputDecoration(
               hintText: '例如：去海边游泳要带什么？已有泳镜，只推荐 5 件。',
-              hintStyle: const TextStyle(color: Color(0xFF9CA4AE)),
+              hintStyle: PicpacTypography.hint,
               filled: true,
               fillColor: const Color(0xFFF2F5F5),
               counterText: '$textLength/$_maxLength',
-              counterStyle: const TextStyle(color: Color(0xFF9CA4AE)),
+              counterStyle: PicpacTypography.caption,
               contentPadding: const EdgeInsets.all(14),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -335,10 +336,7 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text(
-                '快捷示例',
-                style: TextStyle(color: Color(0xFF9CA4AE), fontSize: 12),
-              ),
+              Text('快捷示例', style: PicpacTypography.caption),
               for (final example in _examples)
                 ActionChip(
                   label: Text(example.label),
@@ -349,10 +347,8 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
                     );
                     setState(() => _error = null);
                   },
-                  labelStyle: const TextStyle(
-                    color: Color(0xFF3DB7B5),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                  labelStyle: PicpacTypography.label.copyWith(
+                    color: const Color(0xFF115753),
                   ),
                   backgroundColor: const Color(0xFFD6F4EF),
                   side: const BorderSide(color: Color(0xFFAAE6DE)),
@@ -400,11 +396,7 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
               builder: (context, count, _) {
                 return Text(
                   'AI 正在解析${List.filled(count, '.').join()}',
-                  style: const TextStyle(
-                    color: Colors.black,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: PicpacTypography.contentTitle,
                 );
               },
             ),
@@ -414,7 +406,7 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFF9CA4AE), fontSize: 13),
+              style: PicpacTypography.caption,
             ),
             const SizedBox(height: 18),
             const _AnalyzingDots(),
@@ -442,19 +434,11 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
             const SizedBox(height: 8),
             const Divider(height: 1, color: Color(0xFFE1E4E8)),
             const SizedBox(height: 10),
-            const Text(
-              '请核对 AI 草稿，可编辑或删除，确认后再保存',
-              style: TextStyle(color: Color(0xFF9CA4AE), fontSize: 13),
-            ),
+            Text('请核对 AI 草稿，可编辑或删除，确认后再保存', style: PicpacTypography.caption),
             const SizedBox(height: 12),
             Expanded(
               child: _drafts.isEmpty
-                  ? const Center(
-                      child: Text(
-                        '未解析出物品',
-                        style: TextStyle(color: Color(0xFF9CA4AE)),
-                      ),
-                    )
+                  ? Center(child: Text('未解析出物品', style: PicpacTypography.hint))
                   : ListView.separated(
                       itemCount: _drafts.length,
                       separatorBuilder: (context, index) =>
@@ -473,7 +457,9 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
               const SizedBox(height: 8),
               Text(
                 _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+                style: PicpacTypography.caption.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
               ),
             ],
             const SizedBox(height: 12),
@@ -580,17 +566,10 @@ class _DraftPreviewSheet extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Center(
-            child: Image.asset(
-              DefaultItemCover.asset,
-              width: 180,
-              height: 180,
-            ),
+            child: Image.asset(DefaultItemCover.asset, width: 180, height: 180),
           ),
           const SizedBox(height: 16),
-          Text(
-            draft.name,
-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-          ),
+          Text(draft.name, style: PicpacTypography.contentTitle),
           if (draft.categoryName.isNotEmpty) ...[
             const SizedBox(height: 10),
             ItemCategoryPill(label: draft.categoryName),
@@ -600,11 +579,7 @@ class _DraftPreviewSheet extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             draft.description.isEmpty ? '暂无描述' : draft.description,
-            style: const TextStyle(
-              color: Color(0xFF465258),
-              fontSize: 16,
-              height: 1.45,
-            ),
+            style: PicpacTypography.body,
           ),
         ],
       ),
@@ -785,13 +760,12 @@ class _AddMethodCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = selected ? Colors.white : Colors.black;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        height: 130,
-        padding: const EdgeInsets.all(16),
+        constraints: const BoxConstraints(minHeight: 130),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
         decoration: BoxDecoration(
           color: selected ? const Color(0xFF4DBDBB) : const Color(0xFFF1F8F7),
           borderRadius: BorderRadius.circular(12),
@@ -815,24 +789,16 @@ class _AddMethodCard extends StatelessWidget {
               ),
             ),
             const Spacer(),
-            Text(
-              title,
-              style: TextStyle(
-                color: foreground,
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-              ),
+            const SizedBox(height: 8),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(title, style: PicpacTypography.listTitle),
             ),
             const SizedBox(height: 6),
             Text(
               subtitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: selected
-                    ? Colors.white.withValues(alpha: 0.82)
-                    : const Color(0xFF9CA4AE),
-                fontSize: 12,
+              style: PicpacTypography.caption.copyWith(
+                color: selected ? PicpacTypography.ink : PicpacTypography.muted,
               ),
             ),
           ],
@@ -882,24 +848,10 @@ class _SheetHandleHeader extends StatelessWidget {
                   Icon(icon, size: 22, color: const Color(0xFF4DBDBB)),
                   const SizedBox(width: 8),
                 ],
-                Text(
-                  title,
-                  style: const TextStyle(
-                    color: Colors.black,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
+                Text(title, style: PicpacTypography.contentTitle),
                 if (titleSuffix != null) ...[
                   const SizedBox(width: 10),
-                  Text(
-                    titleSuffix!,
-                    style: const TextStyle(
-                      color: Color(0xFF9CA4AE),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  Text(titleSuffix!, style: PicpacTypography.caption),
                 ],
               ],
             ),

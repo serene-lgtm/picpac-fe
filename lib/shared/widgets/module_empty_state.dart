@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../app/typography.dart';
+
 /// Shared empty-list layout; topInset compensates for optional category tabs.
 class ModuleEmptyState extends StatelessWidget {
   const ModuleEmptyState({
@@ -34,11 +36,7 @@ class ModuleEmptyState extends StatelessWidget {
         Text(
           message,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-          ),
+          style: PicpacTypography.body.copyWith(color: Colors.white),
         ),
         const SizedBox(height: 4),
         Center(

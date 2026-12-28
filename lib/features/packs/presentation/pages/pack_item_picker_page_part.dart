@@ -217,10 +217,9 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
                           const SizedBox(height: 8),
                           Text(
                             _error!,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  color: Theme.of(context).colorScheme.error,
-                                ),
+                            style: PicpacTypography.caption.copyWith(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
                           ),
                         ],
                       ],
@@ -253,11 +252,7 @@ class _PickerSelectionBar extends StatelessWidget {
       ),
       child: Text(
         '已选中$count项',
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-          color: Colors.black,
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-        ),
+        style: PicpacTypography.label.copyWith(color: PicpacTypography.ink),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../app/typography.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../shared/widgets/app_toast.dart';
 import '../../data/auth_repository.dart';
@@ -163,14 +164,7 @@ class _LoginPageState extends State<LoginPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            '登录',
-                            style: TextStyle(
-                              color: Color(0xFF173B3A),
-                              fontSize: 27,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
+                          Text('登录', style: PicpacTypography.contentTitle),
                           const SizedBox(height: 18),
                           Row(
                             children: [
@@ -194,7 +188,7 @@ class _LoginPageState extends State<LoginPage> {
                             ],
                             onChanged: (_) => setState(() => _errorText = null),
                             decoration: _decoration('请输入手机号').copyWith(
-                              prefixIcon: const Padding(
+                              prefixIcon: Padding(
                                 padding: EdgeInsets.only(left: 18, right: 8),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -207,16 +201,13 @@ class _LoginPageState extends State<LoginPage> {
                                     SizedBox(width: 12),
                                     Text(
                                       '│  +86',
-                                      style: TextStyle(
-                                        color: Color(0xFF8C939D),
-                                        fontSize: 14,
-                                      ),
+                                      style: PicpacTypography.hint,
                                     ),
                                   ],
                                 ),
                               ),
                             ),
-                            style: const TextStyle(fontSize: 15),
+                            style: PicpacTypography.body,
                           ),
                           const SizedBox(height: 14),
                           if (_passwordMode) ...[
@@ -243,9 +234,11 @@ class _LoginPageState extends State<LoginPage> {
                                   tapTargetSize:
                                       MaterialTapTargetSize.shrinkWrap,
                                 ),
-                                child: const Text(
+                                child: Text(
                                   '忘记密码？',
-                                  style: TextStyle(color: _teal, fontSize: 12),
+                                  style: PicpacTypography.label.copyWith(
+                                    color: _teal,
+                                  ),
                                 ),
                               ),
                             ),
@@ -287,21 +280,20 @@ class _LoginPageState extends State<LoginPage> {
                                           : _countdownSeconds > 0
                                           ? '${_countdownSeconds}s'
                                           : '获取验证码',
-                                      style: const TextStyle(fontSize: 12),
+                                      style: PicpacTypography.label,
                                     ),
                                   ),
                                 ),
                               ),
-                              style: const TextStyle(fontSize: 15),
+                              style: PicpacTypography.body,
                             ),
                           if (_errorText != null)
                             Padding(
                               padding: const EdgeInsets.only(top: 10),
                               child: Text(
                                 _errorText!,
-                                style: const TextStyle(
-                                  color: Color(0xFFCF4444),
-                                  fontSize: 13,
+                                style: PicpacTypography.caption.copyWith(
+                                  color: const Color(0xFFCF4444),
                                 ),
                               ),
                             ),
@@ -331,10 +323,7 @@ class _LoginPageState extends State<LoginPage> {
                                     )
                                   : Text(
                                       _passwordMode ? '登录' : '登录 / 注册',
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                      style: PicpacTypography.action,
                                     ),
                             ),
                           ),
@@ -344,22 +333,18 @@ class _LoginPageState extends State<LoginPage> {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Text(
+                                  Text(
                                     '没有账号？',
-                                    style: TextStyle(
-                                      color: Color(0xFF9CA4AE),
-                                      fontSize: 12,
-                                    ),
+                                    style: PicpacTypography.caption,
                                   ),
                                   TextButton(
                                     onPressed: _submitting
                                         ? null
                                         : () => _switchMode(false),
-                                    child: const Text(
+                                    child: Text(
                                       '验证码注册',
-                                      style: TextStyle(
+                                      style: PicpacTypography.label.copyWith(
                                         color: _teal,
-                                        fontSize: 12,
                                       ),
                                     ),
                                   ),
@@ -367,7 +352,7 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                             ),
                           const SizedBox(height: 18),
-                          const Center(
+                          Center(
                             child: Text.rich(
                               TextSpan(
                                 text: '登录即代表同意 ',
@@ -383,10 +368,7 @@ class _LoginPageState extends State<LoginPage> {
                                   ),
                                 ],
                               ),
-                              style: TextStyle(
-                                color: Color(0xFF9CA4AE),
-                                fontSize: 12,
-                              ),
+                              style: PicpacTypography.caption,
                             ),
                           ),
                         ],
@@ -416,14 +398,7 @@ class _LoginPageState extends State<LoginPage> {
             ),
           ),
         ),
-        child: Text(
-          title,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
-            color: selected ? const Color(0xFF173B3A) : const Color(0xFF9CA4AE),
-          ),
-        ),
+        child: Text(title, style: PicpacTypography.tab(selected)),
       ),
     );
   }
@@ -435,7 +410,7 @@ class _LoginPageState extends State<LoginPage> {
     suffixIconConstraints: const BoxConstraints(maxHeight: 52),
     filled: true,
     fillColor: const Color(0xFFF3F4F6),
-    hintStyle: const TextStyle(color: Color(0xFFB7BBC3), fontSize: 14),
+    hintStyle: PicpacTypography.hint,
     contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(26),

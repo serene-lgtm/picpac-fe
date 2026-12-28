@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../app/typography.dart';
 import '../../data/item.dart';
 import 'item_icon_image.dart';
 
@@ -141,18 +142,14 @@ class AppItemTile extends StatelessWidget {
             description,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: const Color(0xFF646A6A),
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
+            style: PicpacTypography.caption,
           );
 
     return InkWell(
       onTap: disabled ? null : onTap,
       borderRadius: BorderRadius.circular(borderRadius),
       child: Container(
-        height: height,
+        constraints: BoxConstraints(minHeight: height),
         padding: padding,
         decoration: BoxDecoration(
           color: backgroundColor,
@@ -163,18 +160,27 @@ class AppItemTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             if (leading != null) ...[leading!, const SizedBox(width: 12)],
-            item == null
-                ? SizedBox(
-                    width: imageSize,
-                    height: imageSize,
-                    child: DefaultItemCover(iconSize: iconSize),
-                  )
-                : ItemImageFrame(
-                    item: item!,
-                    size: imageSize,
-                    iconSize: iconSize,
-                    borderRadius: 8,
-                  ),
+            // Keep the original thumbnail bounds as large text grows the row.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight:
+                    height -
+                    padding.vertical -
+                    (border?.dimensions.vertical ?? 0),
+              ),
+              child: item == null
+                  ? SizedBox(
+                      width: imageSize,
+                      height: imageSize,
+                      child: DefaultItemCover(iconSize: iconSize),
+                    )
+                  : ItemImageFrame(
+                      item: item!,
+                      size: imageSize,
+                      iconSize: iconSize,
+                      borderRadius: 8,
+                    ),
+            ),
             SizedBox(width: imageGap),
             Expanded(
               child: Column(
@@ -185,14 +191,12 @@ class AppItemTile extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    style: PicpacTypography.listTitle.copyWith(
                       color: disabled
-                          ? const Color(0xFF8F8F96)
+                          ? PicpacTypography.muted
                           : checked
-                          ? const Color(0xFF8E9D98)
-                          : Colors.black,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
+                          ? const Color(0xFF65716F)
+                          : PicpacTypography.ink,
                       decoration: checked ? TextDecoration.lineThrough : null,
                     ),
                   ),
@@ -272,14 +276,17 @@ class ItemErrorState extends StatelessWidget {
           children: [
             SvgPicture.asset('assets/common/empty.svg', height: 96),
             const SizedBox(height: 20),
-            const Text('加载失败', style: TextStyle(color: Colors.white)),
+            Text(
+              '加载失败',
+              style: PicpacTypography.contentTitle.copyWith(
+                color: Colors.white,
+              ),
+            ),
             const SizedBox(height: 8),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: Colors.white),
+              style: PicpacTypography.caption.copyWith(color: Colors.white),
             ),
             const SizedBox(height: 16),
             OutlinedButton(onPressed: onRetry, child: const Text('重试')),
@@ -317,10 +324,8 @@ class ItemCategoryPill extends StatelessWidget {
         label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: const Color(0xFF3DB7B5),
-          fontSize: compact ? 10 : 12,
-          fontWeight: FontWeight.w600,
+        style: PicpacTypography.caption.copyWith(
+          color: const Color(0xFF115753),
         ),
       ),
     );
@@ -339,8 +344,11 @@ class ItemSheetHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 52,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minWidth: double.infinity,
+        minHeight: 52,
+      ),
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -355,16 +363,9 @@ class ItemSheetHeader extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(
-            top: 25,
-            child: Text(
-              title,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: Colors.black,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(36, 25, 36, 3),
+            child: Text(title, style: PicpacTypography.contentTitle),
           ),
           Positioned(
             right: -9,
@@ -410,10 +411,7 @@ class ItemSheetActionButton extends StatelessWidget {
           elevation: 4,
           shadowColor: const Color(0x22000000),
         ),
-        child: Text(
-          label,
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
-        ),
+        child: Text(label, style: PicpacTypography.action),
       ),
     );
   }

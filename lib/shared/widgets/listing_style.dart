@@ -1,23 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../app/typography.dart';
 import 'module_floating_add_button.dart';
 
 /// Shared by the item library and pack grid, independent of picker styles.
 abstract final class ListingStyle {
   static const surface = Color(0xFFFFFEF9);
-  static const header = Color(0xFF0B2727);
+  static const header = PicpacTypography.heading;
   static const inset = 20.0;
-  static const title = TextStyle(
-    color: Color(0xFF173733),
-    fontSize: 17,
-    fontWeight: FontWeight.w600,
-    height: 1.25,
-  );
-  static const caption = TextStyle(
-    color: Color(0xFF546D67),
-    fontSize: 13,
-    height: 1.25,
-  );
+  static final title = PicpacTypography.listTitle;
+  static final caption = PicpacTypography.caption;
 }
 
 /// Stop the scrolling surface above the translucent navigation bar.

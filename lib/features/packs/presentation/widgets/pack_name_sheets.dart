@@ -82,14 +82,7 @@ class _CreatePackNameSheet extends StatelessWidget {
                   icon: const Icon(Icons.close_rounded, size: 22),
                 ),
               ),
-              Text(
-                '新建套组',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: Colors.black,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              Text('新建套组', style: PicpacTypography.contentTitle),
             ],
           ),
           const SizedBox(height: 22),
@@ -103,10 +96,7 @@ class _CreatePackNameSheet extends StatelessWidget {
               decoration: InputDecoration(
                 counterText: '',
                 hintText: '为你的套组取个名字',
-                hintStyle: const TextStyle(
-                  color: Color(0xFFB8B8C4),
-                  fontWeight: FontWeight.w600,
-                ),
+                hintStyle: PicpacTypography.hint,
                 filled: true,
                 fillColor: const Color(0xFFF0F0F6),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 18),
@@ -123,9 +113,8 @@ class _CreatePackNameSheet extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               errorText!,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: const Color(0xFFE45B5B),
-                fontWeight: FontWeight.w600,
+              style: PicpacTypography.caption.copyWith(
+                color: Theme.of(context).colorScheme.error,
               ),
             ),
           ],
@@ -143,10 +132,7 @@ class _CreatePackNameSheet extends StatelessWidget {
                     borderRadius: BorderRadius.circular(24),
                   ),
                 ),
-                child: const Text(
-                  '下一步',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                ),
+                child: Text('下一步', style: PicpacTypography.action),
               ),
             ),
           ),
@@ -211,10 +197,7 @@ class _PackMoreActionsSheet extends StatelessWidget {
               child: TextButton(
                 onPressed: onEditName,
                 style: TextButton.styleFrom(foregroundColor: Colors.black),
-                child: const Text(
-                  '修改套组名',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                ),
+                child: Text('修改套组名', style: PicpacTypography.action),
               ),
             ),
             SizedBox(
@@ -224,10 +207,7 @@ class _PackMoreActionsSheet extends StatelessWidget {
                 style: TextButton.styleFrom(foregroundColor: Colors.red),
                 child: Text(
                   deleting ? '删除中...' : '删除套组',
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: PicpacTypography.action,
                 ),
               ),
             ),
@@ -237,10 +217,7 @@ class _PackMoreActionsSheet extends StatelessWidget {
               child: TextButton(
                 onPressed: () => Navigator.of(context).pop(),
                 style: TextButton.styleFrom(foregroundColor: Colors.black),
-                child: const Text(
-                  '取消',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                ),
+                child: Text('取消', style: PicpacTypography.action),
               ),
             ),
           ],

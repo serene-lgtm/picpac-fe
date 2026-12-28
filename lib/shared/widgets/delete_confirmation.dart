@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../app/typography.dart';
+
 Future<bool?> showDeleteConfirmation({
   required BuildContext context,
   required String title,
@@ -29,11 +31,7 @@ Future<bool?> showDeleteConfirmation({
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: Colors.black,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: PicpacTypography.contentTitle,
               ),
               const SizedBox(height: 20),
               SizedBox(
@@ -50,24 +48,16 @@ Future<bool?> showDeleteConfirmation({
                     elevation: 8,
                     shadowColor: const Color(0x33000000),
                   ),
-                  child: Text(
-                    confirmLabel,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                  child: Text(confirmLabel, style: PicpacTypography.action),
                 ),
               ),
               const SizedBox(height: 14),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text(
+                child: Text(
                   '取消',
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                  style: PicpacTypography.action.copyWith(
+                    color: PicpacTypography.ink,
                   ),
                 ),
               ),

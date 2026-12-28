@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../app/typography.dart';
 import '../../../../shared/widgets/module_top_bar.dart';
 import 'checklist_theme.dart';
 
@@ -161,10 +162,7 @@ class ChecklistPillButton extends StatelessWidget {
           elevation: 8,
           shadowColor: const Color(0x33000000),
         ),
-        child: Text(
-          label,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-        ),
+        child: Text(label, style: PicpacTypography.action),
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../app/typography.dart';
 import '../../../../shared/widgets/app_toast.dart';
 import '../../../../shared/widgets/delete_confirmation.dart';
 import '../../../../shared/widgets/module_top_bar.dart';
@@ -171,11 +172,7 @@ class _ItemRemovalViewState extends State<ItemRemovalView> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
       child: DefaultTextStyle.merge(
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-        ),
+        style: PicpacTypography.label.copyWith(color: Colors.white),
         child: Column(
           children: [
             Row(
@@ -243,9 +240,8 @@ class _ItemRemovalViewState extends State<ItemRemovalView> {
                 children: [
                   Text(
                     widget.sectionTitle,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
+                    style: PicpacTypography.contentTitle.copyWith(
+                      color: Colors.white,
                     ),
                   ),
                   const Spacer(),
@@ -278,10 +274,7 @@ class _RemovalActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.titleMedium?.copyWith(
-      fontSize: 18,
-      fontWeight: FontWeight.w700,
-    );
+    final style = PicpacTypography.action;
     return ColoredBox(
       color: const Color(0xFFFAFCFC),
       child: SafeArea(

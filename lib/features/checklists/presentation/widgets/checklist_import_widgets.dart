@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/typography.dart';
 import '../../../items/data/item.dart';
 import '../../../items/presentation/widgets/item_shared_widgets.dart';
 import '../../../packs/data/pack.dart';
@@ -54,13 +55,7 @@ class ChecklistImportTabs extends StatelessWidget {
                   ]
                 : null,
           ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: selected ? Colors.black : const Color(0xFF9AA0A8),
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          child: Text(label, style: PicpacTypography.tab(selected)),
         ),
       ),
     );
@@ -147,8 +142,8 @@ class ChecklistPackImportTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          SizedBox(
-            height: 104,
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 104),
             child: Row(
               children: [
                 const SizedBox(width: 16),
@@ -169,22 +164,19 @@ class ChecklistPackImportTile extends StatelessWidget {
                           pack.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                          ),
+                          style: PicpacTypography.listTitle,
                         ),
                         const SizedBox(height: 5),
                         Text(
                           '${pack.items.length}件',
-                          style: const TextStyle(fontSize: 13),
+                          style: PicpacTypography.caption,
                         ),
                         const SizedBox(height: 5),
                         Text(
                           names.isEmpty ? pack.description : names,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13),
+                          style: PicpacTypography.caption,
                         ),
                       ],
                     ),

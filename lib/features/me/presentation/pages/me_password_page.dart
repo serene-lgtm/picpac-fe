@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/typography.dart';
 import '../../../../shared/widgets/app_toast.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../shared/widgets/module_top_bar.dart';
@@ -188,27 +189,24 @@ class _MePasswordPageState extends State<MePasswordPage> {
                       ),
                       if (_confirmation.text.isNotEmpty &&
                           _confirmation.text != _newPassword.text)
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.only(top: 8, left: 4),
                           child: Text(
                             '两次输入的密码不一致',
-                            style: TextStyle(
-                              color: Color(0xFFCF4444),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                            style: PicpacTypography.caption.copyWith(
+                              color: const Color(0xFFCF4444),
                             ),
                           ),
                         ),
                       if (!widget.isSetup &&
                           _newPassword.text.isNotEmpty &&
                           _newPassword.text == _oldPassword.text)
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.only(top: 8),
                           child: Text(
                             '新密码不能与当前密码相同',
-                            style: TextStyle(
-                              color: Color(0xFFCF4444),
-                              fontSize: 12,
+                            style: PicpacTypography.caption.copyWith(
+                              color: const Color(0xFFCF4444),
                             ),
                           ),
                         ),
@@ -217,9 +215,8 @@ class _MePasswordPageState extends State<MePasswordPage> {
                           padding: const EdgeInsets.only(top: 12),
                           child: Text(
                             _error!,
-                            style: const TextStyle(
-                              color: Color(0xFFCF4444),
-                              fontSize: 13,
+                            style: PicpacTypography.caption.copyWith(
+                              color: const Color(0xFFCF4444),
                             ),
                           ),
                         ),
@@ -245,13 +242,7 @@ class _MePasswordPageState extends State<MePasswordPage> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text(
-                            '确认修改',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
+                        : Text('确认修改', style: PicpacTypography.action),
                   ),
                 ),
                 if (!widget.isSetup)
@@ -274,9 +265,11 @@ class _MePasswordPageState extends State<MePasswordPage> {
                                 ),
                               ),
                             ),
-                      child: const Text(
+                      child: Text(
                         '忘记密码？通过手机验证码重置',
-                        style: TextStyle(color: Colors.white, fontSize: 13),
+                        style: PicpacTypography.label.copyWith(
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
@@ -290,6 +283,6 @@ class _MePasswordPageState extends State<MePasswordPage> {
 
   Widget _label(String text) => Padding(
     padding: const EdgeInsets.only(left: 4, bottom: 8),
-    child: Text(text, style: const TextStyle(fontSize: 14, color: meText)),
+    child: Text(text, style: PicpacTypography.label.copyWith(color: meText)),
   );
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/typography.dart';
+
 class PasswordField extends StatefulWidget {
   const PasswordField({
     super.key,
@@ -43,10 +45,10 @@ class _PasswordFieldState extends State<PasswordField> {
       onChanged: widget.onChanged,
       textInputAction: widget.textInputAction,
       onSubmitted: widget.onSubmitted,
-      style: const TextStyle(fontSize: 15, color: Color(0xFF26393D)),
+      style: PicpacTypography.body,
       decoration: InputDecoration(
         hintText: widget.hintText,
-        hintStyle: const TextStyle(color: Color(0xFFB7BBC3), fontSize: 14),
+        hintStyle: PicpacTypography.hint,
         filled: true,
         fillColor: widget.fillColor,
         contentPadding: const EdgeInsets.symmetric(

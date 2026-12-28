@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../app/typography.dart';
 import '../../../../shared/widgets/app_toast.dart';
 import '../../../../shared/widgets/fullscreen_image.dart';
 import '../../data/item.dart';
@@ -135,20 +136,13 @@ class _ItemDetailSheetState extends State<_ItemDetailSheet> {
                 Text(
                   '确认删除该物品吗？',
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Colors.black,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: PicpacTypography.contentTitle,
                 ),
                 const SizedBox(height: 10),
                 Text(
                   '该物品也会从所有相关套组和清单中移除。',
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: const Color(0xFF465258),
-                    height: 1.45,
-                  ),
+                  style: PicpacTypography.body,
                 ),
                 const SizedBox(height: 20),
                 SizedBox(
@@ -165,24 +159,16 @@ class _ItemDetailSheetState extends State<_ItemDetailSheet> {
                       elevation: 8,
                       shadowColor: const Color(0x33000000),
                     ),
-                    child: const Text(
-                      '删除',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    child: Text('删除', style: PicpacTypography.action),
                   ),
                 ),
                 const SizedBox(height: 14),
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(false),
-                  child: const Text(
+                  child: Text(
                     '取消',
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                    style: PicpacTypography.action.copyWith(
+                      color: PicpacTypography.ink,
                     ),
                   ),
                 ),
@@ -261,15 +247,7 @@ class _ItemDetailSheetState extends State<_ItemDetailSheet> {
                       ),
                       const SizedBox(height: 24),
                     ],
-                    Text(
-                      item.name,
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(
-                            color: Colors.black,
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
+                    Text(item.name, style: PicpacTypography.contentTitle),
                     if (item.categoryName.isNotEmpty) ...[
                       const SizedBox(height: 10),
                       ItemCategoryPill(label: item.categoryName),
@@ -279,12 +257,7 @@ class _ItemDetailSheetState extends State<_ItemDetailSheet> {
                     const SizedBox(height: 12),
                     Text(
                       item.description.isEmpty ? '暂无描述' : item.description,
-                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: const Color(0xFF465258),
-                        fontSize: 16,
-                        height: 1.45,
-                        fontWeight: FontWeight.w400,
-                      ),
+                      style: PicpacTypography.body,
                     ),
                     const SizedBox(height: 22),
                     Row(

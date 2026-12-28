@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../app/typography.dart';
 import '../../../../shared/widgets/app_toast.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../shared/widgets/module_top_bar.dart';
@@ -185,17 +186,19 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
                   ),
                   if (_confirmation.text.isNotEmpty &&
                       _confirmation.text != _password.text)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 8),
                       child: Text(
                         '两次输入的密码不一致',
-                        style: TextStyle(color: meSubText, fontSize: 12),
+                        style: PicpacTypography.caption.copyWith(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                       ),
                     ),
                 ]),
                 const SizedBox(height: 16),
                 _panel([
-                  const Row(
+                  Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(Icons.info_outline, color: meTeal, size: 20),
@@ -203,7 +206,7 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
                       Expanded(
                         child: Text(
                           '将向绑定手机号发送 6 位验证码以验证您的身份，验证通过后可直接设置新密码。',
-                          style: TextStyle(fontSize: 13, height: 1.6),
+                          style: PicpacTypography.caption,
                         ),
                       ),
                     ],
@@ -212,10 +215,7 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
                   if (_knownPhone)
                     InputDecorator(
                       decoration: _decoration('', Icons.phone_iphone_rounded),
-                      child: Text(
-                        _maskedPhone,
-                        style: const TextStyle(fontSize: 15),
-                      ),
+                      child: Text(_maskedPhone, style: PicpacTypography.body),
                     )
                   else
                     TextField(
@@ -265,7 +265,7 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
                                   : _seconds > 0
                                   ? '${_seconds}s 后重发'
                                   : '发送验证码',
-                              style: const TextStyle(fontSize: 12),
+                              style: PicpacTypography.label,
                             ),
                           ),
                         ),
@@ -304,12 +304,12 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
 
   Widget _label(String text) => Padding(
     padding: const EdgeInsets.only(left: 4, bottom: 8),
-    child: Text(text, style: const TextStyle(fontSize: 14, color: meText)),
+    child: Text(text, style: PicpacTypography.label.copyWith(color: meText)),
   );
 
   InputDecoration _decoration(String hint, IconData icon) => InputDecoration(
     hintText: hint,
-    hintStyle: const TextStyle(color: Color(0xFFB7BBC3), fontSize: 14),
+    hintStyle: PicpacTypography.hint,
     filled: true,
     fillColor: Colors.white,
     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
