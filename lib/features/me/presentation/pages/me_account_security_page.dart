@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/typography.dart';
 import '../../data/me.dart';
 import '../../data/account_security.dart';
 import '../../../../shared/widgets/module_top_bar.dart';
@@ -130,11 +131,7 @@ class _AccountSecurityContent extends StatelessWidget {
                   title: '手机号码',
                   trailing: Text(
                     security.phone.isEmpty ? '未绑定' : security.phone,
-                    style: const TextStyle(
-                      color: Color(0xFF666E72),
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: PicpacTypography.hint,
                   ),
                   showChevron: false,
                 ),
@@ -145,11 +142,7 @@ class _AccountSecurityContent extends StatelessWidget {
                   onTap: onPasswordTap,
                   trailing: Text(
                     security.passwordSetup ? '已设置' : '未设置',
-                    style: const TextStyle(
-                      color: Color(0xFF666E72),
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: PicpacTypography.hint,
                   ),
                 ),
               ],

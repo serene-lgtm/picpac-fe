@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart' show CupertinoPageRoute;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../app/typography.dart';
 import '../../../../shared/widgets/app_toast.dart';
 import '../../../../shared/widgets/delete_confirmation.dart';
 import '../../../checklists/data/checklist_repository.dart';

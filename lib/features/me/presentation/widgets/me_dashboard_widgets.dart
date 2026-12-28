@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../../../../app/typography.dart';
 import '../../../../shared/widgets/module_top_bar.dart';
 import '../../data/me.dart';
 import 'me_common_widgets.dart';
@@ -142,27 +143,28 @@ class _MeProfileGlassText extends StatelessWidget {
           effectiveUsername(user),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 19,
-            fontWeight: FontWeight.w800,
-          ),
+          style: PicpacTypography.listTitle.copyWith(color: Colors.white),
         ),
         const SizedBox(height: 6),
-        const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '编辑资料',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '编辑资料',
+                  style: PicpacTypography.label.copyWith(color: Colors.white),
+                ),
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: Colors.white,
+                  size: 16,
+                ),
+              ],
             ),
-            SizedBox(width: 4),
-            Icon(Icons.chevron_right_rounded, color: Colors.white, size: 16),
-          ],
+          ),
         ),
       ],
     );
@@ -215,22 +217,22 @@ class _Stat extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text(
-          '$value',
-          style: const TextStyle(
-            color: meText,
-            fontSize: 26,
-            fontWeight: FontWeight.w900,
-            height: 1,
+        Flexible(
+          flex: 5,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              '$value',
+              style: PicpacTypography.display.copyWith(color: meText),
+            ),
           ),
         ),
         const SizedBox(height: 14),
-        Text(
-          label,
-          style: const TextStyle(
-            color: meSubText,
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
+        Flexible(
+          flex: 3,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(label, style: PicpacTypography.caption),
           ),
         ),
       ],

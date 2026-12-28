@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../app/typography.dart';
+
 class TopControls extends StatelessWidget {
   const TopControls({
     super.key,
@@ -43,14 +45,7 @@ class TopControls extends StatelessWidget {
                       size: 24,
                     ),
                     const SizedBox(width: 12),
-                    Text(
-                      searchLabel,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.black,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    Text(searchLabel, style: PicpacTypography.hint),
                   ],
                 ),
               ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/typography.dart';
 import '../../../../shared/widgets/listing_card.dart';
 import '../../../../shared/widgets/listing_style.dart';
 import '../../../../shared/widgets/module_empty_state.dart';
@@ -211,7 +212,9 @@ class ChecklistErrorView extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+              style: PicpacTypography.body.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
             ),
             const SizedBox(height: 12),
             OutlinedButton(onPressed: onRetry, child: const Text('重试')),

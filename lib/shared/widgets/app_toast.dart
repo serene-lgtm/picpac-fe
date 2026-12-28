@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../app/typography.dart';
+
 /// Shows one transient message above the app's routes and sheets.
 class AppToast extends StatefulWidget {
   const AppToast._(this.message, this.success, this.onDismiss);
@@ -91,11 +93,12 @@ class _AppToastState extends State<AppToast> {
                     child: Text(
                       widget.message,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: PicpacTypography.caption.copyWith(
                         inherit: false,
+                        fontFamily: Theme.of(
+                          context,
+                        ).textTheme.bodySmall?.fontFamily,
                         color: foreground,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),

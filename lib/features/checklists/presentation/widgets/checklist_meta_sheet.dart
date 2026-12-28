@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../app/typography.dart';
 import 'checklist_common_widgets.dart';
 import 'checklist_theme.dart';
 
@@ -134,14 +135,7 @@ class _ChecklistMetaSheetState extends State<ChecklistMetaSheet> {
                 Stack(
                   alignment: Alignment.center,
                   children: [
-                    Text(
-                      widget.title,
-                      style: const TextStyle(
-                        color: Colors.black,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+                    Text(widget.title, style: PicpacTypography.contentTitle),
                     Align(
                       alignment: Alignment.centerRight,
                       child: IconButton(
@@ -166,7 +160,7 @@ class _ChecklistMetaSheetState extends State<ChecklistMetaSheet> {
                     alignment: Alignment.centerLeft,
                     child: Text(
                       '请选择今天或之后的日期',
-                      style: TextStyle(
+                      style: PicpacTypography.caption.copyWith(
                         color: Theme.of(context).colorScheme.error,
                       ),
                     ),
@@ -228,11 +222,11 @@ class _SheetField extends StatelessWidget {
       onChanged: (_) => onChanged?.call(),
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle: const TextStyle(color: Color(0xFFB7BBC2)),
+        hintStyle: PicpacTypography.hint,
         filled: true,
         fillColor: const Color(0xFFF1F2F6),
         counterText: '${controller.text.characters.length}/$maxLength',
-        counterStyle: const TextStyle(color: Color(0xFFB7BBC2), fontSize: 12),
+        counterStyle: PicpacTypography.caption,
         errorText: error ? '请输入名称' : null,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 18,
@@ -268,10 +262,7 @@ class _DateField extends StatelessWidget {
         ),
         child: Text(
           text.isEmpty ? '选择日期（选填）' : checklistDisplayDate(text),
-          style: TextStyle(
-            color: text.isEmpty ? const Color(0xFFB7BBC2) : Colors.black,
-            fontSize: 16,
-          ),
+          style: text.isEmpty ? PicpacTypography.hint : PicpacTypography.body,
         ),
       ),
     );

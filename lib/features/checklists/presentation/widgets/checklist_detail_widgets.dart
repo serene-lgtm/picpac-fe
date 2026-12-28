@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../../app/typography.dart';
 import '../../../items/data/item.dart';
 import '../../../items/presentation/widgets/item_shared_widgets.dart';
 import '../../data/checklist.dart';
@@ -34,7 +35,7 @@ class ChecklistDetailMeta extends StatelessWidget {
             const SizedBox(width: 5),
             Text(
               checklistDisplayDate(checklist.targetDate),
-              style: const TextStyle(color: Colors.white, fontSize: 14),
+              style: PicpacTypography.caption.copyWith(color: Colors.white),
             ),
           ],
         ),
@@ -45,7 +46,7 @@ class ChecklistDetailMeta extends StatelessWidget {
             const SizedBox(width: 5),
             Text(
               '已完成 $checked/${checklist.items.length} 项',
-              style: const TextStyle(color: Colors.white, fontSize: 14),
+              style: PicpacTypography.caption.copyWith(color: Colors.white),
             ),
           ],
         ),
@@ -63,13 +64,9 @@ class ChecklistDetailSectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Text(
+        Text(
           '装备清单',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 14,
-            fontWeight: FontWeight.w800,
-          ),
+          style: PicpacTypography.label.copyWith(color: Colors.white),
         ),
         const Spacer(),
         IconButton(
@@ -196,7 +193,7 @@ class DeleteChecklistDialog extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+              style: PicpacTypography.contentTitle,
             ),
             const SizedBox(height: 20),
             SizedBox(
@@ -213,21 +210,17 @@ class DeleteChecklistDialog extends StatelessWidget {
                   elevation: 8,
                   shadowColor: const Color(0x33000000),
                 ),
-                child: Text(
-                  confirmLabel,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+                child: Text(confirmLabel, style: PicpacTypography.action),
               ),
             ),
             const SizedBox(height: 14),
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text(
+              child: Text(
                 '取消',
-                style: TextStyle(color: Colors.black, fontSize: 16),
+                style: PicpacTypography.action.copyWith(
+                  color: PicpacTypography.ink,
+                ),
               ),
             ),
           ],
@@ -251,10 +244,7 @@ class _SheetAction extends StatelessWidget {
       child: TextButton(
         onPressed: onTap,
         style: TextButton.styleFrom(foregroundColor: color ?? Colors.black),
-        child: Text(
-          label,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-        ),
+        child: Text(label, style: PicpacTypography.action),
       ),
     );
   }

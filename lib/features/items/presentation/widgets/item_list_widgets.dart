@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/typography.dart';
 import '../../../../shared/widgets/listing_card.dart';
 import '../../../../shared/widgets/listing_style.dart';
 import '../../../../shared/widgets/module_empty_state.dart';
@@ -88,18 +89,11 @@ class _ItemCategoryTab extends StatelessWidget {
     final background = listing
         ? (selected ? ListingStyle.surface : Colors.transparent)
         : (selected ? Colors.white : Colors.white.withValues(alpha: .18));
-    final style = listing
-        ? TextStyle(
-            color: const Color(0xFF113D39),
-            fontSize: 14.5,
-            height: 1.2,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-          )
-        : Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: selected ? const Color(0xFF3DB7B5) : Colors.black54,
-            fontSize: 13,
-            fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-          );
+    final style = PicpacTypography.tab(
+      selected,
+      selectedColor: PicpacTypography.heading,
+      inactiveColor: PicpacTypography.heading,
+    );
     return Semantics(
       button: true,
       selected: selected,
@@ -160,10 +154,7 @@ class ItemsBlank extends StatelessWidget {
             : FilledButton.icon(
                 onPressed: onOpenPresets,
                 icon: const Icon(Icons.playlist_add_rounded, size: 24),
-                label: const Text(
-                  '快速添加常用物品',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
+                label: Text('快速添加常用物品', style: PicpacTypography.action),
                 style: FilledButton.styleFrom(
                   backgroundColor: Colors.white,
                   foregroundColor: const Color(0xFF167672),
@@ -274,10 +265,8 @@ class AlphabetIndex extends StatelessWidget {
         for (final letter in _letters)
           Text(
             letter,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: Colors.black.withValues(alpha: 0.72),
-              fontSize: 9,
-              fontWeight: FontWeight.w500,
+            style: PicpacTypography.navigation.copyWith(
+              color: Colors.black.withValues(alpha: .72),
             ),
           ),
       ],

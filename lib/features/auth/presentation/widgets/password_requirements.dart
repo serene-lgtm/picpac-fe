@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../app/typography.dart';
 import '../../data/password_rules.dart';
 
 class PasswordRequirements extends StatelessWidget {
@@ -45,7 +47,7 @@ class PasswordRequirements extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               '密码强度：${['未输入', '弱', '中', '强'][strength]}',
-              style: TextStyle(fontSize: 12, color: color),
+              style: PicpacTypography.caption.copyWith(color: color),
             ),
           ],
         ),
@@ -63,9 +65,11 @@ class PasswordRequirements extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 '密码规则',
-                style: TextStyle(fontSize: 12, color: Color(0xFF788487)),
+                style: PicpacTypography.label.copyWith(
+                  color: PicpacTypography.muted,
+                ),
               ),
               const SizedBox(height: 8),
               _Rule(
@@ -82,11 +86,10 @@ class PasswordRequirements extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Text(
                   '至少包含以下三种类型：',
-                  style: TextStyle(
-                    fontSize: 12,
+                  style: PicpacTypography.caption.copyWith(
                     color:
                         (rules.categoryCount < 3 ? errorColor : null) ??
-                        const Color(0xFF788487),
+                        PicpacTypography.muted,
                   ),
                 ),
               ),
@@ -140,11 +143,10 @@ class _Rule extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: TextStyle(
-              fontSize: 12,
+            style: PicpacTypography.caption.copyWith(
               color: ok
                   ? const Color(0xFF38AD83)
-                  : errorColor ?? const Color(0xFF899C97),
+                  : errorColor ?? PicpacTypography.muted,
             ),
           ),
         ),

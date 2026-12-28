@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../app/typography.dart';
 import '../../../../shared/widgets/module_top_bar.dart';
 import '../../data/me.dart';
 
@@ -130,11 +131,7 @@ class MeTile extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: TextStyle(
-                  color: color,
-                  fontSize: 16,
-                  fontWeight: danger ? FontWeight.w800 : FontWeight.w600,
-                ),
+                style: PicpacTypography.listTitle.copyWith(color: color),
               ),
             ),
             if (trailing != null) trailing!,
@@ -178,10 +175,8 @@ class MeCenteredAction extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               label,
-              style: const TextStyle(
-                color: Color(0xFFFF3B30),
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
+              style: PicpacTypography.action.copyWith(
+                color: const Color(0xFFFF3B30),
               ),
             ),
           ],
@@ -222,7 +217,6 @@ class MePrimaryButton extends StatelessWidget {
     this.width,
     this.height = 52,
     this.style,
-    this.fontWeight = FontWeight.w800,
   });
 
   final String label;
@@ -232,7 +226,6 @@ class MePrimaryButton extends StatelessWidget {
   final double? width;
   final double height;
   final ButtonStyle? style;
-  final FontWeight fontWeight;
 
   @override
   Widget build(BuildContext context) {
@@ -264,10 +257,7 @@ class MePrimaryButton extends StatelessWidget {
                   color: Colors.white,
                 ),
               )
-            : Text(
-                label,
-                style: TextStyle(fontSize: 16, fontWeight: fontWeight),
-              ),
+            : Text(label, style: PicpacTypography.action),
       ),
     );
   }
@@ -314,18 +304,14 @@ class MeConfirmDialog extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: meText,
-                fontSize: 17,
-                fontWeight: FontWeight.w800,
-              ),
+              style: PicpacTypography.contentTitle,
             ),
             if (detail != null) ...[
               const SizedBox(height: 8),
               Text(
                 detail!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: meSubText, fontSize: 13),
+                style: PicpacTypography.caption,
               ),
             ],
             const SizedBox(height: 22),
@@ -336,7 +322,6 @@ class MeConfirmDialog extends StatelessWidget {
               loading: loading,
               width: danger ? 158 : 160,
               height: danger ? 50 : 44,
-              fontWeight: danger ? FontWeight.w700 : FontWeight.w800,
               style: danger
                   ? FilledButton.styleFrom(
                       backgroundColor: const Color(0xFFFF5757),
@@ -351,13 +336,9 @@ class MeConfirmDialog extends StatelessWidget {
             const SizedBox(height: 16),
             TextButton(
               onPressed: loading ? null : () => Navigator.of(context).pop(),
-              child: const Text(
+              child: Text(
                 '取消',
-                style: TextStyle(
-                  color: meText,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: PicpacTypography.action.copyWith(color: meText),
               ),
             ),
           ],
@@ -381,19 +362,12 @@ class MeErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              '加载失败',
-              style: TextStyle(
-                color: meText,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
+            Text('加载失败', style: PicpacTypography.contentTitle),
             const SizedBox(height: 8),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: meSubText, fontSize: 13),
+              style: PicpacTypography.caption,
             ),
             const SizedBox(height: 16),
             FilledButton(onPressed: () => onRetry(), child: const Text('重试')),

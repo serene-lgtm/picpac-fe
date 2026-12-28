@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/typography.dart';
 import '../../data/preset_item.dart';
 import 'item_icon_image.dart';
 
@@ -104,13 +105,10 @@ class _PresetTile extends StatelessWidget {
                       item.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      style: PicpacTypography.label.copyWith(
                         color: selected
-                            ? const Color(0xFF152625)
-                            : const Color(0xFF697777),
-                        fontWeight: FontWeight.w500,
-                        fontSize: 14,
-                        height: 1.4,
+                            ? PicpacTypography.ink
+                            : PicpacTypography.muted,
                       ),
                     ),
                   ],

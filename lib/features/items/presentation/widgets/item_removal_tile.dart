@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/typography.dart';
 import '../../data/item.dart';
 import 'item_icon_image.dart';
 import 'item_shared_widgets.dart';
@@ -83,11 +84,11 @@ class ItemRemovalTile extends StatelessWidget {
                     name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: checked ? const Color(0xFF65716F) : Colors.black,
+                    style: PicpacTypography.listTitle.copyWith(
+                      color: checked
+                          ? const Color(0xFF65716F)
+                          : PicpacTypography.ink,
                       decoration: checked ? TextDecoration.lineThrough : null,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 19,
                     ),
                   ),
                 ),

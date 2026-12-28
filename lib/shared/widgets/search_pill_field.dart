@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/typography.dart';
 import 'debounced_search_controller.dart';
 
 class SearchPillField extends StatelessWidget {
@@ -74,7 +75,7 @@ class SearchPillField extends StatelessWidget {
                 )
               : null,
           hintText: hintText,
-          hintStyle: const TextStyle(color: Color(0xFFC4C7CC), fontSize: 15),
+          hintStyle: PicpacTypography.hint,
           contentPadding: const EdgeInsets.symmetric(vertical: 15),
         ),
       ),

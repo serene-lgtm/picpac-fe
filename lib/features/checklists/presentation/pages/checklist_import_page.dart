@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../app/typography.dart';
 import '../../../../shared/widgets/app_toast.dart';
 import '../../../items/data/item.dart';
 import '../../../items/data/item_repository.dart';
@@ -178,7 +179,9 @@ class _ChecklistImportPageState extends State<ChecklistImportPage> {
             children: [
               Text(
                 '已选中 $_selectedCount 个物品',
-                style: const TextStyle(color: Colors.black, fontSize: 15),
+                style: PicpacTypography.label.copyWith(
+                  color: PicpacTypography.ink,
+                ),
               ),
               const SizedBox(height: 12),
               ChecklistPillButton(
@@ -214,7 +217,7 @@ class _ChecklistImportPageState extends State<ChecklistImportPage> {
                   const SizedBox(height: 14),
                   Text(
                     _error!,
-                    style: TextStyle(
+                    style: PicpacTypography.caption.copyWith(
                       color: Theme.of(context).colorScheme.error,
                     ),
                   ),

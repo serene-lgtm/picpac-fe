@@ -72,14 +72,7 @@ class _EditPackNameSheetState extends State<_EditPackNameSheet> {
                   icon: const Icon(Icons.close_rounded, size: 22),
                 ),
               ),
-              Text(
-                '修改套组名',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: Colors.black,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              Text('修改套组名', style: PicpacTypography.contentTitle),
             ],
           ),
           const SizedBox(height: 22),
@@ -94,10 +87,7 @@ class _EditPackNameSheetState extends State<_EditPackNameSheet> {
               decoration: InputDecoration(
                 counterText: '',
                 hintText: widget.initialName,
-                hintStyle: const TextStyle(
-                  color: Color(0xFFB8B8C4),
-                  fontWeight: FontWeight.w600,
-                ),
+                hintStyle: PicpacTypography.hint,
                 filled: true,
                 fillColor: const Color(0xFFF0F0F6),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 18),
@@ -118,18 +108,14 @@ class _EditPackNameSheetState extends State<_EditPackNameSheet> {
                     ? const SizedBox.shrink()
                     : Text(
                         errorText,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: const Color(0xFFE45B5B),
-                          fontWeight: FontWeight.w600,
+                        style: PicpacTypography.caption.copyWith(
+                          color: Theme.of(context).colorScheme.error,
                         ),
                       ),
               ),
               Text(
                 '$length/$_packNameMaxLength',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: const Color(0xFF9B9BA3),
-                  fontWeight: FontWeight.w600,
-                ),
+                style: PicpacTypography.caption,
               ),
             ],
           ),
@@ -149,10 +135,7 @@ class _EditPackNameSheetState extends State<_EditPackNameSheet> {
                 ),
                 child: Text(
                   _saving ? '保存中...' : '保存',
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: PicpacTypography.action,
                 ),
               ),
             ),

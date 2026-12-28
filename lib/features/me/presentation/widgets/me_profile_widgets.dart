@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../../app/typography.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../shared/widgets/fullscreen_image.dart';
 import '../../data/me.dart';
@@ -158,13 +159,9 @@ class MeProfileAvatarCard extends StatelessWidget {
               editable: true,
             ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               '点击修改头像',
-              style: TextStyle(
-                color: meTeal,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
+              style: PicpacTypography.label.copyWith(color: meTeal),
             ),
           ],
         ),
@@ -221,11 +218,7 @@ class MeProfileInfoCard extends StatelessWidget {
                       isDense: true,
                       contentPadding: EdgeInsets.zero,
                     ),
-                    style: const TextStyle(
-                      color: Color(0xFF666E72),
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: PicpacTypography.body,
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -271,13 +264,9 @@ class MeProfileInfoCard extends StatelessWidget {
                   const Expanded(child: _ProfileLabel('生日')),
                   Text(
                     birthday.isEmpty ? '未设置' : birthday,
-                    style: TextStyle(
-                      color: birthday.isEmpty
-                          ? const Color(0xFFC4CECC)
-                          : const Color(0xFF666E72),
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: birthday.isEmpty
+                        ? PicpacTypography.hint
+                        : PicpacTypography.body,
                   ),
                   const SizedBox(width: 16),
                 ],
@@ -297,14 +286,7 @@ class _ProfileLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: const TextStyle(
-        color: meText,
-        fontSize: 16,
-        fontWeight: FontWeight.w700,
-      ),
-    );
+    return Text(text, style: PicpacTypography.label.copyWith(color: meText));
   }
 }
 
@@ -333,11 +315,7 @@ class _GenderPill extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: TextStyle(
-            color: selected ? Colors.white : const Color(0xFF6D777B),
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-          ),
+          style: PicpacTypography.tab(selected, selectedColor: Colors.white),
         ),
       ),
     );

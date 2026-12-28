@@ -87,11 +87,7 @@ class _PackGridCard extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: ListingStyle.title.copyWith(
-                color: const Color(0xFF0A3036),
-                fontSize: 16,
-                letterSpacing: .55,
-              ),
+              style: PicpacTypography.listTitle,
             ),
           ),
           Padding(
@@ -101,9 +97,8 @@ class _PackGridCard extends StatelessWidget {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: ListingStyle.caption.copyWith(
-                color: const Color(0xFF19403D),
-                letterSpacing: .16,
+              style: PicpacTypography.caption.copyWith(
+                color: PicpacTypography.ink,
               ),
             ),
           ),
@@ -139,7 +134,7 @@ class _PackCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
       child: Container(
-        height: 104,
+        constraints: const BoxConstraints(minHeight: 104),
         padding: const EdgeInsets.fromLTRB(22, 12, 20, 12),
         decoration: BoxDecoration(
           color: _packCardColor,
@@ -159,32 +154,17 @@ class _PackCard extends StatelessWidget {
                     pack.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: Colors.black,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: PicpacTypography.listTitle,
                   ),
                   const SizedBox(height: 6),
-                  Text(
-                    '${items.length}件',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.black,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+                  Text('${items.length}件', style: PicpacTypography.caption),
                   if (itemNames.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Text(
                       itemNames,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.black,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: PicpacTypography.caption,
                     ),
                   ],
                 ],

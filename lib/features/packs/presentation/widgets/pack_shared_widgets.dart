@@ -17,7 +17,9 @@ class _PackLoadError extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+              style: PicpacTypography.body.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
             ),
             const SizedBox(height: 12),
             OutlinedButton(onPressed: onRetry, child: const Text('重试')),
@@ -52,7 +54,7 @@ class _PickerTopBar extends StatelessWidget {
       title: '选择物品',
       leading: Icons.chevron_left_rounded,
       trailingText: '完成',
-      trailingTextColor: Colors.white,
+      trailingTextColor: PicpacTypography.heading,
       onLeadingTap: onBack,
       onTrailingTap: onDone,
     );
@@ -103,10 +105,7 @@ class _PackSearchField extends StatelessWidget {
                 )
               : null,
           hintText: '',
-          hintStyle: const TextStyle(
-            color: Color(0xFFB8B8C4),
-            fontWeight: FontWeight.w600,
-          ),
+          hintStyle: PicpacTypography.hint,
           filled: true,
           fillColor: Colors.white,
           contentPadding: EdgeInsets.zero,
@@ -139,7 +138,9 @@ class _PickerError extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
+            style: PicpacTypography.body.copyWith(
+              color: Theme.of(context).colorScheme.error,
+            ),
           ),
           const SizedBox(height: 12),
           OutlinedButton(onPressed: onRetry, child: const Text('重试')),

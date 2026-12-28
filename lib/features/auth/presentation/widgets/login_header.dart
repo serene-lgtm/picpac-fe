@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/typography.dart';
+
 class LoginHeader extends StatelessWidget {
   const LoginHeader({super.key});
 
@@ -31,25 +33,20 @@ class LoginHeader extends StatelessWidget {
             fit: BoxFit.contain,
           ),
         ),
-        const Positioned(
+        Positioned(
           left: 34,
           top: 74,
           child: Text(
             '你好！',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 36,
-              fontWeight: FontWeight.w800,
-              height: 1,
-            ),
+            style: PicpacTypography.display.copyWith(color: Colors.white),
           ),
         ),
-        const Positioned(
+        Positioned(
           left: 34,
           top: 126,
           child: Text(
             '欢迎使用picpac',
-            style: TextStyle(color: Colors.white, fontSize: 16),
+            style: PicpacTypography.body.copyWith(color: Colors.white),
           ),
         ),
       ],

@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../app/typography.dart';
+
 const moduleTopBarHeight = 98.0;
-const moduleTopBarTitleStyle = TextStyle(
-  color: Colors.black,
-  fontSize: 18,
-  fontWeight: FontWeight.w700,
-);
+final moduleTopBarTitleStyle = PicpacTypography.pageTitle;
 const moduleTopBarIconSize = 30.0;
 const moduleTopBarHorizontalPadding = 22.0;
 const moduleTopBarActionWidth = 48.0;
@@ -20,7 +18,7 @@ class ModuleTopBar extends StatelessWidget {
     this.onLeadingTap,
     this.onTrailingTap,
     this.background,
-    this.foregroundColor = Colors.black,
+    this.foregroundColor = PicpacTypography.heading,
     this.trailingTextColor,
     this.height = moduleTopBarHeight,
   });
@@ -92,13 +90,12 @@ class ModuleTopBar extends StatelessWidget {
                             minimumSize: Size.zero,
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
-                          child: Text(
-                            trailingText!,
-                            maxLines: 1,
-                            overflow: TextOverflow.visible,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              trailingText!,
+                              maxLines: 1,
+                              style: PicpacTypography.action,
                             ),
                           ),
                         )
