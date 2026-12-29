@@ -254,7 +254,7 @@ class ApiClient {
       await onSessionExpired?.call(requestToken);
     }
 
-    return _decodeObjectBody(body, response.statusCode);
+    return _decodeObjectBody(body, response);
   }
 
   bool _isAccessTokenError(String body) {
@@ -341,9 +341,30 @@ class ApiClient {
         host == '::1';
   }
 
-  Map<String, dynamic> _decodeObjectBody(String body, int statusCode) {
+  Duration? _parseRetryAfter(HttpClientResponse response) {
+    final value = response.headers[HttpHeaders.retryAfterHeader];
+    if (value == null || value.length != 1) return null;
+    final text = value.single.trim();
+    if (!RegExp(r'^[0-9]+$').hasMatch(text)) return null;
+    final seconds = int.tryParse(text);
+    // SMS quotas can only block until the start of next month.
+    if (seconds == null || seconds > const Duration(days: 31).inSeconds) {
+      return null;
+    }
+    return Duration(seconds: seconds);
+  }
+
+  Map<String, dynamic> _decodeObjectBody(
+    String body,
+    HttpClientResponse response,
+  ) {
+    final statusCode = response.statusCode;
     if (statusCode < 200 || statusCode >= 300) {
-      throw ApiException(body.isEmpty ? '请求失败' : body, statusCode: statusCode);
+      throw ApiException(
+        body.isEmpty ? '请求失败' : body,
+        statusCode: statusCode,
+        retryAfter: _parseRetryAfter(response),
+      );
     }
     if (body.isEmpty) {
       return <String, dynamic>{};

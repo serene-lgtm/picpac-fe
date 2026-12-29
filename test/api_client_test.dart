@@ -4,8 +4,53 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:picpac_fe/core/network/api_client.dart';
+import 'package:picpac_fe/core/network/api_exception.dart';
 
 void main() {
+  test(
+    '429 and 503 parse decimal Retry-After without refreshing or retrying',
+    () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(server.close);
+      final values = ['42', '0', '-2', '1.5', '9999999999999999999999', null];
+      var calls = 0;
+      server.listen((request) async {
+        await request.drain<void>();
+        final header = values[calls++];
+        if (header != null) request.response.headers.set('Retry-After', header);
+        request.response.statusCode = header == null ? 503 : 429;
+        request.response.write('{"error":"test"}');
+        await request.response.close();
+      });
+      final client = ApiClient(
+        baseUrl: 'http://127.0.0.1:${server.port}',
+        accessTokenProvider: () => 'test',
+        onUnauthorized: () async => fail('must not refresh'),
+        onSessionExpired: (_) async => fail('must not sign out'),
+      );
+      for (final expected in [
+        const Duration(seconds: 42),
+        Duration.zero,
+        null,
+        null,
+        null,
+        null,
+      ]) {
+        await expectLater(
+          client.postJson('/api/v1/auth/phone/code', body: {}),
+          throwsA(
+            isA<ApiException>().having(
+              (e) => e.retryAfter,
+              'retryAfter',
+              expected,
+            ),
+          ),
+        );
+      }
+      expect(calls, values.length);
+    },
+  );
+
   test('postMultipart sends unicode fields as utf8 text parts', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(server.close);

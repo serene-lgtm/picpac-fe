@@ -1,14 +1,20 @@
-import 'dart:convert';
 import '../../../core/network/api_exception.dart';
 
 String authErrorMessage(ApiException error) {
-  var message = error.message;
-  try {
-    final body = jsonDecode(message);
-    if (body is Map && body['error'] is String) {
-      message = body['error'] as String;
-    }
-  } catch (_) {}
+  final message = error.serverError;
+  if (error.statusCode == 429 && message == 'phone code daily limit reached') {
+    return '今日验证码发送次数已达上限，请明日再试';
+  }
+  if (error.statusCode == 429 && message == 'phone code send too frequently') {
+    return '验证码发送过于频繁，请稍后再试';
+  }
+  if (error.statusCode == 503 && message == 'sms service unavailable') {
+    return '短信服务暂时不可用，请稍后再试';
+  }
+  if (error.statusCode == 502 &&
+      message == 'phone verification service is unavailable') {
+    return '短信验证服务暂时不可用，请稍后再试';
+  }
   if (message.contains('password is locked')) {
     return '密码登录已锁定，请在 15 分钟后重试，或使用验证码登录';
   }

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -10,6 +8,7 @@ import '../../../../shared/widgets/module_top_bar.dart';
 import '../../../auth/data/auth_error_message.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../auth/data/password_rules.dart';
+import '../../../auth/presentation/controllers/sms_code_controller.dart';
 import '../../../auth/presentation/widgets/password_field.dart';
 import '../../../auth/presentation/widgets/password_requirements.dart';
 import '../../data/me_repository.dart';
@@ -39,10 +38,11 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
   late final _phone = TextEditingController(
     text: _validPhone(widget.phone) ? widget.phone.trim() : '',
   );
-  Timer? _countdownTimer;
+  late final _sms = SmsCodeController(widget.authRepository)
+    ..updatePhone(_phone.text)
+    ..addListener(_smsChanged);
+  void _smsChanged() => setState(() {});
   VoidCallback? _dismissToast;
-  int _seconds = 0;
-  bool _sending = false;
   bool _saving = false;
   bool _reset = false;
 
@@ -57,7 +57,7 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
 
   @override
   void dispose() {
-    _countdownTimer?.cancel();
+    _sms.dispose();
     _password.dispose();
     _confirmation.dispose();
     _code.dispose();
@@ -70,31 +70,20 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
   }
 
   Future<void> _sendCode() async {
-    if (_sending || _saving || _seconds > 0 || !_validPhone(_phone.text)) {
-      return;
-    }
-    setState(() => _sending = true);
+    if (_saving || !_validPhone(_phone.text) || !_sms.canSend) return;
     try {
-      await widget.authRepository.sendPhoneCode(_phone.text.trim());
-      if (!mounted) return;
-      setState(() => _seconds = 60);
-      _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-        if (!mounted) return timer.cancel();
-        setState(() => _seconds--);
-        if (_seconds == 0) timer.cancel();
-      });
-      _showToast('验证码已发送', success: true);
+      if (await _sms.sendCode() && mounted) {
+        _showToast('验证码已发送', success: true);
+      }
     } on ApiException catch (error) {
       if (mounted) _showToast(authErrorMessage(error));
     } catch (_) {
       if (mounted) _showToast('发送失败，请检查网络后重试');
-    } finally {
-      if (mounted) setState(() => _sending = false);
     }
   }
 
   Future<void> _save() async {
-    if (!_valid || _saving || _sending) return;
+    if (!_valid || _saving || _sms.isSending) return;
     final session = MeSessionScope.of(context);
     final navigator = Navigator.of(context);
     FocusScope.of(context).unfocus();
@@ -120,7 +109,7 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
       return;
     }
     if (!mounted) return;
-    _countdownTimer?.cancel();
+    _sms.removeListener(_smsChanged);
     _password.clear();
     _confirmation.clear();
     _code.clear();
@@ -222,9 +211,10 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
                       key: const ValueKey('reset-phone'),
                       controller: _phone,
                       textInputAction: TextInputAction.next,
-                      enabled: !_saving && !_sending,
+                      enabled: !_saving && !_sms.isSending,
                       keyboardType: TextInputType.phone,
                       onChanged: (_) {
+                        _sms.updatePhone(_phone.text);
                         _code.clear();
                         setState(() {});
                       },
@@ -254,16 +244,17 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
                           suffixIcon: TextButton(
                             onPressed:
                                 !_saving &&
-                                    !_sending &&
-                                    _seconds == 0 &&
+                                    _sms.canSend &&
                                     _validPhone(_phone.text)
                                 ? _sendCode
                                 : null,
                             child: Text(
-                              _sending
+                              _sms.isSending
                                   ? '发送中…'
-                                  : _seconds > 0
-                                  ? '${_seconds}s 后重发'
+                                  : _sms.dailyLimited
+                                  ? '今日已达上限'
+                                  : _sms.remainingSeconds > 0
+                                  ? '${_sms.remainingSeconds}s 后重发'
                                   : '发送验证码',
                               style: PicpacTypography.label,
                             ),
@@ -274,7 +265,9 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
                 const SizedBox(height: 16),
                 MePrimaryButton(
                   label: '确认重置',
-                  onPressed: _valid && !_sending && !_saving ? _save : null,
+                  onPressed: _valid && !_sms.isSending && !_saving
+                      ? _save
+                      : null,
                   loading: _saving && !_reset,
                 ),
               ],

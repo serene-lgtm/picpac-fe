@@ -8,6 +8,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../shared/widgets/app_toast.dart';
 import '../../data/auth_repository.dart';
 import '../../data/auth_error_message.dart';
+import '../controllers/sms_code_controller.dart';
 import '../widgets/login_header.dart';
 import '../widgets/password_field.dart';
 
@@ -28,19 +29,28 @@ class _LoginPageState extends State<LoginPage> {
   final _phoneController = TextEditingController();
   final _codeController = TextEditingController();
   final _passwordController = TextEditingController();
-  Timer? _countdownTimer;
-  int _countdownSeconds = 0;
+  late final _sms = SmsCodeController(widget.authRepository)
+    ..addListener(_smsChanged);
   bool _passwordMode = false;
-  bool _sendingCode = false;
   bool _submitting = false;
   String? _errorText;
+  String? _cooldownError;
+
+  void _smsChanged() {
+    setState(() {
+      if (_sms.remainingSeconds == 0) _cooldownError = null;
+    });
+  }
+
+  String? get _visibleError =>
+      _errorText ?? (_passwordMode ? null : _cooldownError);
+
   static const _teal = Color(0xFF4DBDBB);
 
   String? get _phone => RegExp(r'^1[3-9]\d{9}$').hasMatch(_phoneController.text)
       ? _phoneController.text
       : null;
-  bool get _canSendCode =>
-      _phone != null && !_sendingCode && !_submitting && _countdownSeconds == 0;
+  bool get _canSendCode => _phone != null && !_submitting && _sms.canSend;
   bool get _canSubmit =>
       _phone != null &&
       !_submitting &&
@@ -50,7 +60,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   void dispose() {
-    _countdownTimer?.cancel();
+    _sms.dispose();
     _phoneController.dispose();
     _codeController.dispose();
     _passwordController.dispose();
@@ -67,30 +77,22 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<void> _sendCode() async {
     if (!_canSendCode) return;
-    setState(() {
-      _sendingCode = true;
-      _errorText = null;
-    });
+    setState(() => _errorText = null);
     try {
-      await widget.authRepository.sendPhoneCode(_phone!);
-      if (!mounted) return;
-      AppToast.show(context, '验证码已发送', success: true);
-      setState(() => _countdownSeconds = 60);
-      _countdownTimer?.cancel();
-      _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-        if (!mounted) {
-          timer.cancel();
-          return;
-        }
-        setState(() => _countdownSeconds--);
-        if (_countdownSeconds == 0) timer.cancel();
-      });
+      if (await _sms.sendCode() && mounted) {
+        AppToast.show(context, '验证码已发送', success: true);
+      }
     } on ApiException catch (error) {
-      if (mounted) setState(() => _errorText = authErrorMessage(error));
+      if (!mounted) return;
+      setState(() {
+        if (_sms.remainingSeconds > 0) {
+          _cooldownError = authErrorMessage(error);
+        } else {
+          _errorText = authErrorMessage(error);
+        }
+      });
     } catch (_) {
       if (mounted) setState(() => _errorText = '验证码发送失败，请稍后重试');
-    } finally {
-      if (mounted) setState(() => _sendingCode = false);
     }
   }
 
@@ -186,7 +188,10 @@ class _LoginPageState extends State<LoginPage> {
                               FilteringTextInputFormatter.digitsOnly,
                               LengthLimitingTextInputFormatter(11),
                             ],
-                            onChanged: (_) => setState(() => _errorText = null),
+                            onChanged: (value) {
+                              _sms.updatePhone(value);
+                              setState(() => _errorText = null);
+                            },
                             decoration: _decoration('请输入手机号').copyWith(
                               prefixIcon: Padding(
                                 padding: EdgeInsets.only(left: 18, right: 8),
@@ -275,10 +280,12 @@ class _LoginPageState extends State<LoginPage> {
                                       ),
                                     ),
                                     child: Text(
-                                      _sendingCode
+                                      _sms.isSending
                                           ? '发送中'
-                                          : _countdownSeconds > 0
-                                          ? '${_countdownSeconds}s'
+                                          : _sms.dailyLimited
+                                          ? '今日已达上限'
+                                          : _sms.remainingSeconds > 0
+                                          ? '${_sms.remainingSeconds}s'
                                           : '获取验证码',
                                       style: PicpacTypography.label,
                                     ),
@@ -287,11 +294,11 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                               style: PicpacTypography.body,
                             ),
-                          if (_errorText != null)
+                          if (_visibleError != null)
                             Padding(
                               padding: const EdgeInsets.only(top: 10),
                               child: Text(
-                                _errorText!,
+                                _visibleError!,
                                 style: PicpacTypography.caption.copyWith(
                                   color: const Color(0xFFCF4444),
                                 ),
