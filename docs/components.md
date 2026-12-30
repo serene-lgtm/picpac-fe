@@ -6,6 +6,7 @@
 
 | 组件 | 代表什么 | 形状 / 视觉 | 代码位置 | 当前使用场景 |
 | --- | --- | --- | --- | --- |
+| `ActionSheetLayout`、`SheetCloseButton` | 底部面板与关闭按钮 | 顶部圆角 32，浅粉底栏，主按钮最小 108 × 48。内容可滚动，避开键盘和底部安全区 | [action_sheet_layout.dart](../lib/shared/widgets/action_sheet_layout.dart) | 创建表单、个人物品编辑和详情 |
 | `BottomNav` | 清单、套组、物品、我的 | 高 64 的奶油白胶囊。未选中图标为灰黑色，仅选中项显示彩色图标、浅绿底和加粗文字。物品选中时以青绿袋身为主 | [bottom_nav.dart](../lib/shared/widgets/bottom_nav.dart) | 四个主页面 |
 | `BottomTab` | 底部导航 tab 枚举 | 定义 tab 名称和 SVG 资源映射 | [bottom_nav.dart](../lib/shared/widgets/bottom_nav.dart) | `BottomNav` 和各主页面的 tab 切换逻辑 |
 | `TopControls` | 顶部搜索和添加入口 | 左侧搜索胶囊，右侧圆形加号 | [top_controls.dart](../lib/shared/widgets/top_controls.dart) | 旧版组件，当前两页未使用 |
@@ -20,13 +21,13 @@
 | 组件 | 代表什么 | 形状 / 视觉 | 代码位置 | 当前使用场景 |
 | --- | --- | --- | --- | --- |
 | `ItemsPage` | 我的物品主页面 | 顶部标题和搜索入口、分类、单列卡片或空态、右下角添加按钮 | [items_page.dart](../lib/features/items/presentation/pages/items_page.dart) | 底部导航的“物品”页 |
-| `AddItemSheet` | 添加物品表单 bottom sheet | 白色圆角上边 sheet，包含输入项、选择项和提交按钮 | [`lib/features/items/presentation/widgets/add_item_sheet.dart:8`](../lib/features/items/presentation/widgets/add_item_sheet.dart#L8) | 物品列表点击添加时弹出 |
-| `_FieldLabel` | 添加物品 sheet 内的字段标签 | 文本 label，可带必填星号 | [`lib/features/items/presentation/widgets/add_item_sheet.dart:211`](../lib/features/items/presentation/widgets/add_item_sheet.dart#L211) | `AddItemSheet` 表单字段 |
+| `ItemFormSheet` | 物品共用表单 | 复用 `CreationSheet` 的名称、描述、计数和保存按钮，共用底栏分类选择。添加时聚焦名称，编辑时回填原值并收起键盘 | [item_form_sheet.dart](../lib/features/items/presentation/widgets/item_form_sheet.dart) | 手动添加、个人物品编辑和 AI 草稿编辑 |
+| `AddItemSheet` | 添加和编辑个人物品 | 在共用表单中提供照片选择和 60 × 60 缩略图。AI 草稿在同一位置提供返回草稿列表操作，批量保存仅提交名称、描述和分类 | [add_item_sheet.dart](../lib/features/items/presentation/widgets/add_item_sheet.dart) | 物品列表添加、详情编辑 |
+| `CreationSheetSelector` | 底栏分类 | 有点击回调时打开分类选择器，查看物品时只读 | [creation_sheet_selector.dart](../lib/shared/widgets/creation_sheet_selector.dart) | 添加、编辑、查看物品 |
 | `_TreasureBackground` | 物品页底部插画背景 | SVG 插画定位在页面下方，可通过 `Positioned` 调整位置 | [`lib/features/items/presentation/pages/items_page.dart:246`](../lib/features/items/presentation/pages/items_page.dart#L246) | 物品空态 / 列表背景 |
-| `ItemDetailPage` | 物品详情页 | 渐变顶部 + 白色详情面板，展示物品图片、名称、描述等 | [`lib/features/items/presentation/pages/items_page.dart:259`](../lib/features/items/presentation/pages/items_page.dart#L259) | 点击物品卡片后的详情 |
-| `_ItemDetailHeader` | 物品详情页顶部栏 | 左侧返回按钮，中间标题 | [`lib/features/items/presentation/pages/items_page.dart:387`](../lib/features/items/presentation/pages/items_page.dart#L387) | `ItemDetailPage` |
-| `_ItemDetailPanel` | 物品详情信息容器 | 白色面板，承载图片和详情行 | [`lib/features/items/presentation/pages/items_page.dart:431`](../lib/features/items/presentation/pages/items_page.dart#L431) | `ItemDetailPage` |
-| `_ItemDetailRow` | 物品详情信息行 | 左侧 icon，右侧 label/value 纵向文本 | [`lib/features/items/presentation/pages/items_page.dart:480`](../lib/features/items/presentation/pages/items_page.dart#L480) | `ItemDetailPage` 多个信息字段 |
+| `showItemDetailSheet` | 物品详情统一入口 | 控制查看、编辑、删除确认和保存回调 | [item_detail_sheet.dart](../lib/features/items/presentation/widgets/item_detail_sheet.dart) | 物品、搜索、套组和清单 |
+| `ItemDetailView` | 物品信息 | 有照片时在大图下方显示名称和描述，无照片时在名称左侧显示 60 × 60 的预置图标或默认盲盒。描述为空时收起 | [item_detail_view.dart](../lib/features/items/presentation/widgets/item_detail_view.dart) | 只读详情 |
+| `ItemPhotoCarousel` | 物品照片 | 顶部满宽展示，多图显示页码，点按当前照片进入原图预览 | [item_photo_carousel.dart](../lib/features/items/presentation/widgets/item_photo_carousel.dart) | 有照片的物品详情 |
 | `_ItemsBlank` | 物品空态 | 居中文案 + 背景插画 + bottom nav + 添加入口 | [`lib/features/items/presentation/pages/items_page.dart:540`](../lib/features/items/presentation/pages/items_page.dart#L540) | 没有物品时 |
 | `ItemCategoryTabs` | 横向分类筛选 | 主列表显示“全部”，浅色胶囊标记当前分类 | [item_list_widgets.dart](../lib/features/items/presentation/widgets/item_list_widgets.dart) | 主列表和选物页 |
 | `ItemsList`、`ListingCard` | 物品列表和卡片 | 左图右文，筛选后与“全部”使用相同的卡片样式，名称下方保留分类副标题 | [item_list_widgets.dart](../lib/features/items/presentation/widgets/item_list_widgets.dart) | 物品主列表 |
@@ -61,7 +62,6 @@
 | `_PackMoreActionsSheet` | 套组更多操作 sheet | 白色底部弹层，提供编辑名称等操作 | [`lib/features/packs/presentation/pages/create_pack_page.dart:1822`](../lib/features/packs/presentation/pages/create_pack_page.dart#L1822) | 套组详情右上角更多 |
 | `_EditPackNameSheet` | 编辑套组名 sheet | 白色底部圆角 sheet，输入新名称并提交 | [`lib/features/packs/presentation/pages/create_pack_page.dart:1888`](../lib/features/packs/presentation/pages/create_pack_page.dart#L1888) | 更多操作中的编辑套组名 |
 | `_PackDetailItemCard` | 套组详情物品卡片 | 浅灰圆角矩形，展示 item name 和 description，可点击 | [`lib/features/packs/presentation/pages/create_pack_page.dart:2051`](../lib/features/packs/presentation/pages/create_pack_page.dart#L2051) | `PackDetailPage` |
-| `_PackItemDetailPage` | 套组流程内物品详情 | 简化详情页，支持返回 | [`lib/features/packs/presentation/pages/create_pack_page.dart:2106`](../lib/features/packs/presentation/pages/create_pack_page.dart#L2106) | 套组详情点击物品 |
 | `_PackSuccessBanner` | 套组成功提示 | 底部黑色圆角小横幅，check icon + 成功文案 | [`lib/features/packs/presentation/pages/create_pack_page.dart:2158`](../lib/features/packs/presentation/pages/create_pack_page.dart#L2158) | 创建/添加/移除套组物品成功 |
 
 ## 清单模块组件

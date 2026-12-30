@@ -180,20 +180,14 @@ void main() {
       await tester.tap(find.text('打开表单'));
       await tester.pumpAndSettle();
       final fields = find.byType(TextFormField);
-      for (final field in [fields.first, fields.last]) {
-        await tester.showKeyboard(field);
-        final editable = find.descendant(
-          of: field,
-          matching: find.byType(EditableText),
-        );
-        expect(
-          tester.widget<EditableText>(editable).textInputAction,
-          TextInputAction.done,
-        );
-        await tester.testTextInput.receiveAction(TextInputAction.done);
-        await tester.pump();
-        expect(tester.testTextInput.isVisible, isFalse);
-      }
+      await tester.showKeyboard(fields.first);
+      final name = tester.widget<EditableText>(
+        find.descendant(of: fields.first, matching: find.byType(EditableText)),
+      );
+      expect(name.textInputAction, TextInputAction.done);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+      expect(tester.testTextInput.isVisible, isFalse);
 
       await tester.enterText(fields.first, '旅行充电器');
       await tester.tap(fields.last);
@@ -203,8 +197,12 @@ void main() {
       );
       expect(description.focusNode.hasFocus, isTrue);
       expect(tester.testTextInput.isVisible, isTrue);
+      expect(description.textInputAction, TextInputAction.newline);
       await tester.enterText(fields.last, '带 USB-C 接口');
-      await tester.tapAt(tester.getCenter(find.text('添加物品')));
+      // Tap the space next to the photo picker.
+      await tester.tapAt(
+        tester.getCenter(find.text('照片 0/6')) + const Offset(100, 0),
+      );
       await tester.pumpAndSettle();
       expect(tester.testTextInput.isVisible, isFalse);
       expect(find.text('旅行充电器'), findsOneWidget);

@@ -8,7 +8,7 @@ import '../../../../core/network/api_exception.dart';
 import '../../../../shared/widgets/app_toast.dart';
 import '../../data/item.dart';
 import '../../data/item_repository.dart';
-import 'add_item_sheet.dart';
+import 'item_form_sheet.dart';
 import 'item_icon_image.dart';
 import 'item_shared_widgets.dart';
 
@@ -223,51 +223,26 @@ class _AiBulkAddItemSheetState extends State<AiBulkAddItemSheet> {
     if (index == null || index < 0 || index >= _drafts.length) {
       return _buildDrafts();
     }
-    final draft = _drafts[index];
-    return AddItemSheet(
-      initialItem: Item(
-        id: 'draft-$index',
-        name: draft.name,
-        description: draft.description,
-        categoryId: draft.categoryId,
-        categoryKey: draft.categoryKey,
-        categoryName: draft.categoryName,
-      ),
-      title: '编辑物品',
-      submitLabel: '保存',
+    return ItemFormSheet(
+      initial: _drafts[index],
       categories: widget.categories,
-      onBack: _returnToDrafts,
-      onCancel: () => Navigator.of(context).pop(),
-      popOnSubmit: false,
-      onSubmitted: (item) {
-        _saveDraftEdit(
-          ItemDraft(
-            name: item.name,
-            description: item.description,
-            categoryId: item.categoryId,
-            categoryKey: item.categoryKey,
-            categoryName: item.categoryName,
+      onSubmit: _saveDraftEdit,
+      // Batch creation only accepts text and category. Keep the review
+      // action in the same slot that personal items use for photos.
+      extra: SizedBox(
+        height: 60,
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: _returnToDrafts,
+            icon: const Icon(Icons.chevron_left_rounded),
+            label: Text('返回草稿列表', style: PicpacTypography.action),
+            style: TextButton.styleFrom(
+              foregroundColor: PicpacTypography.muted,
+            ),
           ),
-        );
-      },
-      onSubmit: (name, categoryId, description, photos) async {
-        final category = _categoryFor(categoryId);
-        return Item(
-          id: 'draft-$index',
-          name: name,
-          description: description,
-          categoryId: category?.id ?? categoryId,
-          categoryKey: category?.key ?? draft.categoryKey,
-          categoryName: category?.name ?? draft.categoryName,
-        );
-      },
+        ),
+      ),
     );
-  }
-
-  ItemCategory? _categoryFor(String categoryId) {
-    for (final category in widget.categories) {
-      if (category.id == categoryId) return category;
-    }
-    return null;
   }
 }

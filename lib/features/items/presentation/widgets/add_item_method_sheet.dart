@@ -72,7 +72,7 @@ class _AddMethodCard extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     child: Material(
-      color: color.withValues(alpha: .36),
+      color: color.withValues(alpha: .24),
       borderRadius: BorderRadius.circular(22),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -126,7 +126,7 @@ class _BulkIllustration extends StatelessWidget {
             angle: -.28,
             child: const ItemIconImage(
               url: '',
-              presetKey: 'charging_cable',
+              presetKey: 'toner',
               size: 44,
               tiled: true,
             ),
@@ -139,7 +139,7 @@ class _BulkIllustration extends StatelessWidget {
             angle: .28,
             child: const ItemIconImage(
               url: '',
-              presetKey: 'power_bank',
+              presetKey: 'thermos',
               size: 44,
               tiled: true,
             ),
@@ -150,7 +150,7 @@ class _BulkIllustration extends StatelessWidget {
           left: 39.5,
           child: ItemIconImage(
             url: '',
-            presetKey: 'headphones',
+            presetKey: 'id_card',
             size: 53,
             tiled: true,
           ),

@@ -25,6 +25,34 @@ import '../widgets/item_shared_widgets.dart';
 import '../widgets/preset_items_sheet.dart';
 import 'item_search_page.dart';
 
+/// Keep the existing item library (including filters and scroll position).
+/// A standalone tab can also be the first route, with no library below it.
+void showItemsTab(
+  BuildContext context, {
+  required ItemRepository itemRepository,
+  required PackRepository packRepository,
+  required ChecklistRepository checklistRepository,
+  required MeRepository meRepository,
+}) {
+  final route = ModalRoute.of(context);
+  if (route == null || !route.isCurrent) return;
+  final navigator = Navigator.of(context);
+  if (!route.isFirst) {
+    navigator.popUntil((route) => route.isFirst);
+    return;
+  }
+  navigator.pushReplacement(
+    noAnimationRoute<void>(
+      (_) => ItemsPage(
+        repository: itemRepository,
+        packRepository: packRepository,
+        checklistRepository: checklistRepository,
+        meRepository: meRepository,
+      ),
+    ),
+  );
+}
+
 class ItemsPage extends StatefulWidget {
   const ItemsPage({
     super.key,
@@ -158,6 +186,7 @@ class _ItemsPageState extends State<ItemsPage> {
     final created = await showModalBottomSheet<Item>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.46),
       builder: (context) {

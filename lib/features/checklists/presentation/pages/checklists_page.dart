@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../items/data/item_repository.dart';
+import '../../../items/presentation/pages/items_page.dart' show showItemsTab;
 import '../../../me/data/me_repository.dart';
 import '../../../me/presentation/pages/me_page.dart';
 import '../../../packs/data/pack_repository.dart';
@@ -64,6 +65,7 @@ class _ChecklistsPageState extends State<ChecklistsPage> {
     final draft = await showModalBottomSheet<ChecklistDraft>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black.withValues(alpha: 0.42),
       builder: (sheetContext) => ChecklistMetaSheet(
@@ -108,7 +110,13 @@ class _ChecklistsPageState extends State<ChecklistsPage> {
   void _handleTabSelected(BottomTab tab) {
     if (tab == BottomTab.checklist) return;
     if (tab == BottomTab.item) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      showItemsTab(
+        context,
+        itemRepository: widget.itemRepository,
+        packRepository: widget.packRepository,
+        checklistRepository: widget.checklistRepository,
+        meRepository: widget.meRepository,
+      );
       return;
     }
     if (tab == BottomTab.pack) {

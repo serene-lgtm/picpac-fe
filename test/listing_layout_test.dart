@@ -260,7 +260,7 @@ void main() {
         await scrollToEnd(cards.first, cards.last);
         await tester.tap(button);
         await tester.pumpAndSettle();
-        expect(find.text('新增清单'), findsOneWidget);
+        expect(find.text('清单名称 *'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

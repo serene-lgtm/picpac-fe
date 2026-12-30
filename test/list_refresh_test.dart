@@ -7,6 +7,7 @@ import 'package:picpac_fe/app/theme.dart';
 import 'package:picpac_fe/core/network/api_client.dart';
 import 'package:picpac_fe/features/checklists/data/checklist.dart';
 import 'package:picpac_fe/features/checklists/data/checklist_repository.dart';
+import 'package:picpac_fe/features/checklists/presentation/pages/checklists_page.dart';
 import 'package:picpac_fe/features/items/data/item.dart';
 import 'package:picpac_fe/features/items/data/item_repository.dart';
 import 'package:picpac_fe/features/items/presentation/pages/items_page.dart';
@@ -305,6 +306,30 @@ void main() {
     }
   });
 
+  for (final tab in ['套组', '清单', '我的']) {
+    testWidgets('standalone checklist → $tab → items keeps a root route', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: PicpacTheme.light(),
+          home: ChecklistsPage(
+            itemRepository: data,
+            packRepository: data,
+            checklistRepository: data,
+            meRepository: data,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      if (tab != '清单') await tap(tester, find.text(tab));
+      await tap(tester, find.text('物品'));
+      expect(tester.takeException(), isNull);
+      expect(find.text('我的物品'), findsOneWidget);
+      expect(Navigator.canPop(tester.element(find.byType(ItemsPage))), isFalse);
+    });
+  }
+
   testWidgets('switching from Me to Items returns to the original item list', (
     tester,
   ) async {
@@ -360,11 +385,11 @@ void main() {
       await tap(tester, find.byType(ModuleFloatingAddButton));
       await tap(tester, find.text('逐一添加'));
       await tester.enterText(find.byType(TextFormField).first, '雨伞');
-      await tap(tester, find.text('分类 *'));
+      await tap(tester, find.text('选择分类 *'));
       await tap(tester, find.text('其他').last);
       await tester.ensureVisible(find.text('保存'));
       await tap(tester, find.text('保存'));
-      expect(find.text('查看物品'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, '编辑'), findsOneWidget);
       await tester.pump(AppToast.duration);
       await tap(tester, find.byIcon(Icons.close_rounded));
       expect(find.text('我的物品'), findsOneWidget);

@@ -56,7 +56,7 @@ class _ItemBottomPanel extends StatelessWidget {
                 return SingleChildScrollView(
                   child: SafeArea(
                     top: false,
-                    minimum: const EdgeInsets.only(bottom: 24),
+                    minimum: const EdgeInsets.only(bottom: 40),
                     child: content,
                   ),
                 );

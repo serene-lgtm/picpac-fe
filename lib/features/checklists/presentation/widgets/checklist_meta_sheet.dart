@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../app/typography.dart';
+import '../../../../shared/widgets/creation_sheet.dart';
+import '../../../../shared/widgets/creation_sheet_selector.dart';
 import 'checklist_common_widgets.dart';
 import 'checklist_theme.dart';
 
@@ -107,6 +109,23 @@ class _ChecklistMetaSheetState extends State<ChecklistMetaSheet> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.initialDraft == null) {
+      final date = _targetDate;
+      return CreationSheet(
+        name: _nameController,
+        nameHint: '清单名称',
+        description: _descriptionController,
+        submitLabel: widget.submitLabel,
+        saving: widget.saving,
+        onSubmit: _submit,
+        leading: CreationSheetSelector(
+          iconAsset: 'assets/common/create_date.svg',
+          label: date == null ? '选择日期' : checklistDisplayDate(_targetDateText),
+          error: _touched && _hasPastCreationDate ? '请选择今天或之后的日期' : null,
+          onTap: _pickDate,
+        ),
+      );
+    }
     final missingName = _touched && _nameController.text.trim().isEmpty;
     return Material(
       color: Colors.white,
@@ -149,27 +168,17 @@ class _ChecklistMetaSheetState extends State<ChecklistMetaSheet> {
                 _SheetField(
                   controller: _nameController,
                   hintText: '输入名称...',
-                  maxLength: 20,
+                  maxLength: CreationSheet.nameLimit,
                   error: missingName,
                   onChanged: () => setState(() {}),
                 ),
                 const SizedBox(height: 14),
                 _DateField(text: _targetDateText, onTap: _pickDate),
-                if (_touched && _hasPastCreationDate)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      '请选择今天或之后的日期',
-                      style: PicpacTypography.caption.copyWith(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                  ),
                 const SizedBox(height: 14),
                 _SheetField(
                   controller: _descriptionController,
                   hintText: '添加描述...（选填）',
-                  maxLength: 200,
+                  maxLength: CreationSheet.descriptionLimit,
                   minLines: 4,
                   maxLines: 4,
                   onChanged: () => setState(() {}),
