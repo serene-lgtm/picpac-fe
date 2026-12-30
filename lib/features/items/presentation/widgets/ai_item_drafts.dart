@@ -146,11 +146,7 @@ class _ItemDraftTile extends StatelessWidget {
             IconButton(
               tooltip: '编辑草稿',
               onPressed: onEdit,
-              icon: SvgPicture.asset(
-                'assets/common/draft_pencil.svg',
-                width: 24,
-                height: 24,
-              ),
+              icon: const DraftPencil(),
             ),
             IconButton(
               tooltip: '删除草稿',

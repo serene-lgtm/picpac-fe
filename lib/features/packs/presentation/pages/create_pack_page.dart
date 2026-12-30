@@ -8,6 +8,7 @@ import '../../../../app/typography.dart';
 import '../../../../shared/widgets/creation_sheet.dart';
 import '../../../../shared/widgets/app_toast.dart';
 import '../../../../shared/widgets/delete_confirmation.dart';
+import '../../../../shared/widgets/draft_pencil.dart';
 import '../../../checklists/data/checklist_repository.dart';
 import '../../../checklists/presentation/pages/checklists_page.dart';
 import '../../../items/data/item.dart';

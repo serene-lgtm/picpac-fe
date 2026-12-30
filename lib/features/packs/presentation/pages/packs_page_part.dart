@@ -51,31 +51,31 @@ class _PacksPageState extends State<PacksPage> {
   }
 
   Future<void> _openCreatePack() async {
-    final name = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      enableDrag: false,
-      barrierColor: Colors.black.withValues(alpha: 0.42),
-      backgroundColor: Colors.transparent,
-      builder: (_) => const _CreatePackNameForm(),
-    );
-    if (name == null || !mounted) return;
-    final created = await Navigator.of(context).push(
-      MaterialPageRoute<_PackItemsEditResult>(
-        builder: (_) => PackItemPickerPage(
-          packName: name,
-          itemRepository: widget.itemRepository,
-          packRepository: widget.packRepository,
+    final draft = _PackDraft('');
+    while (true) {
+      if (!mounted) return;
+      final name = await _showPackNameSheet(context, draft);
+      if (name == null || !mounted) return;
+      draft.name = name;
+      final created = await Navigator.of(context).push(
+        MaterialPageRoute<_PackItemsEditResult>(
+          builder: (_) => PackItemPickerPage._create(
+            draft: draft,
+            itemRepository: widget.itemRepository,
+            packRepository: widget.packRepository,
+          ),
         ),
-      ),
-    );
-    if (created == null || !mounted) return;
-    await _openPack(
-      created.pack,
-      items: created.items,
-      showSuccessBanner: true,
-    );
+      );
+      // Toolbar back, system back and iOS swipe all return to step one.
+      if (created == null) continue;
+      if (!mounted) return;
+      await _openPack(
+        created.pack,
+        items: created.items,
+        showSuccessBanner: true,
+      );
+      return;
+    }
   }
 
   Future<void> _openPack(

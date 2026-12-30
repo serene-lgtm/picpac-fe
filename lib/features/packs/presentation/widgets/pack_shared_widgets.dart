@@ -32,31 +32,47 @@ class _PackLoadError extends StatelessWidget {
 
 class _PickerTopBar extends StatelessWidget {
   const _PickerTopBar({
+    required this.title,
+    required this.onRename,
     required this.submitting,
     required this.onBack,
     required this.onDone,
   });
 
+  final String title;
+  final VoidCallback? onRename;
   final bool submitting;
   final VoidCallback onBack;
   final VoidCallback? onDone;
 
   @override
   Widget build(BuildContext context) {
-    if (submitting) {
-      return const ModuleTopBar(
-        title: '选择物品',
-        leading: Icons.chevron_left_rounded,
-        trailingText: '',
-      );
-    }
     return ModuleTopBar(
-      title: '选择物品',
+      title: title,
+      titleBuilder: onRename == null ? null : _editableTitle,
       leading: Icons.chevron_left_rounded,
-      trailingText: '完成',
+      trailingText: submitting ? null : '完成',
       trailingTextColor: PicpacTypography.heading,
-      onLeadingTap: onBack,
-      onTrailingTap: onDone,
+      onLeadingTap: submitting ? null : onBack,
+      onTrailingTap: submitting ? null : onDone,
+    );
+  }
+
+  Widget _editableTitle(Widget name) {
+    return Tooltip(
+      message: '修改套组名',
+      child: TextButton(
+        onPressed: submitting ? null : onRename,
+        style: TextButton.styleFrom(padding: EdgeInsets.zero),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(child: name),
+            const SizedBox(width: 4),
+            const DraftPencil(),
+          ],
+        ),
+      ),
     );
   }
 }

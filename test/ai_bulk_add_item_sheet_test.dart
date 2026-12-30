@@ -12,6 +12,7 @@ import 'package:picpac_fe/features/items/presentation/widgets/item_form_sheet.da
 import 'package:picpac_fe/shared/widgets/app_toast.dart';
 import 'package:picpac_fe/shared/widgets/creation_sheet.dart';
 import 'package:picpac_fe/shared/widgets/creation_sheet_selector.dart';
+import 'package:picpac_fe/shared/widgets/draft_pencil.dart';
 
 class _LimitedRepository extends Fake implements ItemRepository {
   @override
@@ -151,6 +152,7 @@ void main() {
       ]);
       await tester.pumpAndSettle();
       expect(find.text('共 2 件'), findsOneWidget);
+      expect(find.byType(DraftPencil), findsNWidgets(2));
       await tester.tap(find.text('露营灯'));
       await tester.pumpAndSettle();
       expect(find.text('查看物品'), findsOneWidget);
