@@ -9,7 +9,6 @@ class _CreatePackNameForm extends StatefulWidget {
 
 class _CreatePackNameFormState extends State<_CreatePackNameForm> {
   final _packNameController = TextEditingController();
-  bool _nameTouched = false;
 
   @override
   void dispose() {
@@ -17,127 +16,15 @@ class _CreatePackNameFormState extends State<_CreatePackNameForm> {
     super.dispose();
   }
 
-  void _goNext() {
-    setState(() => _nameTouched = true);
-    final name = _packNameController.text.trim();
-    if (!_isValidPackName(name)) return;
-    FocusScope.of(context).unfocus();
-    Navigator.of(context).pop(name);
-  }
-
   @override
   Widget build(BuildContext context) {
-    return _CreatePackNameSheet(
-      controller: _packNameController,
-      errorText: _nameTouched
-          ? _packNameError(_packNameController.text.trim())
-          : null,
-      onChanged: () => setState(() {}),
-      onClose: () => Navigator.of(context).pop(),
-      onNext: _goNext,
-    );
-  }
-}
-
-class _CreatePackNameSheet extends StatelessWidget {
-  const _CreatePackNameSheet({
-    required this.controller,
-    required this.errorText,
-    required this.onChanged,
-    required this.onClose,
-    required this.onNext,
-  });
-
-  final TextEditingController controller;
-  final String? errorText;
-  final VoidCallback onChanged;
-  final VoidCallback onClose;
-  final VoidCallback onNext;
-
-  @override
-  Widget build(BuildContext context) {
-    return _PackNameSheetSurface(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: const Color(0xFFD4D4DC),
-                borderRadius: BorderRadius.circular(999),
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: IconButton(
-                  onPressed: onClose,
-                  icon: const Icon(Icons.close_rounded, size: 22),
-                ),
-              ),
-              Text('新建套组', style: PicpacTypography.contentTitle),
-            ],
-          ),
-          const SizedBox(height: 22),
-          SizedBox(
-            height: 42,
-            child: TextField(
-              controller: controller,
-              maxLength: _packNameMaxLength,
-              onChanged: (_) => onChanged(),
-              textInputAction: TextInputAction.done,
-              decoration: InputDecoration(
-                counterText: '',
-                hintText: '为你的套组取个名字',
-                hintStyle: PicpacTypography.hint,
-                filled: true,
-                fillColor: const Color(0xFFF0F0F6),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 18),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(22),
-                  borderSide: BorderSide.none,
-                ),
-                errorText: errorText == null ? null : '',
-                errorStyle: const TextStyle(height: 0, fontSize: 0),
-              ),
-            ),
-          ),
-          if (errorText != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              errorText!,
-              style: PicpacTypography.caption.copyWith(
-                color: Theme.of(context).colorScheme.error,
-              ),
-            ),
-          ],
-          const SizedBox(height: 22),
-          Center(
-            child: SizedBox(
-              width: 160,
-              height: 44,
-              child: FilledButton(
-                onPressed: onNext,
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF48B8B4),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                ),
-                child: Text('下一步', style: PicpacTypography.action),
-              ),
-            ),
-          ),
-        ],
-      ),
+    return CreationSheet(
+      name: _packNameController,
+      nameHint: '套组名称',
+      leading: Text('接下来选择物品', style: PicpacTypography.caption),
+      submitLabel: '下一步',
+      onSubmit: () =>
+          Navigator.of(context).pop(_packNameController.text.trim()),
     );
   }
 }

@@ -52,7 +52,7 @@ void main() {
     await tester.tap(find.text('逐一添加'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, '旅行充电器');
-    await tester.tap(find.text('分类 *'));
+    await tester.tap(find.text('选择分类 *'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('电子产品').last);
     await tester.pumpAndSettle();
@@ -61,7 +61,7 @@ void main() {
     await tester.ensureVisible(find.text('保存'));
     await tester.tap(find.text('保存'));
     await tester.pumpAndSettle();
-    expect(find.text('查看物品'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, '编辑'), findsOneWidget);
     expect(find.text('旅行充电器'), findsOneWidget);
     expect(find.text('添加成功'), findsOneWidget);
     await tester.pump(AppToast.duration);
@@ -142,7 +142,7 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.done);
       tester.view.resetViewInsets();
       await tester.pumpAndSettle();
-      expect(find.text('新建套组'), findsOneWidget);
+      expect(find.text('接下来选择物品'), findsOneWidget);
       expect(tester.widget<TextField>(name).controller!.text, ' 周末出行 ');
       expect(tester.testTextInput.isVisible, isFalse);
 
@@ -155,7 +155,7 @@ void main() {
       final picker = find.byType(PackItemPickerPage);
       expect(picker, findsOneWidget);
       expect(tester.widget<PackItemPickerPage>(picker).packName, '周末出行');
-      expect(find.text('新建套组'), findsNothing);
+      expect(find.text('接下来选择物品'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

@@ -111,7 +111,7 @@ void main() {
 
   Future<void> delete(WidgetTester tester) async {
     await tap(tester, find.text('护照').first);
-    await tap(tester, find.text('删除'));
+    await tap(tester, find.byTooltip('删除物品'));
     expect(find.text('该物品也会从所有相关套组和清单中移除。'), findsOneWidget);
     await tap(
       tester,
@@ -126,11 +126,11 @@ void main() {
     (tester) async {
       await open(tester);
       await tap(tester, find.text('护照'));
-      await tap(tester, find.text('删除'));
+      await tap(tester, find.byTooltip('删除物品'));
       await tap(tester, find.text('取消'));
       expect(data.deleted, isFalse);
       data.fail = true;
-      await tap(tester, find.text('删除'));
+      await tap(tester, find.byTooltip('删除物品'));
       await tap(
         tester,
         find.descendant(of: find.byType(Dialog), matching: find.text('删除')),

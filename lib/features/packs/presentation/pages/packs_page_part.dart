@@ -114,7 +114,14 @@ class _PacksPageState extends State<PacksPage> {
   void _handleTabSelected(BuildContext context, BottomTab tab) {
     if (tab == BottomTab.pack) return;
     if (tab == BottomTab.item) {
-      Navigator.of(context).pop();
+      showItemsTab(
+        context,
+        itemRepository: widget.itemRepository,
+        packRepository: widget.packRepository,
+        checklistRepository: widget.checklistRepository,
+        meRepository: widget.meRepository,
+      );
+      return;
     }
     if (tab == BottomTab.checklist) {
       Navigator.of(context).pushReplacement(

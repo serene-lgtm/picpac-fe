@@ -7,8 +7,11 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../app/typography.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../shared/widgets/app_toast.dart';
-import '../../data/item.dart';
 import '../../../../shared/widgets/fullscreen_image.dart';
+import '../../data/item.dart';
+import 'item_form_sheet.dart';
+
+part 'item_photo_picker.dart';
 
 class AddItemSheet extends StatefulWidget {
   const AddItemSheet({
@@ -18,9 +21,6 @@ class AddItemSheet extends StatefulWidget {
     this.onSubmitted,
     this.categories = const [],
     this.popOnSubmit = true,
-    this.submitLabel = '保存',
-    this.title = '添加物品',
-    this.onBack,
     this.onCancel,
   });
 
@@ -35,9 +35,6 @@ class AddItemSheet extends StatefulWidget {
   final ValueChanged<Item>? onSubmitted;
   final List<ItemCategory> categories;
   final bool popOnSubmit;
-  final String submitLabel;
-  final String title;
-  final VoidCallback? onBack;
   final VoidCallback? onCancel;
 
   @override
@@ -45,13 +42,9 @@ class AddItemSheet extends StatefulWidget {
 }
 
 class _AddItemSheetState extends State<AddItemSheet> {
-  final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
-  final _descriptionController = TextEditingController();
   final _imagePicker = ImagePicker();
-  late List<ItemPhoto> _existingPhotos;
+  late List<ItemPhoto> _existingPhotos = widget.initialItem?.photos ?? const [];
   final List<_PendingItemPhoto> _newPhotos = [];
-  String? _selectedCategoryId;
   bool _submitting = false;
   bool _pickingPhotos = false;
   String? _error;
@@ -61,34 +54,8 @@ class _AddItemSheetState extends State<AddItemSheet> {
   static const _photoQuality = 82;
   static const _previewCacheSize = 156;
 
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _descriptionController.dispose();
-    super.dispose();
-  }
-
-  String get _selectedCategoryLabel {
-    for (final category in _categoryOptions) {
-      if (category.id == _selectedCategoryId) return category.name;
-    }
-    return '';
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    final item = widget.initialItem;
-    _existingPhotos = item?.photos ?? const [];
-    if (item != null) {
-      _nameController.text = item.name;
-      _descriptionController.text = item.description;
-      _selectedCategoryId = item.categoryId.isNotEmpty ? item.categoryId : null;
-    }
-  }
-
-  Future<void> _submit() async {
-    if (!_formKey.currentState!.validate() || _submitting || _pickingPhotos) {
+  Future<void> _submit(ItemDraft draft) async {
+    if (_submitting || _pickingPhotos) {
       return;
     }
     FocusScope.of(context).unfocus();
@@ -98,9 +65,9 @@ class _AddItemSheetState extends State<AddItemSheet> {
     });
     try {
       final item = await widget.onSubmit(
-        _nameController.text.trim(),
-        _selectedCategoryId ?? '',
-        _descriptionController.text.trim(),
+        draft.name,
+        draft.categoryId,
+        draft.description,
         await _photoParts(),
       );
       if (mounted) {
@@ -113,7 +80,9 @@ class _AddItemSheetState extends State<AddItemSheet> {
       }
     } catch (error) {
       if (mounted) {
-        setState(() => _error = error.toString());
+        setState(
+          () => _error = error is StateError ? error.message : error.toString(),
+        );
       }
     } finally {
       if (mounted) {
@@ -222,7 +191,7 @@ class _AddItemSheetState extends State<AddItemSheet> {
   Future<List<MultipartFilePart>> _photoParts() async {
     if (!_photoListChanged) return const [];
     if (_photoCount == 0 && (widget.initialItem?.photos.isNotEmpty ?? false)) {
-      throw StateError('当前接口暂不支持清空所有照片，请至少保留一张照片或新增一张照片');
+      throw StateError('请至少保留一张照片，或添加新照片后再保存');
     }
     final parts = <MultipartFilePart>[];
     for (final photo in _existingPhotos) {
@@ -297,735 +266,57 @@ class _AddItemSheetState extends State<AddItemSheet> {
     return 'image/jpeg';
   }
 
-  List<ItemCategory> get _categoryOptions {
-    final options = [...widget.categories];
-    final item = widget.initialItem;
-    if (item != null &&
-        item.categoryId.isNotEmpty &&
-        item.categoryName.isNotEmpty &&
-        !options.any((category) => category.id == item.categoryId)) {
-      options.add(
-        ItemCategory(
-          id: item.categoryId,
-          key: item.categoryKey,
-          name: item.categoryName,
-        ),
-      );
-    }
-    return options;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-    final categoryOptions = _categoryOptions;
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 180),
-      curve: Curves.easeOut,
-      padding: EdgeInsets.only(bottom: bottomInset),
-      child: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 10, 24, 28),
-          child: Form(
-            key: _formKey,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minWidth: double.infinity,
-                    minHeight: 56,
-                  ),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Positioned(
-                        top: 0,
-                        child: Container(
-                          width: 38,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFD8D8DD),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(36, 27, 36, 5),
-                        child: Text(
-                          widget.title,
-                          style: PicpacTypography.contentTitle,
-                        ),
-                      ),
-                      if (widget.onBack != null)
-                        Positioned(
-                          left: -12,
-                          top: 16,
-                          child: IconButton(
-                            onPressed: widget.onBack,
-                            icon: const Icon(Icons.chevron_left_rounded),
-                            iconSize: 32,
-                            color: Colors.black,
-                          ),
-                        ),
-                      Positioned(
-                        right: -9,
-                        top: 20,
-                        child: IconButton(
-                          onPressed:
-                              widget.onCancel ??
-                              () => Navigator.of(context).pop(),
-                          icon: const Icon(Icons.close_rounded),
-                          iconSize: 24,
-                          color: const Color(0xFF33363D),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _nameController,
-                  textInputAction: TextInputAction.done,
-                  decoration: _inputDecoration(
-                    widget.initialItem == null ? '名称 *' : '手机',
-                  ),
-                  maxLength: 20,
-                  buildCounter: _buildCounter,
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return '请输入物品名称';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 12),
-                FormField<String>(
-                  initialValue: _selectedCategoryId,
-                  validator: (_) {
-                    final value = _selectedCategoryId;
-                    if (value == null || value.trim().isEmpty) {
-                      return '请选择分类';
-                    }
-                    return null;
-                  },
-                  builder: (field) {
-                    return _CategoryPickerField(
-                      label: _selectedCategoryLabel,
-                      hintText: '分类 *',
-                      categories: categoryOptions,
-                      enabled: !_submitting,
-                      errorText: field.errorText,
-                      onChanged: (category) {
-                        setState(() => _selectedCategoryId = category.id);
-                        field.didChange(category.id);
-                      },
-                    );
-                  },
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _descriptionController,
-                  minLines: 4,
-                  maxLines: 4,
-                  maxLength: 200,
-                  buildCounter: _buildCounter,
-                  textInputAction: TextInputAction.done,
-                  decoration: _inputDecoration(
-                    widget.initialItem == null ? '描述（选填）' : '添加描述...',
-                  ),
-                ),
-                const SizedBox(height: 10),
-                _PhotoPickerGrid(
-                  existingPhotos: _existingPhotos,
-                  newPhotos: _newPhotos,
-                  enabled: !_submitting && !_pickingPhotos,
-                  maxPhotos: _maxPhotos,
-                  onAdd: _pickImage,
-                  onRemoveExisting: (index) {
-                    setState(() {
-                      _existingPhotos = [
-                        ..._existingPhotos.take(index),
-                        ..._existingPhotos.skip(index + 1),
-                      ];
-                    });
-                  },
-                  onRemoveNew: (index) {
-                    setState(() => _newPhotos.removeAt(index));
-                  },
-                ),
-                if (widget.initialItem == null) ...[
-                  const SizedBox(height: 8),
-                  Text('照片（选填）', style: PicpacTypography.caption),
-                ],
-                if (_error != null) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    _error!,
-                    style: PicpacTypography.caption.copyWith(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 28),
-                Center(
-                  child: SizedBox(
-                    width: 168,
-                    height: 49,
-                    child: FilledButton(
-                      onPressed: _submitting || _pickingPhotos ? null : _submit,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF4DBDBB),
-                        foregroundColor: PicpacTypography.heading,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(25),
-                        ),
-                        elevation: 8,
-                        shadowColor: const Color(0x22000000),
-                      ),
-                      child: _submitting
-                          ? const SizedBox.square(
-                              dimension: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : Text(
-                              widget.submitLabel,
-                              style: PicpacTypography.action,
-                            ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  InputDecoration _inputDecoration(String hintText) {
-    return InputDecoration(
-      hintText: hintText,
-      hintStyle: PicpacTypography.hint,
-      filled: true,
-      fillColor: const Color(0xFFF0F1F6),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide.none,
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide.none,
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide.none,
-      ),
-    );
-  }
-
-  Widget _buildCounter(
-    BuildContext context, {
-    required int currentLength,
-    required bool isFocused,
-    int? maxLength,
-  }) => Text(
-    '$currentLength/$maxLength${currentLength == maxLength ? ' · 已达字数上限' : ''}',
-    style: PicpacTypography.caption.copyWith(
-      color: currentLength == maxLength
-          ? Theme.of(context).colorScheme.error
-          : PicpacTypography.muted,
-    ),
+  Widget _photoGrid() => _PhotoPickerGrid(
+    existingPhotos: _existingPhotos,
+    newPhotos: _newPhotos,
+    enabled: !_submitting && !_pickingPhotos,
+    maxPhotos: _maxPhotos,
+    onAdd: _pickImage,
+    onRemoveExisting: (index) {
+      setState(() {
+        _existingPhotos = [
+          ..._existingPhotos.take(index),
+          ..._existingPhotos.skip(index + 1),
+        ];
+      });
+    },
+    onRemoveNew: (index) {
+      setState(() => _newPhotos.removeAt(index));
+    },
   );
-}
-
-class _PhotoPickerGrid extends StatelessWidget {
-  const _PhotoPickerGrid({
-    required this.existingPhotos,
-    required this.newPhotos,
-    required this.enabled,
-    required this.maxPhotos,
-    required this.onAdd,
-    required this.onRemoveExisting,
-    required this.onRemoveNew,
-  });
-
-  final List<ItemPhoto> existingPhotos;
-  final List<_PendingItemPhoto> newPhotos;
-  final bool enabled;
-  final int maxPhotos;
-  final VoidCallback onAdd;
-  final ValueChanged<int> onRemoveExisting;
-  final ValueChanged<int> onRemoveNew;
 
   @override
   Widget build(BuildContext context) {
-    final total = existingPhotos.length + newPhotos.length;
-    return Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      children: [
-        for (var index = 0; index < existingPhotos.length; index += 1)
-          _PhotoTile(
-            enabled: enabled,
-            onRemove: () => onRemoveExisting(index),
-            child: _RemotePhotoImage(photo: existingPhotos[index]),
-          ),
-        for (var index = 0; index < newPhotos.length; index += 1)
-          _PhotoTile(
-            enabled: enabled,
-            onRemove: () => onRemoveNew(index),
-            child: Image.memory(
-              newPhotos[index].bytes,
-              fit: BoxFit.cover,
-              cacheWidth: _AddItemSheetState._previewCacheSize,
-              gaplessPlayback: true,
+    final item = widget.initialItem;
+    return ItemFormSheet(
+      initial: item == null
+          ? null
+          : ItemDraft(
+              name: item.name,
+              description: item.description,
+              categoryId: item.categoryId,
+              categoryName: item.categoryName,
+              categoryKey: item.categoryKey,
             ),
-          ),
-        if (total < maxPhotos) _AddPhotoTile(enabled: enabled, onTap: onAdd),
-      ],
-    );
-  }
-}
-
-class _PendingItemPhoto {
-  const _PendingItemPhoto({
-    required this.fileName,
-    required this.contentType,
-    required this.bytes,
-  });
-
-  final String fileName;
-  final String contentType;
-  final Uint8List bytes;
-}
-
-class _PhotoTile extends StatelessWidget {
-  const _PhotoTile({
-    required this.child,
-    required this.enabled,
-    required this.onRemove,
-  });
-
-  final Widget child;
-  final bool enabled;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 78,
-      height: 78,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFBFC5CC), width: 1.2),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: child,
-            ),
-          ),
-          Positioned(
-            right: -7,
-            top: -7,
-            child: GestureDetector(
-              onTap: enabled ? onRemove : null,
-              child: Container(
-                width: 22,
-                height: 22,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFF5757),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.close_rounded,
-                  color: Colors.white,
-                  size: 16,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RemotePhotoImage extends StatelessWidget {
-  const _RemotePhotoImage({required this.photo});
-
-  final ItemPhoto photo;
-
-  @override
-  Widget build(BuildContext context) {
-    final imageUrl = photo.bestDisplayUrl;
-    if (imageUrl.isEmpty) {
-      return const Icon(
-        Icons.photo_camera_outlined,
-        color: Color(0xFF4DBDBB),
-        size: 30,
-      );
-    }
-    return ImagePreview(
-      sourceUrl: photo.bestSourceUrl,
-      child: Image.network(
-        imageUrl,
-        fit: BoxFit.cover,
-        cacheWidth: _AddItemSheetState._previewCacheSize,
-        gaplessPlayback: true,
-        errorBuilder: (context, error, stackTrace) {
-          return const Icon(
-            Icons.photo_camera_outlined,
-            color: Color(0xFF4DBDBB),
-            size: 30,
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _AddPhotoTile extends StatelessWidget {
-  const _AddPhotoTile({required this.enabled, required this.onTap});
-
-  final bool enabled;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: enabled ? onTap : null,
-      child: CustomPaint(
-        painter: _DashedPhotoBorderPainter(
-          color: enabled ? const Color(0xFFBFC5CC) : const Color(0xFFE1E4EA),
-          radius: 12,
-        ),
-        child: Container(
-          width: 78,
-          height: 78,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: const Color(0xFFF7F8FA),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Icon(
-            Icons.add_photo_alternate_outlined,
-            color: enabled ? const Color(0xFF4DBDBB) : const Color(0xFFB7BBC3),
-            size: 30,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DashedPhotoBorderPainter extends CustomPainter {
-  const _DashedPhotoBorderPainter({required this.color, required this.radius});
-
-  final Color color;
-  final double radius;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          (Offset.zero & size).deflate(0.75),
-          Radius.circular(radius),
-        ),
-      );
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    for (final metric in path.computeMetrics()) {
-      var distance = 0.0;
-      while (distance < metric.length) {
-        final next = distance + 5;
-        canvas.drawPath(metric.extractPath(distance, next), paint);
-        distance = next + 4;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DashedPhotoBorderPainter oldDelegate) {
-    return oldDelegate.color != color || oldDelegate.radius != radius;
-  }
-}
-
-class _CategoryPickerField extends StatefulWidget {
-  const _CategoryPickerField({
-    required this.label,
-    required this.hintText,
-    required this.categories,
-    required this.enabled,
-    required this.onChanged,
-    this.errorText,
-  });
-
-  final String label;
-  final String hintText;
-  final List<ItemCategory> categories;
-  final bool enabled;
-  final ValueChanged<ItemCategory> onChanged;
-  final String? errorText;
-
-  @override
-  State<_CategoryPickerField> createState() => _CategoryPickerFieldState();
-}
-
-class _CategoryPickerFieldState extends State<_CategoryPickerField> {
-  final _layerLink = LayerLink();
-  final _searchController = TextEditingController();
-  OverlayEntry? _overlayEntry;
-
-  @override
-  void dispose() {
-    _overlayEntry?.remove();
-    _overlayEntry?.dispose();
-    _overlayEntry = null;
-    _searchController.dispose();
-    super.dispose();
-  }
-
-  void _toggleOverlay() {
-    if (!widget.enabled) return;
-    if (_overlayEntry == null) {
-      _showOverlay();
-    } else {
-      _hideOverlay();
-    }
-  }
-
-  void _showOverlay() {
-    final renderBox = context.findRenderObject() as RenderBox?;
-    final size = renderBox?.size ?? const Size(0, 52);
-    _searchController.clear();
-    _overlayEntry = OverlayEntry(
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setOverlayState) {
-            final query = _searchController.text.trim().toLowerCase();
-            final categories = query.isEmpty
-                ? widget.categories
-                : widget.categories
-                      .where(
-                        (category) =>
-                            category.name.toLowerCase().contains(query) ||
-                            category.key.toLowerCase().contains(query),
-                      )
-                      .toList(growable: false);
-            return Stack(
-              children: [
-                Positioned.fill(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.translucent,
-                    onTap: _hideOverlay,
-                    child: const SizedBox.expand(),
-                  ),
-                ),
-                CompositedTransformFollower(
-                  link: _layerLink,
-                  showWhenUnlinked: false,
-                  offset: Offset(0, size.height + 6),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: SizedBox(
-                      width: size.width,
-                      child: _CategoryPickerMenu(
-                        searchController: _searchController,
-                        categories: categories,
-                        onSearchChanged: (_) => setOverlayState(() {}),
-                        onSelected: (category) {
-                          widget.onChanged(category);
-                          _hideOverlay();
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-    Overlay.of(context).insert(_overlayEntry!);
-    setState(() {});
-  }
-
-  void _hideOverlay() {
-    _overlayEntry?.remove();
-    _overlayEntry?.dispose();
-    _overlayEntry = null;
-    if (mounted) setState(() {});
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final hasValue = widget.label.trim().isNotEmpty;
-    return CompositedTransformTarget(
-      link: _layerLink,
-      child: Column(
+      categories: widget.categories,
+      extra: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          GestureDetector(
-            onTap: _toggleOverlay,
-            child: Container(
-              height: 52,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF0F1F6),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      hasValue ? widget.label : widget.hintText,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: hasValue
-                          ? PicpacTypography.body
-                          : PicpacTypography.hint,
-                    ),
-                  ),
-                  Icon(
-                    _overlayEntry == null
-                        ? Icons.keyboard_arrow_down_rounded
-                        : Icons.keyboard_arrow_up_rounded,
-                    color: const Color(0xFFB7BBC3),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (widget.errorText != null) ...[
-            const SizedBox(height: 6),
-            Padding(
-              padding: const EdgeInsets.only(left: 12),
-              child: Text(
-                widget.errorText!,
-                style: PicpacTypography.caption.copyWith(
-                  color: Theme.of(context).colorScheme.error,
-                ),
+          _photoGrid(),
+          if (_error != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              _error!,
+              style: PicpacTypography.caption.copyWith(
+                color: Theme.of(context).colorScheme.error,
               ),
             ),
           ],
         ],
       ),
-    );
-  }
-}
-
-class _CategoryPickerMenu extends StatelessWidget {
-  const _CategoryPickerMenu({
-    required this.searchController,
-    required this.categories,
-    required this.onSearchChanged,
-    required this.onSelected,
-  });
-
-  final TextEditingController searchController;
-  final List<ItemCategory> categories;
-  final ValueChanged<String> onSearchChanged;
-  final ValueChanged<ItemCategory> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(maxHeight: 286),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE1E4EA)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x26000000),
-            blurRadius: 18,
-            offset: Offset(0, 8),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-            child: SizedBox(
-              height: 40,
-              child: TextField(
-                controller: searchController,
-                textInputAction: TextInputAction.search,
-                autofocus: true,
-                onChanged: onSearchChanged,
-                decoration: InputDecoration(
-                  hintText: '搜索分类',
-                  hintStyle: PicpacTypography.hint,
-                  prefixIcon: const Icon(
-                    Icons.search_rounded,
-                    color: Color(0xFFAEB5BE),
-                    size: 20,
-                  ),
-                  prefixIconConstraints: const BoxConstraints(minWidth: 38),
-                  filled: true,
-                  fillColor: const Color(0xFFF0F1F6),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(999),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Flexible(
-            child: categories.isEmpty
-                ? Padding(
-                    padding: EdgeInsets.symmetric(vertical: 28),
-                    child: Text('没有匹配分类', style: PicpacTypography.hint),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    shrinkWrap: true,
-                    itemCount: categories.length,
-                    itemBuilder: (context, index) {
-                      final category = categories[index];
-                      return InkWell(
-                        onTap: () => onSelected(category),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 18,
-                            vertical: 13,
-                          ),
-                          child: Text(
-                            category.name,
-                            style: PicpacTypography.listTitle,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-          ),
-        ],
-      ),
+      saving: _submitting,
+      onClose: widget.onCancel,
+      onSubmit: _pickingPhotos ? null : _submit,
     );
   }
 }
