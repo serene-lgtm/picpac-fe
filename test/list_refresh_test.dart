@@ -385,7 +385,7 @@ void main() {
         await tester.enterText(find.byType(TextField), '雨伞');
         await tester.pump();
         await tap(tester, find.text('开始解析'));
-        await tap(tester, find.text('全部保存（1 项）'));
+        await tap(tester, find.text('全部保存（1 件）'));
         await tester.pump(AppToast.duration);
         expect(find.text('雨伞'), findsOneWidget);
         expect(

@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:picpac_fe/app/theme.dart';
+import 'package:picpac_fe/app/typography.dart';
 import 'package:picpac_fe/core/network/api_exception.dart';
 import 'package:picpac_fe/features/items/data/item.dart';
 import 'package:picpac_fe/features/items/data/item_repository.dart';
 import 'package:picpac_fe/features/items/presentation/widgets/ai_bulk_add_item_sheet.dart';
+import 'package:picpac_fe/shared/widgets/app_toast.dart';
 
 class _LimitedRepository extends Fake implements ItemRepository {
   @override
@@ -26,7 +31,139 @@ class _ScenarioRepository extends Fake implements ItemRepository {
   }
 }
 
+class _PendingRepository extends Fake implements ItemRepository {
+  final result = Completer<List<ItemDraft>>();
+
+  @override
+  Future<List<ItemDraft>> generateItemDrafts(String text) => result.future;
+}
+
 void main() {
+  const teal = Color(0xFF48B3AF);
+  Color? background(WidgetTester tester, String label) => tester
+      .widget<Material>(
+        find
+            .ancestor(of: find.text(label), matching: find.byType(Material))
+            .first,
+      )
+      .color;
+
+  testWidgets('add methods use the two translucent palette surfaces', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: PicpacTheme.light(),
+        home: Scaffold(
+          body: AddItemMethodSheet(onManual: () {}, onAiBulk: () {}),
+        ),
+      ),
+    );
+    expect(
+      background(tester, '逐一添加'),
+      const Color(0xFFFEC7B4).withValues(alpha: .36),
+    );
+    expect(background(tester, 'AI 批量添加'), teal.withValues(alpha: .36));
+    expect(
+      tester.widget<Text>(find.text('逐一添加')).style,
+      PicpacTypography.listTitle,
+    );
+    expect(
+      tester.getSize(find.text('逐一添加')).height,
+      tester.getSize(find.text('AI 批量添加')).height,
+    );
+  });
+
+  testWidgets(
+    'example selection follows input and keeps the action above the keyboard',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: PicpacTheme.light(),
+          home: Scaffold(
+            resizeToAvoidBottomInset: false,
+            body: AiBulkAddItemSheet(
+              repository: _PendingRepository(),
+              categories: const [],
+            ),
+          ),
+        ),
+      );
+      final submit = find.widgetWithText(FilledButton, '开始解析');
+      expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+      expect(
+        tester.getTopLeft(find.text('西藏旅行')).dy,
+        tester.getTopLeft(find.text('办公必备')).dy,
+      );
+      await tester.tap(find.text('露营用品'));
+      await tester.pumpAndSettle();
+      expect(background(tester, '露营用品'), teal);
+      expect(find.text('22/200'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), '背包' * 110);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 320);
+      await tester.pumpAndSettle();
+      expect(background(tester, '露营用品'), isNot(teal));
+      expect(find.textContaining('200/200'), findsOneWidget);
+      expect(submit.hitTestable(), findsOneWidget);
+      expect(tester.getBottomRight(submit).dy, lessThanOrEqualTo(844 - 320));
+    },
+  );
+
+  testWidgets(
+    'review supports preview, editing and confirmed removal on a narrow phone',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 568);
+      addTearDown(tester.view.reset);
+      final repository = _PendingRepository();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: PicpacTheme.light(),
+          home: Scaffold(
+            body: AiBulkAddItemSheet(
+              repository: repository,
+              categories: const [],
+            ),
+          ),
+        ),
+      );
+      await tester.enterText(find.byType(TextField), '周末露营');
+      await tester.pump();
+      await tester.tap(find.text('开始解析'));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('AI 正在解析'), findsOneWidget);
+      repository.result.complete(const [
+        ItemDraft(name: '露营灯', categoryId: '1', categoryName: '户外用品'),
+        ItemDraft(name: '防潮垫', categoryId: '1', categoryName: '户外用品'),
+      ]);
+      await tester.pumpAndSettle();
+      expect(find.text('共 2 件'), findsOneWidget);
+      await tester.tap(find.text('露营灯'));
+      await tester.pumpAndSettle();
+      expect(find.text('查看物品'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.close_rounded).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('编辑草稿').first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, '手电筒');
+      await tester.ensureVisible(find.text('保存'));
+      await tester.tap(find.text('保存'));
+      await tester.pumpAndSettle();
+      await tester.pump(AppToast.duration);
+      expect(find.text('手电筒'), findsOneWidget);
+      await tester.tap(find.byTooltip('删除草稿').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('删除'));
+      await tester.pumpAndSettle();
+      await tester.pump(AppToast.duration);
+      expect(find.text('防潮垫'), findsNothing);
+      expect(find.text('全部保存（1 件）'), findsOneWidget);
+    },
+  );
+
   testWidgets('empty input result can be refined and reviewed before saving', (
     tester,
   ) async {
@@ -59,7 +196,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(repository.requests, ['帮我添加一些东西', '帮我添加去西藏旅行需要的东西']);
     expect(find.text('旅行物品1'), findsOneWidget);
-    expect(find.text('全部保存（12 项）'), findsOneWidget);
+    expect(find.text('全部保存（12 件）'), findsOneWidget);
     await tester.drag(find.byType(ListView), const Offset(0, -1000));
     await tester.pumpAndSettle();
     expect(find.text('旅行物品12'), findsOneWidget);
