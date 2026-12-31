@@ -4,19 +4,31 @@ Future<String?> _showPackNameSheet(
   BuildContext context,
   _PackDraft draft, {
   bool renaming = false,
-}) => showModalBottomSheet<String>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  enableDrag: false,
-  barrierColor: Colors.black.withValues(alpha: 0.42),
-  backgroundColor: Colors.transparent,
-  builder: (_) => _CreatePackNameForm(
-    name: draft.name,
-    count: draft.selected.length,
-    renaming: renaming,
-  ),
-);
+}) {
+  final navigator = Navigator.of(context);
+  final labels = MaterialLocalizations.of(context);
+  final route = ModalBottomSheetRoute<String>(
+    capturedThemes: InheritedTheme.capture(
+      from: context,
+      to: navigator.context,
+    ),
+    isScrollControlled: true,
+    useSafeArea: true,
+    enableDrag: false,
+    barrierLabel: labels.scrimLabel,
+    barrierOnTapHint: labels.scrimOnTapHint(labels.bottomSheetLabel),
+    modalBarrierColor: Colors.black.withValues(alpha: 0.42),
+    backgroundColor: Colors.transparent,
+    builder: (_) => _CreatePackNameForm(
+      name: draft.name,
+      count: draft.selected.length,
+      renaming: renaming,
+    ),
+  );
+  // The pop result arrives before the outgoing editor leaves the overlay.
+  navigator.push(route);
+  return route.completed;
+}
 
 class _CreatePackNameForm extends StatefulWidget {
   const _CreatePackNameForm({

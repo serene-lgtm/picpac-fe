@@ -52,24 +52,26 @@ class _PacksPageState extends State<PacksPage> {
 
   Future<void> _openCreatePack() async {
     final draft = _PackDraft('');
+    final navigator = Navigator.of(context);
+    final owner = ModalRoute.of(context);
     while (true) {
-      if (!mounted) return;
+      if (!mounted || owner == null || !owner.isCurrent) return;
       final name = await _showPackNameSheet(context, draft);
-      if (name == null || !mounted) return;
+      if (name == null || !mounted || !owner.isCurrent) return;
       draft.name = name;
-      final created = await Navigator.of(context).push(
-        MaterialPageRoute<_PackPickerResult>(
-          builder: (_) => PackItemPickerPage._create(
-            draft: draft,
-            itemRepository: widget.itemRepository,
-            packRepository: widget.packRepository,
-          ),
+      final picker = MaterialPageRoute<_PackPickerResult>(
+        builder: (_) => PackItemPickerPage._create(
+          draft: draft,
+          itemRepository: widget.itemRepository,
+          packRepository: widget.packRepository,
         ),
       );
+      navigator.push(picker);
+      final created = await picker.completed;
       // Toolbar back, system back and iOS swipe all return to step one.
       if (created == null) continue;
       if (created is! _PackItemsEditResult) return;
-      if (!mounted) return;
+      if (!mounted || !owner.isCurrent) return;
       await _openPack(
         created.pack,
         items: created.items,
