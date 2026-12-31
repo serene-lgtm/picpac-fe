@@ -9,6 +9,7 @@ import '../../../auth/data/auth_error_message.dart';
 import '../../../auth/data/auth_repository.dart';
 import '../../../auth/data/password_rules.dart';
 import '../../../auth/presentation/controllers/sms_code_controller.dart';
+import '../../../auth/presentation/controllers/sms_verification_cooldown.dart';
 import '../../../auth/presentation/widgets/password_field.dart';
 import '../../../auth/presentation/widgets/password_requirements.dart';
 import '../../data/me_repository.dart';
@@ -41,6 +42,9 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
   late final _sms = SmsCodeController(widget.authRepository)
     ..updatePhone(_phone.text)
     ..addListener(_smsChanged);
+  late final _verification = SmsVerificationCooldown()
+    ..addListener(_smsChanged);
+  int get _wait => _verification.remaining(_phone.text);
   void _smsChanged() => setState(() {});
   VoidCallback? _dismissToast;
   bool _saving = false;
@@ -50,6 +54,7 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
       RegExp(r'^(\+86)?1[3-9][0-9]{9}$').hasMatch(value.trim());
   bool get _knownPhone => _validPhone(widget.phone);
   bool get _valid =>
+      _wait == 0 &&
       _validPhone(_phone.text) &&
       RegExp(r'^[0-9]{6}$').hasMatch(_code.text) &&
       PasswordRules(_password.text).isValid &&
@@ -57,6 +62,7 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
 
   @override
   void dispose() {
+    _verification.dispose();
     _sms.dispose();
     _password.dispose();
     _confirmation.dispose();
@@ -98,6 +104,7 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
     } on ApiException catch (error) {
       if (mounted) {
         setState(() => _saving = false);
+        _verification.record(_phone.text, error);
         _showToast(_resetError(error));
       }
       return;
@@ -264,7 +271,7 @@ class _MeResetPasswordPageState extends State<MeResetPasswordPage> {
                 ]),
                 const SizedBox(height: 16),
                 MePrimaryButton(
-                  label: '确认重置',
+                  label: _wait > 0 ? '${_wait}s 后重试' : '确认重置',
                   onPressed: _valid && !_sms.isSending && !_saving
                       ? _save
                       : null,

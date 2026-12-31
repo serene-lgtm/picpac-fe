@@ -9,6 +9,7 @@ import '../../../../shared/widgets/app_toast.dart';
 import '../../data/auth_repository.dart';
 import '../../data/auth_error_message.dart';
 import '../controllers/sms_code_controller.dart';
+import '../controllers/sms_verification_cooldown.dart';
 import '../widgets/login_header.dart';
 import '../widgets/password_field.dart';
 
@@ -31,6 +32,10 @@ class _LoginPageState extends State<LoginPage> {
   final _passwordController = TextEditingController();
   late final _sms = SmsCodeController(widget.authRepository)
     ..addListener(_smsChanged);
+  late final _verification = SmsVerificationCooldown()
+    ..addListener(() => setState(() {}));
+  int get _wait =>
+      _passwordMode ? 0 : _verification.remaining(_phoneController.text);
   bool _passwordMode = false;
   bool _submitting = false;
   String? _errorText;
@@ -43,7 +48,12 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   String? get _visibleError =>
-      _errorText ?? (_passwordMode ? null : _cooldownError);
+      _errorText ??
+      (_wait > 0
+          ? verificationLimitMessage
+          : _passwordMode
+          ? null
+          : _cooldownError);
 
   static const _teal = Color(0xFF4DBDBB);
 
@@ -54,12 +64,14 @@ class _LoginPageState extends State<LoginPage> {
   bool get _canSubmit =>
       _phone != null &&
       !_submitting &&
+      _wait == 0 &&
       (_passwordMode
           ? _passwordController.text.isNotEmpty
-          : RegExp(r'^\d{4,6}$').hasMatch(_codeController.text));
+          : RegExp(r'^\d{6}$').hasMatch(_codeController.text));
 
   @override
   void dispose() {
+    _verification.dispose();
     _sms.dispose();
     _phoneController.dispose();
     _codeController.dispose();
@@ -98,6 +110,7 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<void> _submit() async {
     if (!_canSubmit) return;
+    final phone = _phone!;
     FocusScope.of(context).unfocus();
     setState(() {
       _submitting = true;
@@ -106,17 +119,21 @@ class _LoginPageState extends State<LoginPage> {
     try {
       final session = _passwordMode
           ? await widget.authRepository.loginWithPassword(
-              phone: _phone!,
+              phone: phone,
               password: _passwordController.text,
             )
           : await widget.authRepository.loginWithPhone(
-              phone: _phone!,
+              phone: phone,
               code: _codeController.text,
             );
       if (!mounted) return;
       await widget.onLogin(session);
     } on ApiException catch (error) {
       if (!mounted) return;
+      if (!_passwordMode) {
+        _verification.record(phone, error);
+        if (_wait > 0) return;
+      }
       setState(
         () => _errorText = _passwordMode && error.statusCode == 401
             ? '手机号或密码错误，连续输错 5 次将锁定 15 分钟'
@@ -329,7 +346,11 @@ class _LoginPageState extends State<LoginPage> {
                                       ),
                                     )
                                   : Text(
-                                      _passwordMode ? '登录' : '登录 / 注册',
+                                      _wait > 0
+                                          ? '${_wait}s 后重试'
+                                          : _passwordMode
+                                          ? '登录'
+                                          : '登录 / 注册',
                                       style: PicpacTypography.action,
                                     ),
                             ),
