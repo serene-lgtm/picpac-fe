@@ -1,5 +1,15 @@
 part of 'create_pack_page.dart';
 
+// Scoped to one creation flow. Map insertion order determines the pack cover.
+class _PackDraft {
+  _PackDraft(this.name);
+
+  String name;
+  final selected = <String, Item>{};
+  String query = '';
+  String? categoryId;
+}
+
 class PackItemPickerPage extends StatefulWidget {
   const PackItemPickerPage({
     super.key,
@@ -7,13 +17,26 @@ class PackItemPickerPage extends StatefulWidget {
     required this.itemRepository,
     required this.packRepository,
     this.existingPack,
+    this.onRenamed,
     this.existingItems = const [],
-  });
+  }) : _draft = null;
 
+  PackItemPickerPage._create({
+    required _PackDraft draft,
+    required this.itemRepository,
+    required this.packRepository,
+  }) : _draft = draft,
+       packName = draft.name,
+       existingPack = null,
+       onRenamed = null,
+       existingItems = const [];
+
+  final _PackDraft? _draft;
   final String packName;
   final ItemRepository itemRepository;
   final PackRepository packRepository;
   final Pack? existingPack;
+  final ValueChanged<Pack>? onRenamed;
   final List<Item> existingItems;
 
   @override
@@ -21,23 +44,31 @@ class PackItemPickerPage extends StatefulWidget {
 }
 
 class _PackItemPickerPageState extends State<PackItemPickerPage> {
+  late final _draft = widget._draft ?? _PackDraft(widget.packName);
   late final _searchController = DebouncedSearchController(_searchItems);
   late Future<List<Item>> _itemsFuture;
   List<ItemCategory> _categories = const [];
-  String? _selectedCategoryId;
-  final Set<String> _selectedItemIds = {};
-  final Map<String, Item> _knownItemsById = {};
   bool _submitting = false;
-  String? _error;
+  late Pack? _pack = widget.existingPack;
+
+  bool get _canAdd {
+    final pack = _pack;
+    return pack == null ||
+        _draft.selected.keys.any((id) => !pack.items.contains(id));
+  }
 
   @override
   void initState() {
     super.initState();
     for (final item in widget.existingItems) {
-      _selectedItemIds.add(item.id);
-      _knownItemsById[item.id] = item;
+      _draft.selected[item.id] = item;
     }
-    _itemsFuture = widget.itemRepository.listItems();
+    if (_draft.query.trim().isEmpty) {
+      _itemsFuture = widget.itemRepository.listItems();
+    } else {
+      _searchController.text = _draft.query;
+      _searchController.submit(_draft.query);
+    }
     unawaited(_loadCategories());
   }
 
@@ -45,6 +76,34 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _rename() async {
+    FocusScope.of(context).unfocus();
+    final name = await _showPackNameSheet(context, _draft, renaming: true);
+    if (mounted && name != null) setState(() => _draft.name = name);
+  }
+
+  Future<void> _openMoreActions() async {
+    final pack = _pack;
+    final menu = pack == null
+        ? _showPackMoreActions(context, name: _draft.name)
+        : _showSavedPackActions(
+            context,
+            pack: pack,
+            repository: widget.packRepository,
+            onRenamed: (updated) {
+              setState(() => _pack = updated);
+              widget.onRenamed?.call(updated);
+            },
+          );
+    final action = await menu;
+    if (!mounted) return;
+    if (action == _PackAction.deleted) {
+      Navigator.of(context).pop(const _PackDeleted());
+    } else if (pack == null && action == _PackAction.editName) {
+      await _rename();
+    }
   }
 
   void _searchItems(String query) {
@@ -66,12 +125,12 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
   }
 
   void _handleCategorySelected(String? categoryId) {
-    if (categoryId == _selectedCategoryId) return;
-    setState(() => _selectedCategoryId = categoryId);
+    if (categoryId == _draft.categoryId) return;
+    setState(() => _draft.categoryId = categoryId);
   }
 
   List<Item> _filterItemsByCategory(List<Item> items) {
-    final categoryId = _selectedCategoryId;
+    final categoryId = _draft.categoryId;
     if (categoryId == null || categoryId.isEmpty) return items;
     final category = _categories.where((category) => category.id == categoryId);
     if (category.isEmpty) return items;
@@ -95,53 +154,51 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
   }
 
   Future<void> _submitItems() async {
-    if (_submitting) return;
-    setState(() {
-      _submitting = true;
-      _error = null;
-    });
+    if (_submitting || !_canAdd) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _submitting = true);
     try {
-      final existingPack = widget.existingPack;
-      final itemIds = _selectedItemIds.toList(growable: false);
+      final existingPack = _pack;
+      final selectedItems = _draft.selected.values.toList(growable: false);
+      final itemIds = _draft.selected.keys.toList(growable: false);
       Pack pack;
       if (existingPack == null) {
         pack = await widget.packRepository.createPack(
-          name: widget.packName,
+          name: _draft.name,
           itemIds: itemIds,
         );
       } else {
         final newItemIds = itemIds
             .where((id) => !existingPack.items.contains(id))
             .toList(growable: false);
-        if (newItemIds.isEmpty) {
-          if (!mounted) return;
-          Navigator.of(context).pop();
-          return;
-        }
         pack = await widget.packRepository.addPackItems(
           packId: existingPack.id,
           itemIds: newItemIds,
         );
       }
       if (!mounted) return;
-      final selectedItems = _selectedItemIds
-          .map((id) => _knownItemsById[id])
-          .nonNulls
-          .toList(growable: false);
       Navigator.of(
         context,
       ).pop(_PackItemsEditResult(pack: pack, items: selectedItems));
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
-      setState(() {
-        _error = error.toString();
-        _submitting = false;
-      });
+      setState(() => _submitting = false);
+      AppToast.show(context, '添加失败，请稍后重试');
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    return PopScope<_PackPickerResult>(
+      canPop: !_submitting,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) _draft.query = _searchController.text;
+      },
+      child: AbsorbPointer(absorbing: _submitting, child: _buildPicker()),
+    );
+  }
+
+  Widget _buildPicker() {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
@@ -152,16 +209,14 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
             builder: (context, snapshot) {
               final allItems = snapshot.data ?? const <Item>[];
               final visibleItems = _filterItemsByCategory(allItems);
-              for (final item in allItems) {
-                _knownItemsById[item.id] = item;
-              }
-
               return Column(
                 children: [
-                  _PickerTopBar(
-                    submitting: _submitting,
-                    onBack: () => Navigator.of(context).pop(),
-                    onDone: snapshot.hasData ? _submitItems : null,
+                  _PackTopBar(
+                    title: _pack == null ? _draft.name : '选择物品',
+                    leading: Icons.chevron_left_rounded,
+                    onLeadingTap: () => Navigator.of(context).pop(),
+                    trailing: Icons.more_horiz,
+                    onTrailingTap: _openMoreActions,
                   ),
                   Expanded(
                     child: ListView(
@@ -171,7 +226,7 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
                         const SizedBox(height: 8),
                         ItemCategoryTabs(
                           categories: _categories,
-                          selectedCategoryId: _selectedCategoryId,
+                          selectedCategoryId: _draft.categoryId,
                           onSelected: _handleCategorySelected,
                         ),
                         const SizedBox(height: 10),
@@ -185,13 +240,18 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
                             message: snapshot.error.toString(),
                             onRetry: _searchController.refresh,
                           )
+                        else if (visibleItems.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.only(top: 32),
+                            child: SearchEmptyIllustration(),
+                          )
                         else
                           ...visibleItems.map(
                             (item) => Padding(
                               padding: const EdgeInsets.only(bottom: 14),
                               child: _SelectableItemRow(
                                 item: item,
-                                selected: _selectedItemIds.contains(item.id),
+                                selected: _draft.selected.containsKey(item.id),
                                 disabled: widget.existingItems.any(
                                   (existing) => existing.id == item.id,
                                 ),
@@ -202,30 +262,37 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
                                     return;
                                   }
                                   setState(() {
-                                    if (_selectedItemIds.contains(item.id)) {
-                                      _selectedItemIds.remove(item.id);
-                                    } else {
-                                      _selectedItemIds.add(item.id);
-                                      _knownItemsById[item.id] = item;
+                                    if (_draft.selected.remove(item.id) ==
+                                        null) {
+                                      _draft.selected[item.id] = item;
                                     }
                                   });
                                 },
                               ),
                             ),
                           ),
-                        if (_error != null) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            _error!,
-                            style: PicpacTypography.caption.copyWith(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                   ),
-                  _PickerSelectionBar(count: _selectedItemIds.length),
+                  ClipRRect(
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(12),
+                    ),
+                    child: ActionFooter(
+                      minimumPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      leading: _PackSelectionSummary(
+                        items: _draft.selected.values,
+                      ),
+                      label: '添加',
+                      saving: _submitting,
+                      onPressed: snapshot.hasData && _canAdd
+                          ? _submitItems
+                          : null,
+                    ),
+                  ),
                 ],
               );
             },
@@ -236,29 +303,15 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
   }
 }
 
-class _PickerSelectionBar extends StatelessWidget {
-  const _PickerSelectionBar({required this.count});
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 48,
-      alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        color: Color(0xFFF7FFF8),
-        border: Border(top: BorderSide(color: Color(0xFFE7E7EC))),
-      ),
-      child: Text(
-        '已选中$count项',
-        style: PicpacTypography.label.copyWith(color: PicpacTypography.ink),
-      ),
-    );
-  }
+sealed class _PackPickerResult {
+  const _PackPickerResult();
 }
 
-class _PackItemsEditResult {
+class _PackDeleted extends _PackPickerResult {
+  const _PackDeleted();
+}
+
+class _PackItemsEditResult extends _PackPickerResult {
   const _PackItemsEditResult({required this.pack, required this.items});
 
   final Pack pack;

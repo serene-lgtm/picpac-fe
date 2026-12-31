@@ -30,37 +30,6 @@ class _PackLoadError extends StatelessWidget {
   }
 }
 
-class _PickerTopBar extends StatelessWidget {
-  const _PickerTopBar({
-    required this.submitting,
-    required this.onBack,
-    required this.onDone,
-  });
-
-  final bool submitting;
-  final VoidCallback onBack;
-  final VoidCallback? onDone;
-
-  @override
-  Widget build(BuildContext context) {
-    if (submitting) {
-      return const ModuleTopBar(
-        title: '选择物品',
-        leading: Icons.chevron_left_rounded,
-        trailingText: '',
-      );
-    }
-    return ModuleTopBar(
-      title: '选择物品',
-      leading: Icons.chevron_left_rounded,
-      trailingText: '完成',
-      trailingTextColor: PicpacTypography.heading,
-      onLeadingTap: onBack,
-      onTrailingTap: onDone,
-    );
-  }
-}
-
 class _PackSearchField extends StatelessWidget {
   const _PackSearchField({required this.controller, this.autofocus = false});
 

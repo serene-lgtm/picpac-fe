@@ -1,7 +1,5 @@
 part of 'ai_bulk_add_item_sheet.dart';
 
-const _draftCover = 'assets/common/ai_draft.svg';
-
 class _DraftReview extends StatelessWidget {
   const _DraftReview({
     required this.drafts,
@@ -114,12 +112,7 @@ class _ItemDraftTile extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(4, 8, 0, 8),
         child: Row(
           children: [
-            SvgPicture.asset(
-              _draftCover,
-              width: 42,
-              height: 42,
-              excludeFromSemantics: true,
-            ),
+            const DefaultItemCover(iconSize: 42, tiled: true),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -146,11 +139,7 @@ class _ItemDraftTile extends StatelessWidget {
             IconButton(
               tooltip: '编辑草稿',
               onPressed: onEdit,
-              icon: SvgPicture.asset(
-                'assets/common/draft_pencil.svg',
-                width: 24,
-                height: 24,
-              ),
+              icon: const DraftPencil(),
             ),
             IconButton(
               tooltip: '删除草稿',
@@ -178,14 +167,7 @@ class _DraftPreviewSheet extends StatelessWidget {
         children: [
           const _SheetHandleHeader(title: '查看物品'),
           const SizedBox(height: 20),
-          Center(
-            child: SvgPicture.asset(
-              _draftCover,
-              width: 180,
-              height: 180,
-              excludeFromSemantics: true,
-            ),
-          ),
+          const Center(child: DefaultItemCover(iconSize: 180, tiled: true)),
           const SizedBox(height: 16),
           Text(draft.name, style: PicpacTypography.contentTitle),
           if (draft.categoryName.isNotEmpty) ...[

@@ -61,6 +61,44 @@ void main() {
   );
 
   testWidgets(
+    'keyboard metrics during editor removal do not query inactive ancestors',
+    (tester) async {
+      final closing = ValueNotifier(false);
+      addTearDown(closing.dispose);
+      late final WidgetsBindingObserver region;
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (_, child) => KeyboardDismissRegion(child: child!),
+          home: Scaffold(
+            body: ValueListenableBuilder<bool>(
+              valueListenable: closing,
+              builder: (context, leaving, _) {
+                if (!leaving) return const TextField();
+                return Builder(
+                  builder: (context) {
+                    // The field has deactivated, but focus detaches at disposal.
+                    region.didChangeMetrics();
+                    return const SizedBox.shrink();
+                  },
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.showKeyboard(find.byType(TextField));
+      await tester.pumpAndSettle();
+      region =
+          tester.state(find.byType(KeyboardDismissRegion))
+              as WidgetsBindingObserver;
+      closing.value = true;
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.iOS}),
+  );
+
+  testWidgets(
     'native connection close clears the orphaned iOS client',
     (tester) async {
       await pumpForm(tester);

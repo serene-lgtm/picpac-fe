@@ -7,6 +7,8 @@ Future<bool?> showDeleteConfirmation({
   required BuildContext context,
   required String title,
   required String confirmLabel,
+  String? message,
+  String cancelLabel = '取消',
 }) {
   return showDialog<bool>(
     context: context,
@@ -33,6 +35,14 @@ Future<bool?> showDeleteConfirmation({
                 textAlign: TextAlign.center,
                 style: PicpacTypography.contentTitle,
               ),
+              if (message != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: PicpacTypography.body,
+                ),
+              ],
               const SizedBox(height: 20),
               SizedBox(
                 width: 158,
@@ -55,7 +65,7 @@ Future<bool?> showDeleteConfirmation({
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
                 child: Text(
-                  '取消',
+                  cancelLabel,
                   style: PicpacTypography.action.copyWith(
                     color: PicpacTypography.ink,
                   ),

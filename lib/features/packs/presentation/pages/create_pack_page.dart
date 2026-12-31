@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../app/typography.dart';
+import '../../../../shared/widgets/action_sheet_layout.dart';
 import '../../../../shared/widgets/creation_sheet.dart';
 import '../../../../shared/widgets/app_toast.dart';
 import '../../../../shared/widgets/delete_confirmation.dart';
@@ -38,9 +39,11 @@ part 'pack_search_page_part.dart';
 part 'pack_item_picker_page_part.dart';
 part 'pack_detail_page_part.dart';
 part '../widgets/pack_name_sheets.dart';
+part '../widgets/pack_more_actions.dart';
 part '../widgets/pack_edit_name_sheet.dart';
 part '../widgets/pack_list_widgets.dart';
 part '../widgets/pack_selectable_item_row.dart';
+part '../widgets/pack_selection_summary.dart';
 part '../widgets/pack_shared_widgets.dart';
 
 const _packGradientColors = [Color(0xFF48B3AF), Color(0xFFA7E399)];

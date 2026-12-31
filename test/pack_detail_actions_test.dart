@@ -7,6 +7,7 @@ import 'package:picpac_fe/features/packs/data/pack.dart';
 import 'package:picpac_fe/features/packs/data/pack_repository.dart';
 import 'package:picpac_fe/features/packs/presentation/pages/create_pack_page.dart';
 import 'package:picpac_fe/shared/widgets/app_toast.dart';
+import 'package:picpac_fe/shared/widgets/draft_pencil.dart';
 
 const _items = [
   Item(id: 'passport', name: '护照'),
@@ -44,6 +45,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(picker), Offset.zero);
     expect(find.text('选择物品'), findsOneWidget);
+    expect(find.byType(DraftPencil), findsNothing);
   });
 
   testWidgets(

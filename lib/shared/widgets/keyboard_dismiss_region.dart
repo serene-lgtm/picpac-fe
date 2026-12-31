@@ -20,21 +20,20 @@ class KeyboardDismissRegion extends StatefulWidget {
 class _KeyboardDismissRegionState extends State<KeyboardDismissRegion>
     with WidgetsBindingObserver {
   final Map<int, Offset> _outsideDownPositions = {};
-  bool _hadEditableFocus = false;
+  EditableTextState? _editor;
   bool _nativeCleanupScheduled = false;
 
-  EditableTextState? get _focusedEditor => FocusManager
-      .instance
-      .primaryFocus
-      ?.context
-      ?.findAncestorStateOfType<EditableTextState>();
+  EditableTextState? get _focusedEditor {
+    final editor = _editor;
+    if (editor == null || !editor.mounted) return null;
+    return editor.widget.focusNode.hasPrimaryFocus ? editor : null;
+  }
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     FocusManager.instance.addListener(_handleFocusChanged);
-    _hadEditableFocus = _focusedEditor != null;
   }
 
   @override
@@ -45,11 +44,14 @@ class _KeyboardDismissRegionState extends State<KeyboardDismissRegion>
   }
 
   void _handleFocusChanged() {
-    final hasEditableFocus = _focusedEditor != null;
-    if (_hadEditableFocus && !hasEditableFocus) {
-      _scheduleNativeCleanup();
-    }
-    _hadEditableFocus = hasEditableFocus;
+    // Focus notifications run outside build. Keyboard metrics and rebuilds can
+    // arrive after a field deactivates but before its focus node detaches.
+    final previous = _editor;
+    final target = FocusManager.instance.primaryFocus?.context;
+    _editor = target != null && target.mounted
+        ? target.findAncestorStateOfType<EditableTextState>()
+        : null;
+    if (previous != null && _editor == null) _scheduleNativeCleanup();
   }
 
   @override

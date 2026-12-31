@@ -12,6 +12,7 @@ class ModuleTopBar extends StatelessWidget {
   const ModuleTopBar({
     super.key,
     required this.title,
+    this.titleBuilder,
     this.leading,
     this.trailing,
     this.trailingText,
@@ -24,6 +25,7 @@ class ModuleTopBar extends StatelessWidget {
   });
 
   final String title;
+  final Widget Function(Widget title)? titleBuilder;
   final IconData? leading;
   final IconData? trailing;
   final String? trailingText;
@@ -36,6 +38,12 @@ class ModuleTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final titleText = Text(
+      title,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: moduleTopBarTitleStyle.copyWith(color: foregroundColor),
+    );
     return Container(
       height: height,
       decoration: background,
@@ -66,14 +74,7 @@ class ModuleTopBar extends StatelessWidget {
                 ),
                 Expanded(
                   child: Center(
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: moduleTopBarTitleStyle.copyWith(
-                        color: foregroundColor,
-                      ),
-                    ),
+                    child: titleBuilder?.call(titleText) ?? titleText,
                   ),
                 ),
                 SizedBox(
