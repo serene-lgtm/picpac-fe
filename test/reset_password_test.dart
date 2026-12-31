@@ -264,6 +264,66 @@ void main() {
     },
   );
 
+  testWidgets(
+    'reset verification waits separately and keeps the session and form',
+    (tester) async {
+      helpers.size(tester, 320);
+      final me = _Me()
+        ..error = ApiException(
+          'phone code verification too frequently',
+          statusCode: 429,
+          retryAfter: const Duration(seconds: 12),
+        );
+      await tester.pumpWidget(
+        helpers.app(
+          MeSessionScope(
+            onLogout: () async => fail('Unexpected logout'),
+            child: MeResetPasswordPage(
+              meRepository: me,
+              authRepository: _Auth(),
+              phone: '+8613800138000',
+            ),
+          ),
+        ),
+      );
+      await tester.enterText(helpers.passwordField(0), 'NewPass2026!');
+      await tester.enterText(helpers.passwordField(1), 'NewPass2026!');
+      await tester.enterText(
+        find.byKey(const ValueKey('reset-code')),
+        '123456',
+      );
+      await tester.pump();
+      await tester.ensureVisible(find.text('发送验证码'));
+      await tester.pump();
+      await tester.ensureVisible(find.text('确认重置'));
+      await tester.tap(find.text('确认重置'));
+      await tester.pump();
+      expect(find.text('验证码尝试次数过多，请稍后再试'), findsOneWidget);
+      expect(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, '12s 后重试'))
+            .onPressed,
+        isNull,
+      );
+      expect(
+        tester
+            .widget<TextButton>(find.widgetWithText(TextButton, '发送验证码'))
+            .onPressed,
+        isNotNull,
+      );
+      await tester.pump(const Duration(seconds: 12));
+      expect(
+        tester
+            .widget<FilledButton>(find.widgetWithText(FilledButton, '确认重置'))
+            .onPressed,
+        isNotNull,
+      );
+      expect(find.text('123456'), findsOneWidget);
+      expect(me.requests.length, 1);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
   testWidgets('send failure shows transient toast and permits retry', (
     tester,
   ) async {

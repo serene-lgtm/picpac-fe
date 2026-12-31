@@ -1,6 +1,13 @@
 import '../../../core/network/api_exception.dart';
 
+const verificationLimitMessage = '验证码尝试次数过多，请稍后再试';
+
+bool isVerificationLimit(ApiException error) =>
+    error.statusCode == 429 &&
+    error.serverError == 'phone code verification too frequently';
+
 String authErrorMessage(ApiException error) {
+  if (isVerificationLimit(error)) return verificationLimitMessage;
   final message = error.serverError;
   if (error.statusCode == 429 && message == 'phone code daily limit reached') {
     return '今日验证码发送次数已达上限，请明日再试';
