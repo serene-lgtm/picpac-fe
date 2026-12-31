@@ -58,7 +58,7 @@ class _PacksPageState extends State<PacksPage> {
       if (name == null || !mounted) return;
       draft.name = name;
       final created = await Navigator.of(context).push(
-        MaterialPageRoute<_PackItemsEditResult>(
+        MaterialPageRoute<_PackPickerResult>(
           builder: (_) => PackItemPickerPage._create(
             draft: draft,
             itemRepository: widget.itemRepository,
@@ -68,6 +68,7 @@ class _PacksPageState extends State<PacksPage> {
       );
       // Toolbar back, system back and iOS swipe all return to step one.
       if (created == null) continue;
+      if (created is! _PackItemsEditResult) return;
       if (!mounted) return;
       await _openPack(
         created.pack,

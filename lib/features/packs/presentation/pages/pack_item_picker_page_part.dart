@@ -17,6 +17,7 @@ class PackItemPickerPage extends StatefulWidget {
     required this.itemRepository,
     required this.packRepository,
     this.existingPack,
+    this.onRenamed,
     this.existingItems = const [],
   }) : _draft = null;
 
@@ -27,6 +28,7 @@ class PackItemPickerPage extends StatefulWidget {
   }) : _draft = draft,
        packName = draft.name,
        existingPack = null,
+       onRenamed = null,
        existingItems = const [];
 
   final _PackDraft? _draft;
@@ -34,6 +36,7 @@ class PackItemPickerPage extends StatefulWidget {
   final ItemRepository itemRepository;
   final PackRepository packRepository;
   final Pack? existingPack;
+  final ValueChanged<Pack>? onRenamed;
   final List<Item> existingItems;
 
   @override
@@ -46,7 +49,13 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
   late Future<List<Item>> _itemsFuture;
   List<ItemCategory> _categories = const [];
   bool _submitting = false;
-  String? _error;
+  late Pack? _pack = widget.existingPack;
+
+  bool get _canAdd {
+    final pack = _pack;
+    return pack == null ||
+        _draft.selected.keys.any((id) => !pack.items.contains(id));
+  }
 
   @override
   void initState() {
@@ -73,6 +82,28 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
     FocusScope.of(context).unfocus();
     final name = await _showPackNameSheet(context, _draft, renaming: true);
     if (mounted && name != null) setState(() => _draft.name = name);
+  }
+
+  Future<void> _openMoreActions() async {
+    final pack = _pack;
+    final menu = pack == null
+        ? _showPackMoreActions(context, name: _draft.name)
+        : _showSavedPackActions(
+            context,
+            pack: pack,
+            repository: widget.packRepository,
+            onRenamed: (updated) {
+              setState(() => _pack = updated);
+              widget.onRenamed?.call(updated);
+            },
+          );
+    final action = await menu;
+    if (!mounted) return;
+    if (action == _PackAction.deleted) {
+      Navigator.of(context).pop(const _PackDeleted());
+    } else if (pack == null && action == _PackAction.editName) {
+      await _rename();
+    }
   }
 
   void _searchItems(String query) {
@@ -123,13 +154,11 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
   }
 
   Future<void> _submitItems() async {
-    if (_submitting) return;
-    setState(() {
-      _submitting = true;
-      _error = null;
-    });
+    if (_submitting || !_canAdd) return;
+    FocusScope.of(context).unfocus();
+    setState(() => _submitting = true);
     try {
-      final existingPack = widget.existingPack;
+      final existingPack = _pack;
       final selectedItems = _draft.selected.values.toList(growable: false);
       final itemIds = _draft.selected.keys.toList(growable: false);
       Pack pack;
@@ -142,11 +171,6 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
         final newItemIds = itemIds
             .where((id) => !existingPack.items.contains(id))
             .toList(growable: false);
-        if (newItemIds.isEmpty) {
-          if (!mounted) return;
-          Navigator.of(context).pop();
-          return;
-        }
         pack = await widget.packRepository.addPackItems(
           packId: existingPack.id,
           itemIds: newItemIds,
@@ -156,18 +180,16 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
       Navigator.of(
         context,
       ).pop(_PackItemsEditResult(pack: pack, items: selectedItems));
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
-      setState(() {
-        _error = error.toString();
-        _submitting = false;
-      });
+      setState(() => _submitting = false);
+      AppToast.show(context, '添加失败，请稍后重试');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return PopScope<_PackItemsEditResult>(
+    return PopScope<_PackPickerResult>(
       canPop: !_submitting,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) _draft.query = _searchController.text;
@@ -189,12 +211,12 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
               final visibleItems = _filterItemsByCategory(allItems);
               return Column(
                 children: [
-                  _PickerTopBar(
-                    title: widget.existingPack == null ? _draft.name : '选择物品',
-                    onRename: widget.existingPack == null ? _rename : null,
-                    submitting: _submitting,
-                    onBack: () => Navigator.of(context).pop(),
-                    onDone: snapshot.hasData ? _submitItems : null,
+                  _PackTopBar(
+                    title: _pack == null ? _draft.name : '选择物品',
+                    leading: Icons.chevron_left_rounded,
+                    onLeadingTap: () => Navigator.of(context).pop(),
+                    trailing: Icons.more_horiz,
+                    onTrailingTap: _openMoreActions,
                   ),
                   Expanded(
                     child: ListView(
@@ -217,6 +239,11 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
                           _PickerError(
                             message: snapshot.error.toString(),
                             onRetry: _searchController.refresh,
+                          )
+                        else if (visibleItems.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.only(top: 32),
+                            child: SearchEmptyIllustration(),
                           )
                         else
                           ...visibleItems.map(
@@ -244,19 +271,28 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
                               ),
                             ),
                           ),
-                        if (_error != null) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            _error!,
-                            style: PicpacTypography.caption.copyWith(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                   ),
-                  _PickerSelectionBar(count: _draft.selected.length),
+                  ClipRRect(
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(12),
+                    ),
+                    child: ActionFooter(
+                      minimumPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      leading: _PackSelectionSummary(
+                        items: _draft.selected.values,
+                      ),
+                      label: '添加',
+                      saving: _submitting,
+                      onPressed: snapshot.hasData && _canAdd
+                          ? _submitItems
+                          : null,
+                    ),
+                  ),
                 ],
               );
             },
@@ -267,29 +303,15 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
   }
 }
 
-class _PickerSelectionBar extends StatelessWidget {
-  const _PickerSelectionBar({required this.count});
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 48,
-      alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        color: Color(0xFFF7FFF8),
-        border: Border(top: BorderSide(color: Color(0xFFE7E7EC))),
-      ),
-      child: Text(
-        '已选中$count项',
-        style: PicpacTypography.label.copyWith(color: PicpacTypography.ink),
-      ),
-    );
-  }
+sealed class _PackPickerResult {
+  const _PackPickerResult();
 }
 
-class _PackItemsEditResult {
+class _PackDeleted extends _PackPickerResult {
+  const _PackDeleted();
+}
+
+class _PackItemsEditResult extends _PackPickerResult {
   const _PackItemsEditResult({required this.pack, required this.items});
 
   final Pack pack;

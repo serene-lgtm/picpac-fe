@@ -227,7 +227,7 @@ void main() {
   });
 
   testWidgets('new pack returns to the refreshed pack list', (tester) async {
-    await create(tester, '套组', '完成');
+    await create(tester, '套组', '添加');
     await back(tester);
     expect(find.text('我的套组'), findsOneWidget);
     expect(find.text('周末出行'), findsOneWidget);
@@ -243,7 +243,7 @@ void main() {
         await create(
           tester,
           label,
-          isPack ? '完成' : '创建清单',
+          isPack ? '添加' : '创建清单',
           via: isPack ? '清单' : '套组',
         );
         await tap(tester, find.byIcon(Icons.chevron_left_rounded));
@@ -424,7 +424,7 @@ void main() {
   testWidgets('system back after editing a pack item refreshes the pack', (
     tester,
   ) async {
-    await create(tester, '套组', '完成');
+    await create(tester, '套组', '添加');
     await rename(tester);
     await back(tester);
     expect(find.bySemanticsLabel(RegExp('套组封面，新护照')), findsOneWidget);

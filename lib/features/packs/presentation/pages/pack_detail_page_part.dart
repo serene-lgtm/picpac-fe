@@ -24,8 +24,6 @@ class _PackDetailPageState extends State<PackDetailPage> {
   late Pack _pack;
   late Future<Pack> _packFuture;
   late List<Item> _packItems;
-  bool _updatingName = false;
-  bool _deleting = false;
   bool _removeMode = false;
   final _searchController = TextEditingController();
   String _searchQuery = '';
@@ -84,87 +82,21 @@ class _PackDetailPageState extends State<PackDetailPage> {
     _handleSearchChanged('');
   }
 
-  void _openMoreActions() {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.42),
-      builder: (context) {
-        return _PackMoreActionsSheet(
-          deleting: _deleting,
-          onEditName: () {
-            Navigator.of(context).pop();
-            _openEditNameSheet();
-          },
-          onDelete: _deletePack,
-        );
-      },
-    );
+  void _onRenamed(Pack pack) {
+    setState(() {
+      _pack = pack;
+      _packFuture = Future.value(pack);
+    });
   }
 
-  void _openEditNameSheet() {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      enableDrag: false,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.42),
-      builder: (context) {
-        return _EditPackNameSheet(
-          initialName: _pack.name,
-          onSave: _updatePackName,
-        );
-      },
+  Future<void> _openMoreActions() async {
+    final action = await _showSavedPackActions(
+      context,
+      pack: _pack,
+      repository: widget.packRepository,
+      onRenamed: _onRenamed,
     );
-  }
-
-  Future<bool> _updatePackName(String name) async {
-    final trimmed = name.trim();
-    if (!_isValidPackName(trimmed) || _updatingName) return false;
-    _updatingName = true;
-    try {
-      final updated = await widget.packRepository.updatePackProfile(
-        packId: _pack.id,
-        name: trimmed,
-        description: _pack.description,
-      );
-      if (!mounted) return false;
-      setState(() {
-        _pack = updated;
-        _packFuture = Future.value(updated);
-      });
-      AppToast.show(context, '修改成功', success: true);
-      return true;
-    } catch (_) {
-      if (mounted) AppToast.show(context, '保存失败，请稍后重试');
-      return false;
-    } finally {
-      _updatingName = false;
-    }
-  }
-
-  Future<void> _deletePack() async {
-    if (_deleting) return;
-    final shouldDelete = await showDeleteConfirmation(
-      context: context,
-      title: '确认删除该套组吗？',
-      confirmLabel: '删除',
-    );
-    if (shouldDelete != true || !mounted) return;
-    setState(() => _deleting = true);
-    try {
-      await widget.packRepository.deletePack(_pack.id);
-      if (!mounted) return;
-      AppToast.show(context, '删除成功', success: true);
-      Navigator.of(context)
-        ..pop()
-        ..pop();
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _deleting = false);
-      AppToast.show(context, '删除失败，请稍后重试');
-    }
+    if (mounted && action == _PackAction.deleted) Navigator.of(context).pop();
   }
 
   Future<void> _openItemDetail(Item item) async {
@@ -189,8 +121,8 @@ class _PackDetailPageState extends State<PackDetailPage> {
 
   Future<void> _openAddItems() async {
     FocusScope.of(context).unfocus();
-    final result = await Navigator.of(context).push<_PackItemsEditResult>(
-      CupertinoPageRoute<_PackItemsEditResult>(
+    final result = await Navigator.of(context).push<_PackPickerResult>(
+      CupertinoPageRoute<_PackPickerResult>(
         fullscreenDialog: true,
         builder: (context) => PackItemPickerPage(
           packName: _pack.name,
@@ -198,10 +130,16 @@ class _PackDetailPageState extends State<PackDetailPage> {
           packRepository: widget.packRepository,
           existingPack: _pack,
           existingItems: _packItems,
+          onRenamed: _onRenamed,
         ),
       ),
     );
     if (result == null || !mounted) return;
+    if (result is _PackDeleted) {
+      Navigator.of(context).pop();
+      return;
+    }
+    if (result is! _PackItemsEditResult) return;
     setState(() {
       _pack = result.pack;
       _packItems = result.items;

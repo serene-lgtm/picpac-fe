@@ -27,7 +27,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.more_horiz));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('修改套组名'));
+    await tester.tap(find.text('编辑套组名'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, '周末出行');
 

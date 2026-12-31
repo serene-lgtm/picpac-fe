@@ -34,7 +34,7 @@ class ActionSheetLayout extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final footer = _Footer(
+              final footer = ActionFooter(
                 leading: leading,
                 label: label,
                 saving: busy,
@@ -89,23 +89,29 @@ class SheetCloseButton extends StatelessWidget {
   );
 }
 
-class _Footer extends StatelessWidget {
-  const _Footer({
+/// Shared count or hint and primary action for sheets and full-page pickers.
+class ActionFooter extends StatelessWidget {
+  const ActionFooter({
+    super.key,
     required this.leading,
     required this.label,
     required this.saving,
     required this.onPressed,
+    this.minimumPadding = const EdgeInsets.fromLTRB(20, 16, 16, 16),
   });
+  static const _buttonWidth = 108.0;
+
   final Widget leading;
   final String label;
   final bool saving;
   final VoidCallback? onPressed;
+  final EdgeInsets minimumPadding;
 
   @override
   Widget build(BuildContext context) {
     final button = FilledButton(
       style: FilledButton.styleFrom(
-        minimumSize: const Size(108, 48),
+        minimumSize: const Size(_buttonWidth, 48),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Colors.white,
@@ -123,11 +129,13 @@ class _Footer extends StatelessWidget {
       color: const Color(0xFFFFF7F9),
       child: SafeArea(
         top: false,
-        minimum: const EdgeInsets.fromLTRB(20, 16, 16, 16),
+        minimum: minimumPadding,
         child: LayoutBuilder(
           builder: (context, constraints) {
             if (constraints.maxWidth <
-                108 + 52 + 5 * MediaQuery.textScalerOf(context).scale(16)) {
+                _buttonWidth +
+                    52 +
+                    5 * MediaQuery.textScalerOf(context).scale(16)) {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [leading, const SizedBox(height: 8), button],
