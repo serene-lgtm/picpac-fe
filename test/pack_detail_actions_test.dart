@@ -55,12 +55,30 @@ void main() {
       await openPack(tester, packs);
       final detail = find.byType(PackDetailPage);
       final detailState = tester.state(detail);
-      final circles = find.byIcon(Icons.radio_button_unchecked_rounded);
+      final circles = find.descendant(
+        of: find.byType(ItemRemovalTile),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Container &&
+              widget.decoration is BoxDecoration &&
+              (widget.decoration as BoxDecoration).shape == BoxShape.circle,
+        ),
+      );
 
       await tester.tap(find.text('移除'));
       await tester.pumpAndSettle();
       expect(tester.state(detail), same(detailState));
       expect(circles, findsNWidgets(2));
+      BoxDecoration indicator() =>
+          tester.widget<Container>(circles.first).decoration! as BoxDecoration;
+      final primary = Theme.of(
+        tester.element(circles.first),
+      ).colorScheme.primary;
+      expect(tester.getSize(circles.first), const Size.square(22));
+      expect(
+        indicator().border,
+        Border.all(color: primary.withValues(alpha: .55), width: 1.5),
+      );
       expect(
         tester.getCenter(circles.first).dx,
         lessThan(tester.getTopLeft(find.text('护照')).dx),
@@ -71,7 +89,7 @@ void main() {
             .selected,
         isFalse,
       );
-      final empty = find.widgetWithText(FilledButton, '确认移除（0）');
+      final empty = find.widgetWithText(FilledButton, '确认移除(0)');
       expect(tester.widget<FilledButton>(empty).onPressed, isNull);
 
       await tester.tap(find.text('护照'));
@@ -85,9 +103,11 @@ void main() {
       await tester.pump();
       await tester.tap(circles.first);
       await tester.pump();
-      expect(find.byIcon(Icons.remove_circle_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.remove_rounded), findsOneWidget);
+      expect(indicator().color, const Color(0xFFF7418F));
+      expect(tester.getSize(circles.first), const Size.square(22));
       expect(find.text('已选 1 项'), findsOneWidget);
-      final confirm = find.text('确认移除（1）');
+      final confirm = find.text('确认移除(1)');
       for (var attempt = 0; attempt < 2; attempt++) {
         await tester.tap(confirm);
         await tester.pumpAndSettle();

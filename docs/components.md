@@ -30,7 +30,8 @@
 | `ItemPhotoCarousel` | 物品照片 | 顶部满宽展示，多图显示页码，点按当前照片进入原图预览 | [item_photo_carousel.dart](../lib/features/items/presentation/widgets/item_photo_carousel.dart) | 有照片的物品详情 |
 | `_ItemsBlank` | 物品空态 | 居中文案 + 背景插画 + bottom nav + 添加入口 | [`lib/features/items/presentation/pages/items_page.dart:540`](../lib/features/items/presentation/pages/items_page.dart#L540) | 没有物品时 |
 | `ItemCategoryTabs` | 横向分类筛选 | 主列表显示“全部”，浅色胶囊标记当前分类 | [item_list_widgets.dart](../lib/features/items/presentation/widgets/item_list_widgets.dart) | 主列表和选物页 |
-| `ItemsList`、`ListingCard` | 物品列表和卡片 | 左图右文，筛选后与“全部”使用相同的卡片样式，名称下方保留分类副标题 | [item_list_widgets.dart](../lib/features/items/presentation/widgets/item_list_widgets.dart) | 物品主列表 |
+| `ItemsList`、`ItemListingTile` | 物品列表和卡片 | 共用 `ListingCard`，每行默认高 69，左右外边距 20，行距 9，名称下方显示分类 | [item_listing_tile.dart](../lib/features/items/presentation/widgets/item_listing_tile.dart) | 物品主列表、套组和清单的物品行 |
+| `ItemListingAvatar` | 列表物品头像 | 51 × 51，圆角 12。预置图标保留彩底，默认封面统一用 `cover_tile.webp` | [item_listing_tile.dart](../lib/features/items/presentation/widgets/item_listing_tile.dart) | 物品主列表、套组和清单的物品行及移除模式 |
 | `ItemImageFrame` | 物品图片 | 首张照片、预置图标、默认封面依次回退 | [item_shared_widgets.dart](../lib/features/items/presentation/widgets/item_shared_widgets.dart) | 物品卡片 |
 | `_ErrorState` | 物品模块错误态 | 居中文案 + 重试按钮 | [`lib/features/items/presentation/pages/items_page.dart:734`](../lib/features/items/presentation/pages/items_page.dart#L734) | 物品列表加载失败 |
 | `_AddItemSuccessBanner` | 添加物品成功提示 | 底部黑色小横幅，圆角胶囊，左侧 check icon + 成功文案 | [`lib/features/items/presentation/pages/items_page.dart:768`](../lib/features/items/presentation/pages/items_page.dart#L768) | 添加物品成功后 |
@@ -54,14 +55,14 @@
 | `_PackRemoveItemsPage` | 套组移除物品页 | 顶部“移除”操作，列表项初始未选，勾选后执行移除 | [`lib/features/packs/presentation/pages/create_pack_page.dart:1036`](../lib/features/packs/presentation/pages/create_pack_page.dart#L1036) | 套组详情点击移除 |
 | `_PackSelectionSummary` | 选物底栏摘要 | 按勾选顺序叠放最近三件物品的缩略图，复用 `ItemImageFrame`。未勾选时只显示数量 | [pack_selection_summary.dart](../lib/features/packs/presentation/widgets/pack_selection_summary.dart) | 套组物品选择页 |
 | `_PackSearchField` | 物品选择搜索框 | 白底圆角边框输入框，左侧搜索 icon | [`lib/features/packs/presentation/pages/create_pack_page.dart:1248`](../lib/features/packs/presentation/pages/create_pack_page.dart#L1248) | `PackItemPickerPage` |
-| `_SelectableItemRow` | 可选物品行 | 浅灰圆角矩形行；右侧圆形 check / 空心圆，支持 disabled | [`lib/features/packs/presentation/pages/create_pack_page.dart:1289`](../lib/features/packs/presentation/pages/create_pack_page.dart#L1289) | 添加物品、移除物品、创建套组导入物品 |
+| `SelectableItemTile` | 可选物品行 | 在物品行右侧显示勾选圆圈，已添加的物品锁定 | [item_listing_tile.dart](../lib/features/items/presentation/widgets/item_listing_tile.dart) | 套组选物、清单导入 |
 | `_PickerError` | 选择页错误态 | 居中文案 + 重试按钮 | [`lib/features/packs/presentation/pages/create_pack_page.dart:1375`](../lib/features/packs/presentation/pages/create_pack_page.dart#L1375) | 物品选择列表加载失败 |
 | `PackDetailPage` | 套组详情页 | 顶部渐变栏、套组名、套组内物品列表、底部添加/移除操作 | [`lib/features/packs/presentation/pages/create_pack_page.dart:1400`](../lib/features/packs/presentation/pages/create_pack_page.dart#L1400) | 点击套组后 |
 | `_PackTopBar` | 套组顶部栏 | 左侧返回，居中显示纯文字标题，右侧三点菜单可编辑套组名或删除套组 | [pack_shared_widgets.dart](../lib/features/packs/presentation/widgets/pack_shared_widgets.dart) | 套组物品选择页、详情页 |
 | `_PackDetailBottomActions` | 套组详情底部操作 | 底部两个文字按钮：添加、移除 | [`lib/features/packs/presentation/pages/create_pack_page.dart:1769`](../lib/features/packs/presentation/pages/create_pack_page.dart#L1769) | `PackDetailPage` |
 | `_PackMoreActionsSheet` | 套组更多操作 | 编辑套组名、删除套组和取消。确认删除未提交的草稿时直接退出创建 | [pack_more_actions.dart](../lib/features/packs/presentation/widgets/pack_more_actions.dart) | 套组详情和物品选择页 |
 | `_EditPackNameSheet` | 编辑套组名 sheet | 白色底部圆角 sheet，输入新名称并提交 | [`lib/features/packs/presentation/pages/create_pack_page.dart:1888`](../lib/features/packs/presentation/pages/create_pack_page.dart#L1888) | 更多操作中的编辑套组名 |
-| `_PackDetailItemCard` | 套组详情物品卡片 | 浅灰圆角矩形，展示 item name 和 description，可点击 | [`lib/features/packs/presentation/pages/create_pack_page.dart:2051`](../lib/features/packs/presentation/pages/create_pack_page.dart#L2051) | `PackDetailPage` |
+| `ItemListingTile` | 套组详情物品卡片 | 点击查看详情，未分类时显示物品描述 | [item_listing_tile.dart](../lib/features/items/presentation/widgets/item_listing_tile.dart) | `PackDetailPage` |
 | `_PackSuccessBanner` | 套组成功提示 | 底部黑色圆角小横幅，check icon + 成功文案 | [`lib/features/packs/presentation/pages/create_pack_page.dart:2158`](../lib/features/packs/presentation/pages/create_pack_page.dart#L2158) | 创建/添加/移除套组物品成功 |
 
 ## 清单模块组件
@@ -81,7 +82,7 @@
 | `ChecklistDetailPage` | 清单详情页 | 顶部栏、清单信息、已导入物品/套组内容 | [`lib/features/checklists/presentation/pages/checklists_page.dart:843`](../lib/features/checklists/presentation/pages/checklists_page.dart#L843) | 点击清单后 |
 | `_ChecklistImportTabs` | 清单导入 tab 控件 | 分段切换按钮，切换物品/套组导入 | [`lib/features/checklists/presentation/pages/checklists_page.dart:1080`](../lib/features/checklists/presentation/pages/checklists_page.dart#L1080) | `_ChecklistImportPage` |
 | `_ChecklistSearchField` | 清单导入搜索框 | 浅灰圆角搜索输入框，支持 q 查询 | [`lib/features/checklists/presentation/pages/checklists_page.dart:1136`](../lib/features/checklists/presentation/pages/checklists_page.dart#L1136) | 导入物品/套组搜索 |
-| `_ImportItemRow` | 清单导入选择行 | 浅灰圆角矩形行；右侧圆形 check / 空心圆 | [`lib/features/checklists/presentation/pages/checklists_page.dart:1220`](../lib/features/checklists/presentation/pages/checklists_page.dart#L1220) | 清单导入物品和套组 |
+| `ChecklistLineCard` | 清单物品行 | 复用 `ItemListingTile`，右侧勾选按钮切换完成状态，已完成时名称加删除线 | [checklist_detail_widgets.dart](../lib/features/checklists/presentation/widgets/checklist_detail_widgets.dart) | 清单详情和详情搜索 |
 | `_SheetLabel` | sheet 表单标签 | 文本 label，可显示必填星号 | [`lib/features/checklists/presentation/pages/checklists_page.dart:1305`](../lib/features/checklists/presentation/pages/checklists_page.dart#L1305) | `_ChecklistMetaSheet` |
 | `_SheetTextField` | sheet 文本输入框 | 浅灰填充圆角输入框 | [`lib/features/checklists/presentation/pages/checklists_page.dart:1333`](../lib/features/checklists/presentation/pages/checklists_page.dart#L1333) | `_ChecklistMetaSheet` |
 | `_SheetTapField` | sheet 可点击字段 | 浅灰圆角伪输入框，右侧可带 icon | [`lib/features/checklists/presentation/pages/checklists_page.dart:1373`](../lib/features/checklists/presentation/pages/checklists_page.dart#L1373) | 日期等非键盘输入字段 |
@@ -94,7 +95,7 @@
 | --- | --- | --- | --- |
 | 顶部渐变栏 | 当前页面标题和导航动作 | 从青绿色到浅绿色的顶部横条，标题居中，可放返回/搜索/更多 | `_PackTopBar`、`_ChecklistTopBar` |
 | 底部成功 banner | 操作完成反馈 | 黑色或深灰圆角胶囊，居底显示，左侧 check icon | `_AddItemSuccessBanner`、`_PackSuccessBanner`、`_ChecklistSuccessBanner` |
-| 选择列表行 | 从 item/pack 中选择多个对象 | 浅灰圆角行，左侧名称/描述，右侧圆形选中态 | `_SelectableItemRow`、`_ImportItemRow` |
+| 选择列表行 | 从物品或套组中选择多个物品 | 左侧物品头像和名称，右侧勾选圆圈 | `SelectableItemTile` |
 | 表单 bottom sheet | 创建或编辑对象 | 页面遮罩变暗，白色圆角 sheet 从底部弹出，顶部拖拽条和关闭按钮 | `AddItemSheet`、`_CreatePackNameSheet`、`_EditPackNameSheet`、`_ChecklistMetaSheet` |
 | 搜索框 | 通过 list API 的 `q` 参数筛选 | 圆角输入框，左侧搜索 icon，部分场景有清除按钮 | `TopControls`、`_PackSearchInput`、`_PackSearchField`、`_ChecklistSearchField` |
 
@@ -104,6 +105,5 @@
 | --- | --- | --- |
 | `SuccessBanner` | 物品、套组、清单都有几乎一致的底部成功提示 | `_AddItemSuccessBanner`、`_PackSuccessBanner`、`_ChecklistSuccessBanner` |
 | `GradientTopBar` | 套组和清单顶部栏结构接近 | `_PackTopBar`、`_ChecklistTopBar` |
-| `SelectableListRow` | 套组选择物品和清单导入行视觉相近 | `_SelectableItemRow`、`_ImportItemRow` |
 | `RoundedSearchField` | 多处搜索框形状相似，只是颜色、边框和回调略有差异 | `_PackSearchInput`、`_PackSearchField`、`_ChecklistSearchField` |
 | `FormBottomSheetScaffold` | 多个创建/编辑 sheet 都有相同遮罩、圆角、拖拽条和按钮结构 | `AddItemSheet`、`_CreatePackNameSheet`、`_ChecklistMetaSheet` |

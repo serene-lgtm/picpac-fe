@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../app/typography.dart';
 import '../../../items/data/item.dart';
+import '../../../items/presentation/widgets/item_listing_tile.dart';
 import '../../../items/presentation/widgets/item_shared_widgets.dart';
 import '../../data/checklist.dart';
 import 'checklist_theme.dart';
@@ -101,14 +102,11 @@ class ChecklistLineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppItemTile(
+    return ItemListingTile(
       item: item,
       title: checklistLineName(line, item),
       onTap: onTap,
       checked: line.checked,
-      backgroundColor: checklistCardColor,
-      borderRadius: 7,
-      padding: const EdgeInsets.fromLTRB(20, 6, 14, 6),
       trailing: IconButton(
         onPressed: updating ? null : onToggle,
         icon: updating

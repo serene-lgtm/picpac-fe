@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../shared/widgets/app_toast.dart';
+import '../../../../shared/widgets/listing_card.dart';
+import '../../../../shared/widgets/listing_style.dart';
 import '../../../items/data/item.dart';
 import '../../../items/data/item_repository.dart';
 import '../../../items/presentation/widgets/item_detail_result.dart';
@@ -187,7 +189,7 @@ class _ChecklistDetailSearchPageState extends State<ChecklistDetailSearchPage> {
             child: lines.isEmpty && _query.isNotEmpty
                 ? const SearchEmptyState()
                 : ListView(
-                    padding: const EdgeInsets.fromLTRB(30, 0, 30, 40),
+                    padding: ListingStyle.listPadding(bottom: 40),
                     children: [
                       for (final line in lines) ...[
                         ChecklistLineCard(
@@ -197,7 +199,7 @@ class _ChecklistDetailSearchPageState extends State<ChecklistDetailSearchPage> {
                           onTap: () => _openItem(line),
                           onToggle: () => _toggleLine(line),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: ListingCard.spacing),
                       ],
                     ],
                   ),

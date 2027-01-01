@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../shared/widgets/app_toast.dart';
+import '../../../../shared/widgets/listing_card.dart';
+import '../../../../shared/widgets/listing_style.dart';
 import '../../../items/data/item.dart';
 import '../../../items/data/item_repository.dart';
 import '../../../items/presentation/widgets/item_detail_result.dart';
@@ -352,14 +354,24 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
                   );
                 }
                 return ListView(
-                  padding: const EdgeInsets.fromLTRB(30, 16, 30, 108),
+                  padding: ListingStyle.listPadding(top: 16, bottom: 108),
                   children: [
                     const SizedBox(height: 8),
-                    ChecklistDetailMeta(
-                      checklist: _checklist,
-                      checked: checkedLines.length,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 30 - ListingStyle.inset,
+                      ),
+                      child: ChecklistDetailMeta(
+                        checklist: _checklist,
+                        checked: checkedLines.length,
+                      ),
                     ),
-                    ChecklistDetailSectionTitle(onSearch: _openSearch),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 30 - ListingStyle.inset,
+                      ),
+                      child: ChecklistDetailSectionTitle(onSearch: _openSearch),
+                    ),
                     for (final line in lines) ...[
                       ChecklistLineCard(
                         line: line,
@@ -368,7 +380,7 @@ class _ChecklistDetailPageState extends State<ChecklistDetailPage> {
                         onTap: () => _openItem(line),
                         onToggle: () => _toggleLine(line),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: ListingCard.spacing),
                     ],
                     if (snapshot.connectionState == ConnectionState.waiting)
                       const Center(child: CircularProgressIndicator()),

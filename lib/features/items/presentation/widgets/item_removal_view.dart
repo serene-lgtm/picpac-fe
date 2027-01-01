@@ -275,6 +275,7 @@ class _RemovalActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = PicpacTypography.action;
+    const minimumSize = Size(0, 48);
     return ColoredBox(
       color: const Color(0xFFFAFCFC),
       child: SafeArea(
@@ -283,32 +284,36 @@ class _RemovalActions extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Row(
             children: [
-              TextButton(
-                onPressed: saving ? null : onCancel,
-                style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFF64717D),
-                  textStyle: style,
+              Expanded(
+                child: TextButton(
+                  onPressed: saving ? null : onCancel,
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF64717D),
+                    minimumSize: minimumSize,
+                    textStyle: style,
+                  ),
+                  child: const Text('取消'),
                 ),
-                child: const Text('取消'),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  heightFactor: 1,
-                  child: FilledButton(
-                    onPressed: saving || count == 0 ? null : onConfirm,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: removalColor,
-                      minimumSize: const Size(182, 48),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      textStyle: style,
+                child: FilledButton(
+                  onPressed: saving || count == 0 ? null : onConfirm,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFFF4D49),
+                    minimumSize: minimumSize,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 12,
                     ),
-                    child: FittedBox(
-                      child: Text(saving ? '移除中…' : '确认移除（$count）'),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
                     ),
+                    textStyle: style,
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(saving ? '移除中…' : '确认移除($count)'),
                   ),
                 ),
               ),
