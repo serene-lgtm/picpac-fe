@@ -2,15 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/typography.dart';
 import '../../data/item.dart';
-import 'item_icon_image.dart';
-import 'item_shared_widgets.dart';
+import 'item_listing_tile.dart';
 
-const removalColor = Color(0xFFFF4D49);
+const _selectionColor = Color(0xFFF7418F);
 
 class ItemRemovalTile extends StatelessWidget {
-  static const _imageSize = 76.0;
-  static const _photoSize = 64.0;
-
   const ItemRemovalTile({
     super.key,
     required this.name,
@@ -26,25 +22,6 @@ class ItemRemovalTile extends StatelessWidget {
   final bool selected;
   final VoidCallback? onTap;
 
-  Widget _image() {
-    final source = item;
-    if (source == null) {
-      return const SizedBox.square(
-        dimension: _photoSize,
-        child: DefaultItemCover(iconSize: 56),
-      );
-    }
-    if (source.iconUrl.isNotEmpty && source.bestImageUrl == source.iconUrl) {
-      return ItemIconImage(url: source.iconUrl, size: _imageSize);
-    }
-    return ItemImageFrame(
-      item: source,
-      size: _photoSize,
-      iconSize: 56,
-      borderRadius: 8,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -55,29 +32,20 @@ class ItemRemovalTile extends StatelessWidget {
       onTap: onTap,
       child: Material(
         clipBehavior: Clip.antiAlias,
-        color: selected ? const Color(0xFFFFEBEB) : const Color(0xE0EAFFFB),
+        color: selected ? const Color(0xFFFFEFF4) : const Color(0xE0EAFFFB),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: selected ? removalColor : Colors.white),
+          side: BorderSide(color: selected ? _selectionColor : Colors.white),
         ),
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             child: Row(
               children: [
-                Icon(
-                  selected
-                      ? Icons.remove_circle_rounded
-                      : Icons.radio_button_unchecked_rounded,
-                  size: 32,
-                  color: selected ? removalColor : const Color(0xFF637681),
-                ),
+                _buildIndicator(context),
                 const SizedBox(width: 6),
-                SizedBox.square(
-                  dimension: _imageSize,
-                  child: Center(child: _image()),
-                ),
+                ItemListingAvatar(item: item),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
@@ -96,6 +64,27 @@ class ItemRemovalTile extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildIndicator(BuildContext context) {
+    final primary = Theme.of(context).colorScheme.primary;
+    return Padding(
+      padding: const EdgeInsets.all(5),
+      child: Container(
+        width: 22,
+        height: 22,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: selected ? _selectionColor : null,
+          border: selected
+              ? null
+              : Border.all(color: primary.withValues(alpha: .55), width: 1.5),
+        ),
+        child: selected
+            ? const Icon(Icons.remove_rounded, size: 18, color: Colors.white)
+            : null,
       ),
     );
   }

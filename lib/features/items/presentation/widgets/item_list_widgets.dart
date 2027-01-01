@@ -6,6 +6,7 @@ import '../../../../shared/widgets/listing_style.dart';
 import '../../../../shared/widgets/module_empty_state.dart';
 import '../../../../shared/widgets/module_top_bar.dart';
 import '../../data/item.dart';
+import 'item_listing_tile.dart';
 import 'item_shared_widgets.dart';
 
 class ItemsHeader extends StatelessWidget {
@@ -188,18 +189,10 @@ class ItemsList extends StatelessWidget {
       itemCount: items.length,
       itemBuilder: (context, index) {
         final item = items[index];
-        return ListingCard(
+        return ItemListingTile(
           key: ValueKey(item.id),
-          leading: ItemImageFrame(
-            item: item,
-            size: ListingCard.leadingSize,
-            iconSize: 36,
-            borderRadius: 12,
-            tiled: true,
-          ),
+          item: item,
           title: item.name,
-          caption: item.categoryName,
-          captionMaxLines: 1,
           onTap: () => onItemSelected(item),
         );
       },

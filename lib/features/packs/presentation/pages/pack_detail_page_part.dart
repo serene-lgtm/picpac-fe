@@ -220,13 +220,21 @@ class _PackDetailPageState extends State<PackDetailPage> {
                       builder: (context, snapshot) {
                         final visibleItems = _visiblePackItems;
                         return ListView(
-                          padding: const EdgeInsets.fromLTRB(24, 24, 24, 92),
+                          padding: ListingStyle.listPadding(
+                            top: 24,
+                            bottom: 92,
+                          ),
                           children: [
-                            SearchPillField(
-                              controller: _searchController,
-                              hintText: '',
-                              onChanged: _handleSearchChanged,
-                              onClear: _clearSearch,
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24 - ListingStyle.inset,
+                              ),
+                              child: SearchPillField(
+                                controller: _searchController,
+                                hintText: '',
+                                onChanged: _handleSearchChanged,
+                                onClear: _clearSearch,
+                              ),
                             ),
                             const SizedBox(height: 16),
                             if (_packItems.isNotEmpty && visibleItems.isEmpty)
@@ -237,10 +245,12 @@ class _PackDetailPageState extends State<PackDetailPage> {
                             else
                               ...visibleItems.map(
                                 (item) => Padding(
-                                  padding: const EdgeInsets.only(bottom: 14),
-                                  child: _PackDetailItemCard(
+                                  padding: const EdgeInsets.only(
+                                    bottom: ListingCard.spacing,
+                                  ),
+                                  child: ItemListingTile(
                                     item: item,
-                                    name: item.name,
+                                    title: item.name,
                                     description: item.description,
                                     onTap: () => _openItemDetail(item),
                                   ),

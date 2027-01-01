@@ -3,11 +3,14 @@ import 'package:flutter/material.dart';
 import '../../app/typography.dart';
 import 'module_floating_add_button.dart';
 
-/// Shared by the item library and pack grid, independent of picker styles.
+/// Shared by the item library, packs and checklists.
 abstract final class ListingStyle {
   static const surface = Color(0xFFFFFEF9);
   static const header = PicpacTypography.heading;
   static const inset = 20.0;
+  static EdgeInsets listPadding({double top = 0, required double bottom}) =>
+      EdgeInsets.fromLTRB(inset, top, inset, bottom);
+
   static final title = PicpacTypography.listTitle;
   static final caption = PicpacTypography.caption;
 }
@@ -50,11 +53,9 @@ class ListingListView extends StatelessWidget {
               ),
           child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(
-              ListingStyle.inset,
-              top,
-              ListingStyle.inset,
-              moduleFloatingButtonClearance,
+            padding: ListingStyle.listPadding(
+              top: top,
+              bottom: moduleFloatingButtonClearance,
             ),
             itemCount: itemCount,
             separatorBuilder: (_, _) => SizedBox(height: spacing),

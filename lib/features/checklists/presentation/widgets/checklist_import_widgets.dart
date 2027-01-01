@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/typography.dart';
+import '../../../../shared/widgets/listing_card.dart';
 import '../../../items/data/item.dart';
-import '../../../items/presentation/widgets/item_shared_widgets.dart';
+import '../../../items/presentation/widgets/item_listing_tile.dart';
 import '../../../packs/data/pack.dart';
 import 'checklist_theme.dart';
 
@@ -62,41 +63,6 @@ class ChecklistImportTabs extends StatelessWidget {
   }
 }
 
-class ChecklistItemImportTile extends StatelessWidget {
-  const ChecklistItemImportTile({
-    super.key,
-    required this.item,
-    required this.selected,
-    required this.onTap,
-    this.locked = false,
-  });
-
-  final Item item;
-  final bool selected;
-  final VoidCallback onTap;
-  final bool locked;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppItemTile(
-      item: item,
-      title: item.name,
-      onTap: onTap,
-      disabled: locked,
-      backgroundColor: checklistCardColor,
-      borderRadius: 8,
-      padding: const EdgeInsets.fromLTRB(20, 6, 14, 6),
-      trailing: ItemSelectionCircle(
-        selected: selected,
-        locked: locked,
-        onTap: onTap,
-        selectedColor: checklistPrimary,
-        lockedColor: const Color(0xFFB8C6C5),
-      ),
-    );
-  }
-}
-
 class ChecklistPackImportTile extends StatelessWidget {
   const ChecklistPackImportTile({
     super.key,
@@ -136,13 +102,13 @@ class ChecklistPackImportTile extends StatelessWidget {
         .whereType<String>()
         .take(3)
         .join('、');
-    return Material(
-      color: checklistCardColor,
-      borderRadius: BorderRadius.circular(8),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          ConstrainedBox(
+    return Column(
+      children: [
+        Material(
+          color: checklistCardColor,
+          borderRadius: BorderRadius.circular(8),
+          clipBehavior: Clip.antiAlias,
+          child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 104),
             child: Row(
               children: [
@@ -193,60 +159,19 @@ class ChecklistPackImportTile extends StatelessWidget {
               ],
             ),
           ),
-          if (expanded)
-            ...pack.items.map((itemId) {
-              final item = itemsById[itemId];
-              return _ExpandedItemRow(
-                item: item,
-                name: item?.name ?? itemId,
-                selected: selectedItemIds.contains(itemId),
-                locked: lockedItemIds.contains(itemId),
-                onTap: () => onToggleItem(itemId),
-              );
-            }),
-        ],
-      ),
-    );
-  }
-}
-
-class _ExpandedItemRow extends StatelessWidget {
-  const _ExpandedItemRow({
-    required this.item,
-    required this.name,
-    required this.selected,
-    required this.onTap,
-    this.locked = false,
-  });
-
-  final Item? item;
-  final String name;
-  final bool selected;
-  final VoidCallback onTap;
-  final bool locked;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppItemTile(
-      item: item,
-      title: name,
-      onTap: onTap,
-      disabled: locked,
-      backgroundColor: checklistCardColor,
-      borderRadius: 0,
-      height: 58,
-      imageSize: 42,
-      iconSize: 46,
-      imageGap: 14,
-      padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
-      border: const Border(top: BorderSide(color: Color(0x19000000))),
-      trailing: ItemSelectionCircle(
-        selected: selected,
-        locked: locked,
-        onTap: onTap,
-        selectedColor: checklistPrimary,
-        lockedColor: const Color(0xFFB8C6C5),
-      ),
+        ),
+        if (expanded)
+          for (final itemId in pack.items) ...[
+            const SizedBox(height: ListingCard.spacing),
+            SelectableItemTile(
+              item: itemsById[itemId],
+              title: itemsById[itemId]?.name ?? itemId,
+              selected: selectedItemIds.contains(itemId),
+              locked: lockedItemIds.contains(itemId),
+              onTap: () => onToggleItem(itemId),
+            ),
+          ],
+      ],
     );
   }
 }

@@ -3,8 +3,11 @@ import 'package:flutter/services.dart';
 
 import '../../../../app/typography.dart';
 import '../../../../shared/widgets/app_toast.dart';
+import '../../../../shared/widgets/listing_card.dart';
+import '../../../../shared/widgets/listing_style.dart';
 import '../../../items/data/item.dart';
 import '../../../items/data/item_repository.dart';
+import '../../../items/presentation/widgets/item_listing_tile.dart';
 import '../../../packs/data/pack.dart';
 import '../../../packs/data/pack_repository.dart';
 import '../../data/checklist.dart';
@@ -203,11 +206,23 @@ class _ChecklistImportPageState extends State<ChecklistImportPage> {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 120),
+              padding: ListingStyle.listPadding(top: 16, bottom: 120),
               children: [
-                ChecklistImportTabs(mode: _mode, onChanged: _setMode),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24 - ListingStyle.inset,
+                  ),
+                  child: ChecklistImportTabs(mode: _mode, onChanged: _setMode),
+                ),
                 const SizedBox(height: 16),
-                SearchPillField.debounced(controller: _searchController),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24 - ListingStyle.inset,
+                  ),
+                  child: SearchPillField.debounced(
+                    controller: _searchController,
+                  ),
+                ),
                 const SizedBox(height: 18),
                 if (_mode == ChecklistImportMode.item)
                   _buildItems()
@@ -254,13 +269,14 @@ class _ChecklistImportPageState extends State<ChecklistImportPage> {
         return Column(
           children: [
             for (final item in items) ...[
-              ChecklistItemImportTile(
+              SelectableItemTile(
                 item: item,
+                title: item.name,
                 selected: _selectedItemIds.contains(item.id),
                 locked: widget.initialSelectedIds.contains(item.id),
                 onTap: () => _toggleItem(item.id),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: ListingCard.spacing),
             ],
           ],
         );

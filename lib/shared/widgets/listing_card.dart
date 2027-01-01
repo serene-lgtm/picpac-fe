@@ -12,6 +12,7 @@ class ListingCard extends StatelessWidget {
     required this.onTap,
     this.surface = ListingStyle.surface,
     this.captionMaxLines,
+    this.titleStyle,
     this.trailing,
   });
 
@@ -21,7 +22,8 @@ class ListingCard extends StatelessWidget {
   final Widget leading;
   final String title;
   final String caption;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+  final TextStyle? titleStyle;
   final Color surface;
   final int? captionMaxLines;
   final Widget? trailing;
@@ -50,7 +52,7 @@ class ListingCard extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: ListingStyle.title,
+                      style: titleStyle ?? ListingStyle.title,
                     ),
                     if (caption.isNotEmpty) ...[
                       const SizedBox(height: 4),

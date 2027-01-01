@@ -220,14 +220,26 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
                   ),
                   Expanded(
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
+                      padding: ListingStyle.listPadding(top: 18, bottom: 24),
                       children: [
-                        _PackSearchField(controller: _searchController),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24 - ListingStyle.inset,
+                          ),
+                          child: _PackSearchField(
+                            controller: _searchController,
+                          ),
+                        ),
                         const SizedBox(height: 8),
-                        ItemCategoryTabs(
-                          categories: _categories,
-                          selectedCategoryId: _draft.categoryId,
-                          onSelected: _handleCategorySelected,
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24 - ListingStyle.inset,
+                          ),
+                          child: ItemCategoryTabs(
+                            categories: _categories,
+                            selectedCategoryId: _draft.categoryId,
+                            onSelected: _handleCategorySelected,
+                          ),
                         ),
                         const SizedBox(height: 10),
                         if (snapshot.connectionState == ConnectionState.waiting)
@@ -248,19 +260,18 @@ class _PackItemPickerPageState extends State<PackItemPickerPage> {
                         else
                           ...visibleItems.map(
                             (item) => Padding(
-                              padding: const EdgeInsets.only(bottom: 14),
-                              child: _SelectableItemRow(
+                              padding: const EdgeInsets.only(
+                                bottom: ListingCard.spacing,
+                              ),
+                              child: SelectableItemTile(
                                 item: item,
+                                title: item.name,
+                                description: item.description,
                                 selected: _draft.selected.containsKey(item.id),
-                                disabled: widget.existingItems.any(
+                                locked: widget.existingItems.any(
                                   (existing) => existing.id == item.id,
                                 ),
                                 onTap: () {
-                                  if (widget.existingItems.any(
-                                    (existing) => existing.id == item.id,
-                                  )) {
-                                    return;
-                                  }
                                   setState(() {
                                     if (_draft.selected.remove(item.id) ==
                                         null) {

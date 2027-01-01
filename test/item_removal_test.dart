@@ -8,6 +8,7 @@ import 'package:picpac_fe/features/checklists/data/checklist_repository.dart';
 import 'package:picpac_fe/features/checklists/presentation/pages/checklist_detail_page.dart';
 import 'package:picpac_fe/features/items/data/item.dart';
 import 'package:picpac_fe/features/items/data/item_repository.dart';
+import 'package:picpac_fe/features/items/presentation/widgets/item_removal_view.dart';
 import 'package:picpac_fe/features/items/presentation/widgets/item_shared_widgets.dart';
 import 'package:picpac_fe/features/packs/data/pack.dart';
 import 'package:picpac_fe/features/packs/data/pack_repository.dart';
@@ -117,6 +118,58 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  void checkFooter(WidgetTester tester, int count) {
+    final cancel = find.widgetWithText(TextButton, '取消');
+    final confirm = find.widgetWithText(FilledButton, '确认移除($count)');
+    final left = tester.getRect(cancel);
+    final right = tester.getRect(confirm);
+    expect(left.width, right.width);
+    expect(right.left - left.right, 12);
+    expect(left.center.dy, right.center.dy);
+    expect(tester.getCenter(find.text('取消')), left.center);
+    final label = tester.getCenter(find.text('确认移除($count)'));
+    expect(label.dx, closeTo(right.center.dx, .5));
+    expect(label.dy, closeTo(right.center.dy, .5));
+    expect(
+      tester.widget<FilledButton>(confirm).style!.backgroundColor!.resolve({}),
+      const Color(0xFFFF4D49),
+    );
+  }
+
+  testWidgets('two-digit removal count stays centered on a narrow screen', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 568);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: PicpacTheme.light(),
+        home: ItemRemovalView(
+          entries: [
+            for (var i = 0; i < 10; i++) RemovalEntry(id: '$i', name: '物品$i'),
+          ],
+          contextLabel: '随身物品',
+          contextIcon: Icons.inventory_2_outlined,
+          sectionTitle: '套组物品',
+          gradientColors: const [Color(0xFF48B3AF), Color(0xFFA7E399)],
+          onCancel: () {},
+          onRemove: (_) async {},
+        ),
+      ),
+    );
+    for (var i = 0; i < 10; i++) {
+      final name = find.text('物品$i');
+      await tester.scrollUntilVisible(name, 100);
+      await tap(tester, name);
+    }
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpAndSettle();
+    checkFooter(tester, 10);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'pending removal locks the selection and prevents a second submit',
     (tester) async {
@@ -124,7 +177,7 @@ void main() {
       data.pending = Completer<void>();
       await tap(tester, find.text('移除'));
       await tap(tester, find.text('充电器'));
-      await tap(tester, find.text('确认移除（1）'));
+      await tap(tester, find.text('确认移除(1)'));
       await tap(tester, find.text('移除'));
       final button = find.widgetWithText(FilledButton, '移除中…');
       expect(tester.widget<FilledButton>(button).onPressed, isNull);
@@ -156,11 +209,13 @@ void main() {
         expect(find.text('选择要移除的物品'), findsOneWidget);
         expect(find.byType(ItemSelectionCircle), findsNothing);
         expect(find.text('已选 0 项'), findsOneWidget);
+        checkFooter(tester, 0);
         await tap(tester, find.text('充电器'));
+        checkFooter(tester, 1);
         await tap(tester, find.text('耳机'));
         expect(find.text('已选 2 项'), findsOneWidget);
-        expect(find.text('确认移除（2）'), findsOneWidget);
-        final selected = find.byIcon(Icons.remove_circle_rounded);
+        checkFooter(tester, 2);
+        final selected = find.byIcon(Icons.remove_rounded);
         expect(selected, findsNWidgets(2));
         expect(
           tester.getCenter(selected.first).dx,
@@ -200,14 +255,14 @@ void main() {
         TextDecoration.lineThrough,
       );
       await tap(tester, find.text('牙刷'));
-      await tap(tester, find.text('确认移除（2）'));
+      await tap(tester, find.text('确认移除(2)'));
       await tap(
         tester,
         find.descendant(of: find.byType(Dialog), matching: find.text('取消')),
       );
       expect(data.removed, isEmpty);
       expect(find.text('已选 2 项'), findsOneWidget);
-      await tap(tester, find.text('确认移除（2）'));
+      await tap(tester, find.text('确认移除(2)'));
       await tap(tester, find.text('移除'));
       expect(data.removed, ['line-camera', 'line-toothbrush']);
       expect(find.text('已完成 1/3 项'), findsOneWidget);

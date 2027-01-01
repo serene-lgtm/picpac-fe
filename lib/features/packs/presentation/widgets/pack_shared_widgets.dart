@@ -203,34 +203,6 @@ class _PackDetailBottomActions extends StatelessWidget {
   }
 }
 
-class _PackDetailItemCard extends StatelessWidget {
-  const _PackDetailItemCard({
-    this.item,
-    required this.name,
-    required this.description,
-    this.onTap,
-  });
-
-  final Item? item;
-  final String name;
-  final String description;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppItemTile(
-      item: item,
-      title: name,
-      description: description,
-      onTap: onTap,
-      backgroundColor: _packCardColor,
-      border: Border.all(color: Colors.white.withValues(alpha: 0.55)),
-      borderRadius: 6,
-      padding: const EdgeInsets.fromLTRB(20, 6, 18, 6),
-    );
-  }
-}
-
 class _PackGradientBackground extends StatelessWidget {
   const _PackGradientBackground({required this.child});
 
