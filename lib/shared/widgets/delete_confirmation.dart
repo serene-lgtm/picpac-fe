@@ -9,11 +9,14 @@ Future<bool?> showDeleteConfirmation({
   required String confirmLabel,
   String? message,
   String cancelLabel = '取消',
-}) {
-  return showDialog<bool>(
+  bool waitForDismissal = false,
+}) async {
+  ModalRoute<bool>? dialog;
+  final result = await showDialog<bool>(
     context: context,
     barrierColor: Colors.black.withValues(alpha: 0.38),
     builder: (context) {
+      if (waitForDismissal) dialog = ModalRoute.of<bool>(context);
       return Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: 54),
         backgroundColor: Colors.white,
@@ -77,4 +80,7 @@ Future<bool?> showDeleteConfirmation({
       );
     },
   );
+  // A caller closing its own input sheet must not tear down both overlays at once.
+  if (waitForDismissal) await dialog?.completed;
+  return result;
 }

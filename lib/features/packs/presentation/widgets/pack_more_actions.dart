@@ -5,7 +5,7 @@ enum _PackAction { editName, deleted }
 Future<_PackAction?> _showPackMoreActions(
   BuildContext context, {
   required String name,
-  Future<void> Function()? onDelete,
+  required Future<void> Function() onDelete,
 }) {
   FocusScope.of(context).unfocus();
   return showModalBottomSheet<_PackAction>(
@@ -65,7 +65,7 @@ class _PackMoreActionsSheet extends StatefulWidget {
 
   final String name;
 
-  final Future<void> Function()? onDelete;
+  final Future<void> Function() onDelete;
 
   @override
   State<_PackMoreActionsSheet> createState() => _PackMoreActionsSheetState();
@@ -78,13 +78,13 @@ class _PackMoreActionsSheetState extends State<_PackMoreActionsSheet> {
     final confirmed = await showDeleteConfirmation(
       context: context,
       title: '确认删除套组「${widget.name}」吗？',
-      message: widget.onDelete == null ? '将放弃本次创建，物品库中的物品会保留。' : '物品库中的物品会保留。',
+      message: '物品库中的物品会保留。',
       confirmLabel: '删除',
     );
     if (confirmed != true || !mounted) return;
     setState(() => _deleting = true);
     try {
-      await widget.onDelete?.call();
+      await widget.onDelete();
       if (!mounted) return;
       AppToast.show(context, '删除成功', success: true);
       Navigator.of(context).pop(_PackAction.deleted);

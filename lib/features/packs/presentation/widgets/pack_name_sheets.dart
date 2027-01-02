@@ -1,66 +1,65 @@
 part of '../pages/create_pack_page.dart';
 
-Future<String?> _showPackNameSheet(
-  BuildContext context,
-  _PackDraft draft, {
-  bool renaming = false,
-}) {
-  final navigator = Navigator.of(context);
-  final labels = MaterialLocalizations.of(context);
-  final route = ModalBottomSheetRoute<String>(
-    capturedThemes: InheritedTheme.capture(
-      from: context,
-      to: navigator.context,
-    ),
-    isScrollControlled: true,
-    useSafeArea: true,
-    enableDrag: false,
-    barrierLabel: labels.scrimLabel,
-    barrierOnTapHint: labels.scrimOnTapHint(labels.bottomSheetLabel),
-    modalBarrierColor: Colors.black.withValues(alpha: 0.42),
-    backgroundColor: Colors.transparent,
-    builder: (_) => _CreatePackNameForm(
-      name: draft.name,
-      count: draft.selected.length,
-      renaming: renaming,
-    ),
-  );
-  // The pop result arrives before the outgoing editor leaves the overlay.
-  navigator.push(route);
-  return route.completed;
-}
-
 class _CreatePackNameForm extends StatefulWidget {
   const _CreatePackNameForm({
-    required this.name,
-    required this.count,
-    required this.renaming,
+    required this.itemRepository,
+    required this.packRepository,
+    required this.onCreated,
   });
 
-  final String name;
-  final int count;
-  final bool renaming;
+  final ItemRepository itemRepository;
+  final PackRepository packRepository;
+  final ValueChanged<_PackItemsEditResult> onCreated;
 
   @override
   State<_CreatePackNameForm> createState() => _CreatePackNameFormState();
 }
 
 class _CreatePackNameFormState extends State<_CreatePackNameForm> {
-  late final _packNameController = TextEditingController(text: widget.name);
+  final _packNameController = TextEditingController();
+  final _draft = _PackDraft('');
   bool _confirming = false;
+  int? _selectedCount;
+
+  void _next() {
+    if (ModalRoute.isCurrentOf(context) != true) return;
+    _draft.name = _packNameController.text.trim();
+    _updateCount();
+    // Leave the sheet in place so even an interactive swipe reveals it directly.
+    Navigator.of(context).push(
+      MaterialPageRoute<_PackItemsEditResult>(
+        builder: (_) => PackItemPickerPage._create(
+          draft: _draft,
+          itemRepository: widget.itemRepository,
+          packRepository: widget.packRepository,
+          onCreated: widget.onCreated,
+          onSelectionChanged: _updateCount,
+        ),
+      ),
+    );
+  }
+
+  void _updateCount() {
+    setState(() => _selectedCount = _draft.selected.length);
+  }
 
   Future<void> _confirmDiscard() async {
     if (_confirming) return;
     _confirming = true;
+    // Don't restore the name editor's keyboard while dismissing the dialog.
+    FocusScope.of(context).unfocus();
     final discard = await showDeleteConfirmation(
       context: context,
       title: '放弃创建套组？',
       message: '已填写的名称和选择的物品将不会保存。',
       confirmLabel: '放弃创建',
       cancelLabel: '继续创建',
+      waitForDismissal: true,
     );
     _confirming = false;
-    if (mounted && discard == true) Navigator.of(context).pop();
+    if (mounted && discard == true && ModalRoute.isCurrentOf(context) == true) {
+      Navigator.of(context).pop();
+    }
   }
 
   @override
@@ -71,21 +70,20 @@ class _CreatePackNameFormState extends State<_CreatePackNameForm> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope<String>(
-      canPop: widget.renaming || widget.count == 0,
+    return PopScope<void>(
+      canPop: _draft.selected.isEmpty,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _confirmDiscard();
       },
       child: CreationSheet(
         name: _packNameController,
         nameHint: '套组名称',
-        leading: widget.renaming
-            ? Text('已选中${widget.count}项', style: PicpacTypography.label)
+        leading: _selectedCount != null
+            ? Text('已选 $_selectedCount 件物品', style: PicpacTypography.label)
             : Text('接下来选择物品', style: PicpacTypography.caption),
-        submitLabel: widget.renaming ? '确定' : '下一步',
+        submitLabel: '下一步',
         onClose: () => Navigator.of(context).maybePop(),
-        onSubmit: () =>
-            Navigator.of(context).pop(_packNameController.text.trim()),
+        onSubmit: _next,
       ),
     );
   }
