@@ -119,33 +119,6 @@ class _PickerError extends StatelessWidget {
   }
 }
 
-class _PackTopBar extends StatelessWidget {
-  const _PackTopBar({
-    required this.title,
-    required this.trailing,
-    this.leading,
-    this.onLeadingTap,
-    this.onTrailingTap,
-  });
-
-  final String title;
-  final IconData trailing;
-  final IconData? leading;
-  final VoidCallback? onLeadingTap;
-  final VoidCallback? onTrailingTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ModuleTopBar(
-      title: title,
-      leading: leading,
-      trailing: trailing,
-      onLeadingTap: onLeadingTap,
-      onTrailingTap: onTrailingTap,
-    );
-  }
-}
-
 class _PackDetailBottomActions extends StatelessWidget {
   const _PackDetailBottomActions({
     required this.leftLabel,

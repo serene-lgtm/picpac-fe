@@ -3,7 +3,7 @@ Image Path,assets/pages/pack,,,,
 Assets Path,assets/common,,,,
 Flow,"从bottom nav bar点击套组栏会跳到pack初始页或pack列表页，取决于当前用户是否有可展示的pack；
 从pack初始页点击右下角添加的floating button，跳转到创建pack第一步，即底部的bottom sheet弹出；
-输入好套组名点击下一步进入创建pack第二步，参考创建pack搜索相关页，点击底部添加创建套组并跳转到pack详情页，创建成功的toast展示2s；
+输入好套组名点击下一步进入创建pack第二步，参考创建pack搜索相关页，点击底部「创建套组」直接进入套组详情页，展示「套组已创建」2s；详情返回套组列表；
 从pack详情页点击添加则跳转到创建pack第二步，但此时已经拥有的物品是勾选好的状态，并且后端调用的是update api而不是create；
 从pack详情页点击删除则每一个当前的pack呈现unselected状态，并且底部此时无添加按钮仅剩移除，勾选并点击移除会弹出delete popup，UI和动效参考item删除的页面；
 从pack详情页点击右上角...跳转到pack详情页--更多，编辑仅能修改套组名；
@@ -13,11 +13,11 @@ Page Name,Reference Image,Datasource,API Endpoint,Note,Reference Asset
 pack初始页（空页面）,pack_blank.png,用户的packs，为空,GET /api/v1/pack,,屏幕中心的empty提示图：empty.svg
 pack列表页,packs.png,用户的packs,GET /api/v1/pack,"每个tile单独抽取component；
 tile显示pack name, total number of items, 和一定字数的items，不够的地方画省略号；",取前四件拼图，只合并默认头像，不补位；空套组使用开盖收纳盒（open_box.webp）
-创建pack第一步,pack_add_step1.png,,POST /api/v1/pack,套组名不超过20个中文字符，必填，有相应的报错信息,
+创建pack第一步,pack_add_step1.png,,,套组名不超过20个中文字符，必填。首次提示「接下来选择物品」，从选物页返回直接显示原命名弹层和已选物品数量，已有选择时关闭须确认放弃创建,
 创建pack第二步,pack_add_step2.png,用户的items,POST /api/v1/pack,"按照首字母顺序显示全部items；
 所有的items初始状态都是unselected，可直接选择，也可通过搜索过滤选择；
-贴底浅粉白操作栏左侧叠放最近选中的最多三件物品缩略图和已选总数，右侧显示青绿「添加」按钮；
-标题居中且不显示铅笔图标。右上角三点菜单可编辑套组名或删除套组，确认删除草稿直接退出创建；
+贴底浅粉白操作栏左侧叠放最近选中的最多三件物品缩略图和已选总数，右侧新建时显示「创建套组」，追加时显示「添加」；
+标题居中，选物页右上角留空。创建时返回可修改名称，保留已选项、搜索、分类与滚动位置；
 新建可添加空套组，已有套组仅提交新增物品；",
 创建pack搜索初始页,pack_add_search_initial.png,用户的packs,GET /api/v1/item?q=海边,参考component.csv中的search bar,
 创建pack搜索空结果页,pack_add_search_no_result.png,用户的packs,GET /api/v1/item?q=海边,参考component.csv中的search bar,中心图：no_result.svg

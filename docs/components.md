@@ -49,9 +49,9 @@
 | `_PackSearchInput` | 套组搜索输入框 | 圆角搜索框，带搜索 icon 和清除按钮 | [`lib/features/packs/presentation/pages/create_pack_page.dart:496`](../lib/features/packs/presentation/pages/create_pack_page.dart#L496) | 套组搜索页 |
 | `_PackCard` | 套组搜索结果 | 横排卡片，展示小封面、套组名、件数和物品摘要 | [pack_list_widgets.dart](../lib/features/packs/presentation/widgets/pack_list_widgets.dart) | 套组搜索 |
 | `PackAvatar` | 套组动态头像 | 取前四件物品，仅合并默认头像，不补位。空套组使用开盖收纳盒 | [pack_avatar.dart](../lib/features/packs/presentation/widgets/pack_avatar.dart) | `_PackGridCard`、`_PackCard` |
-| `_CreatePackNameSheet` | 创建套组第一步命名 sheet | 页面变暗后从底部弹出的白色圆角 sheet，包含拖拽条、关闭按钮、输入框和下一步按钮 | [`lib/features/packs/presentation/pages/create_pack_page.dart:658`](../lib/features/packs/presentation/pages/create_pack_page.dart#L658) | 点击套组页 floating button 后 |
-| `PackItemPickerPage` | 套组物品选择页 | 搜索、分类和勾选列表，底部复用 `ActionFooter`，左侧显示最近选中的最多 3 张缩略图和已选总数，右侧为「添加」 | [pack_item_picker_page_part.dart](../lib/features/packs/presentation/pages/pack_item_picker_page_part.dart) | 创建套组第二步、套组详情添加物品 |
-| `_PackItemsEditResult` | 套组物品编辑结果 | 非视觉数据对象，携带编辑后的物品和操作结果 | [`lib/features/packs/presentation/pages/create_pack_page.dart:1024`](../lib/features/packs/presentation/pages/create_pack_page.dart#L1024) | 添加/移除套组物品后的页面回传 |
+| `_CreatePackNameForm` | 创建套组第一步命名弹层 | 进入选物页后保留弹层，返回时显示名称和已选件数 | [pack_name_sheets.dart](../lib/features/packs/presentation/widgets/pack_name_sheets.dart) | 点击套组页加号后 |
+| `PackItemPickerPage` | 套组物品选择页 | 搜索、分类和勾选列表，右上角留空。底部复用 `ActionFooter`，左侧显示最近选中的最多 3 张缩略图和已选总数，右侧为「创建套组」或「添加」 | [pack_item_picker_page_part.dart](../lib/features/packs/presentation/pages/pack_item_picker_page_part.dart) | 创建套组第二步、套组详情添加物品 |
+| `_PackItemsEditResult` | 套组物品编辑结果 | 携带保存后的套组和已选物品 | [pack_item_picker_page_part.dart](../lib/features/packs/presentation/pages/pack_item_picker_page_part.dart) | 创建后直接进入详情、追加物品后返回详情 |
 | `_PackRemoveItemsPage` | 套组移除物品页 | 顶部“移除”操作，列表项初始未选，勾选后执行移除 | [`lib/features/packs/presentation/pages/create_pack_page.dart:1036`](../lib/features/packs/presentation/pages/create_pack_page.dart#L1036) | 套组详情点击移除 |
 | `_PackSelectionSummary` | 选物底栏摘要 | 按勾选顺序叠放最近三件物品的缩略图，复用 `ItemImageFrame`。未勾选时只显示数量 | [pack_selection_summary.dart](../lib/features/packs/presentation/widgets/pack_selection_summary.dart) | 套组物品选择页 |
 | `_PackSearchField` | 物品选择搜索框 | 白底圆角边框输入框，左侧搜索 icon | [`lib/features/packs/presentation/pages/create_pack_page.dart:1248`](../lib/features/packs/presentation/pages/create_pack_page.dart#L1248) | `PackItemPickerPage` |

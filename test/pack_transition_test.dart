@@ -101,12 +101,13 @@ void main() {
         await tester.tap(find.text('下一步'));
         await tester.pump();
         expect(sheet, findsOneWidget);
-        expect(picker, findsNothing);
+        expect(picker, findsOneWidget);
         for (int i = 0; i < 22; i++) {
           tester.view.viewInsets = FakeViewPadding(bottom: (21 - i) * 16);
           await tester.pump(const Duration(milliseconds: 12));
           if (input == 'reload' && i == 8) await reassemble();
-          if (sheet.evaluate().isNotEmpty) expect(picker, findsNothing);
+          expect(sheet, findsOneWidget);
+          expect(picker, findsOneWidget);
         }
         tester.view.padding = const FakeViewPadding(top: 62, bottom: 34);
         await tester.pumpAndSettle();
@@ -119,9 +120,13 @@ void main() {
         }
         await tester.tap(find.byIcon(Icons.chevron_left_rounded));
         await tester.pump();
-        expect(sheet, findsNothing);
+        await tester.pump(const Duration(milliseconds: 80));
+        expect(sheet, findsOneWidget);
+        expect(find.byType(CreationSheet), findsOneWidget);
+        expect(picker, findsOneWidget);
         await tester.pumpAndSettle();
         expect(find.byType(CreationSheet), findsOneWidget);
+        expect(find.text('已选 0 件物品'), findsOneWidget);
       }
     },
     variant: const TargetPlatformVariant({TargetPlatform.iOS}),

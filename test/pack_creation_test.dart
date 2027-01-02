@@ -101,7 +101,8 @@ void main() {
     matching: find.byType(TextField),
   );
   final more = find.byIcon(Icons.more_horiz);
-  final submit = find.widgetWithText(FilledButton, '添加');
+  final submit = find.widgetWithText(FilledButton, '创建套组');
+  final append = find.widgetWithText(FilledButton, '添加');
   final back = find.byIcon(Icons.chevron_left_rounded);
   final close = find.byIcon(Icons.close_rounded);
 
@@ -129,45 +130,43 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tap(tester, add);
+    expect(find.text('接下来选择物品'), findsOneWidget);
     await tester.enterText(input, name);
     await tap(tester, find.text('下一步'));
     return packs;
   }
 
-  testWidgets('rename stays local until adding and keeps the picker position', (
-    tester,
-  ) async {
-    final packs = await start(tester);
-    await tap(tester, find.text('充电宝'));
-    await tap(tester, find.text('手机'));
-    await tester.drag(find.byType(ListView).first, const Offset(0, -250));
-    await tester.pumpAndSettle();
-    final position = tester.getTopLeft(find.text('备用2'));
-    await tap(tester, more);
-    await tap(tester, find.text('编辑套组名'));
-    expect(tester.widget<TextField>(input).controller!.text, '日本旅行套组');
-    expect(find.widgetWithText(CreationSheet, '已选中2项'), findsOneWidget);
-    await tester.enterText(input, '  ');
-    await tap(tester, find.text('确定'));
-    expect(find.text('请输入套组名称'), findsOneWidget);
-    await tester.enterText(input, ' 东京旅行套组 ');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pumpAndSettle();
-    expect(input, findsOneWidget);
-    await tap(tester, find.text('确定'));
-    expect(tester.getTopLeft(find.text('备用2')), position);
-    await tap(tester, more);
-    await tap(tester, find.text('编辑套组名'));
-    await tester.enterText(input, '不保存');
-    await tap(tester, close);
-    expect(find.text('东京旅行套组'), findsOneWidget);
-    expect(packs.created, isEmpty);
-    await tap(tester, find.text('添加'));
-    expect(packs.created.single.name, '东京旅行套组');
-    expect(packs.created.single.items, ['bank', 'phone']);
-    expect(find.byType(PackDetailPage), findsOneWidget);
-    await tester.pump(AppToast.duration);
-  });
+  testWidgets(
+    'rename stays local until creation and keeps the picker position',
+    (tester) async {
+      final packs = await start(tester);
+      await tap(tester, find.text('充电宝'));
+      await tap(tester, find.text('手机'));
+      await tester.drag(find.byType(ListView).first, const Offset(0, -250));
+      await tester.pumpAndSettle();
+      final position = tester.getTopLeft(find.text('备用2'));
+      expect(more, findsNothing);
+      await tap(tester, back);
+      expect(tester.widget<TextField>(input).controller!.text, '日本旅行套组');
+      expect(find.widgetWithText(CreationSheet, '已选 2 件物品'), findsOneWidget);
+      await tester.enterText(input, '  ');
+      await tap(tester, find.text('下一步'));
+      expect(find.text('请输入套组名称'), findsOneWidget);
+      await tester.enterText(input, ' 东京旅行套组 ');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(input, findsOneWidget);
+      await tap(tester, find.text('下一步'));
+      expect(tester.getTopLeft(find.text('备用2')), position);
+      expect(find.text('东京旅行套组'), findsOneWidget);
+      expect(packs.created, isEmpty);
+      await tap(tester, submit);
+      expect(packs.created.single.name, '东京旅行套组');
+      expect(packs.created.single.items, ['bank', 'phone']);
+      expect(find.byType(PackDetailPage), findsOneWidget);
+      await tester.pump(AppToast.duration);
+    },
+  );
 
   testWidgets(
     'picker footer stays above the safe area and adds an empty pack',
@@ -226,7 +225,7 @@ void main() {
     expect(find.text('已选 3 项'), findsOneWidget);
   });
 
-  testWidgets('large text keeps the footer usable after a failed add', (
+  testWidgets('large text keeps the footer usable after a failed creation', (
     tester,
   ) async {
     final packs = await start(tester, name: '长' * 20);
@@ -234,11 +233,11 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1.6;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpAndSettle();
-    expect(more.hitTestable(), findsOneWidget);
+    expect(more, findsNothing);
     expect(submit.hitTestable(), findsOneWidget);
     packs.failCreate = true;
     await tap(tester, submit);
-    expect(find.text('添加失败，请稍后重试'), findsOneWidget);
+    expect(find.text('创建失败，请稍后重试'), findsOneWidget);
     expect(find.text('已选 1 项'), findsOneWidget);
     expect(packs.created, isEmpty);
     packs.failCreate = false;
@@ -248,65 +247,62 @@ void main() {
     await tester.pump(AppToast.duration);
   });
 
-  testWidgets('deleting a draft exits creation only after confirmation', (
+  testWidgets('creation transitions directly to detail and back to the list', (
     tester,
   ) async {
     final packs = await start(tester);
     await tap(tester, find.text('手机'));
+    await tester.tap(submit);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(find.byType(PackItemPickerPage), findsOneWidget);
+    expect(find.byType(PackDetailPage), findsOneWidget);
+    expect(find.text('我的套组'), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.text('套组已创建'), findsOneWidget);
+    expect(more, findsOneWidget);
+    expect(find.byType(CreationSheet, skipOffstage: false), findsNothing);
+    expect(find.byType(PackItemPickerPage, skipOffstage: false), findsNothing);
+    await tester.pump(AppToast.duration);
+    await tap(tester, back);
+    expect(find.text('我的套组'), findsOneWidget);
+    expect(find.text(packs.created.single.name), findsOneWidget);
+  });
+
+  testWidgets('only details manage a saved pack, picker adds new items', (
+    tester,
+  ) async {
+    final packs = await start(tester);
+    await tap(tester, find.text('手机'));
+    await tap(tester, submit);
+    await tester.pump(AppToast.duration);
     await tap(tester, more);
-    await tap(tester, find.text('删除套组'));
-    await tap(
-      tester,
-      find.descendant(of: find.byType(Dialog), matching: find.text('取消')),
-    );
-    await tap(tester, find.text('取消'));
-    expect(find.text('已选 1 项'), findsOneWidget);
+    await tap(tester, find.text('编辑套组名'));
+    await tester.enterText(find.byType(TextField).last, '周末');
+    await tap(tester, find.text('保存'));
+    await tester.pump(AppToast.duration);
+    await tap(tester, find.text('添加'));
+    expect(more, findsNothing);
+    expect(tester.widget<FilledButton>(append).onPressed, isNull);
+    await tap(tester, find.text('充电宝'));
+    expect(find.text('已选 2 项'), findsOneWidget);
+    await tap(tester, back);
+    expect(find.text('周末'), findsOneWidget);
+    expect(packs.added, isEmpty);
+    await tap(tester, find.text('添加'));
+    await tap(tester, find.text('充电宝'));
+    await tap(tester, append);
+    expect(packs.added, ['bank']);
+    expect(find.text('添加成功'), findsOneWidget);
+    await tester.pump(AppToast.duration);
     await tap(tester, more);
     await tap(tester, find.text('删除套组'));
     await tap(tester, find.text('删除'));
-    expect(find.byType(PackItemPickerPage), findsNothing);
-    expect(find.byType(CreationSheet), findsNothing);
+    expect(packs.deleted, ['new']);
     expect(find.text('我的套组'), findsOneWidget);
-    expect(packs.created, isEmpty);
-    expect(packs.deleted, isEmpty);
+    expect(find.byType(PackDetailPage), findsNothing);
     await tester.pump(AppToast.duration);
   });
-
-  testWidgets(
-    'existing picker saves names, adds only new items and exits on delete',
-    (tester) async {
-      final packs = await start(tester);
-      await tap(tester, find.text('手机'));
-      await tap(tester, submit);
-      await tester.pump(AppToast.duration);
-      await tap(tester, find.text('添加'));
-      expect(tester.widget<FilledButton>(submit).onPressed, isNull);
-      await tap(tester, find.text('充电宝'));
-      expect(find.text('已选 2 项'), findsOneWidget);
-      await tap(tester, more);
-      await tap(tester, find.text('编辑套组名'));
-      await tester.enterText(find.byType(TextField).last, '周末');
-      await tap(tester, find.text('保存'));
-      await tester.pump(AppToast.duration);
-      expect(find.text('已选 2 项'), findsOneWidget);
-      await tap(tester, back);
-      expect(find.text('周末'), findsOneWidget);
-      expect(packs.added, isEmpty);
-      await tap(tester, find.text('添加'));
-      await tap(tester, find.text('充电宝'));
-      await tap(tester, submit);
-      expect(packs.added, ['bank']);
-      await tester.pump(AppToast.duration);
-      await tap(tester, find.text('添加'));
-      await tap(tester, more);
-      await tap(tester, find.text('删除套组'));
-      await tap(tester, find.text('删除'));
-      expect(packs.deleted, ['new']);
-      expect(find.text('我的套组'), findsOneWidget);
-      expect(find.byType(PackDetailPage), findsNothing);
-      await tester.pump(AppToast.duration);
-    },
-  );
 
   testWidgets('back restores name, selection, filter and query across steps', (
     tester,
@@ -318,12 +314,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
     await tap(tester, find.text('充电宝'));
-    await tap(tester, more);
-    await tap(tester, find.text('编辑套组名'));
-    await tester.enterText(input, '周末');
-    await tap(tester, find.text('确定'));
     await tap(tester, back);
-    expect(tester.widget<TextField>(input).controller!.text, '周末');
+    expect(find.text('已选 2 件物品'), findsOneWidget);
+    expect(tester.widget<TextField>(input).controller!.text, '日本旅行套组');
     await tester.enterText(input, '周末出行');
     await tap(tester, find.text('下一步'));
     expect(find.text('周末出行'), findsOneWidget);
@@ -338,34 +331,97 @@ void main() {
     await tap(tester, find.text('手机'));
     expect(find.text('已选 1 项'), findsOneWidget);
     expect(packs.created, isEmpty);
-    await tap(tester, find.text('添加'));
+    await tap(tester, submit);
     expect(packs.created.single.name, '周末出行');
     expect(packs.created.single.items, ['bank']);
     await tester.pump(AppToast.duration);
   });
 
-  testWidgets('system back, scrim and close protect selections until discard', (
-    tester,
-  ) async {
-    final packs = await start(tester, name: '长' * 20);
-    expect(find.byType(DraftPencil), findsNothing);
-    expect(more.hitTestable(), findsOneWidget);
-    await tap(tester, find.text('手机'));
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(input, findsOneWidget);
-    await tap(tester, close);
-    await tap(tester, find.text('继续创建'));
-    await tap(tester, find.text('下一步'));
-    expect(find.text('已选 1 项'), findsOneWidget);
-    await tap(tester, back);
-    await tester.tapAt(const Offset(30, 90));
-    await tester.pumpAndSettle();
-    await tap(tester, find.text('放弃创建'));
-    expect(packs.created, isEmpty);
-    await tap(tester, add);
-    expect(tester.widget<TextField>(input).controller!.text, isEmpty);
-    await tap(tester, close);
-    expect(find.byType(CreationSheet), findsNothing);
-  });
+  testWidgets(
+    'iOS edge swipe reveals the same sheet with the live selection count',
+    (tester) async {
+      await start(tester);
+      await tap(tester, find.text('手机'));
+      final sheet = find.byType(CreationSheet, skipOffstage: false);
+      final original = tester.element(sheet);
+      final swipe = await tester.startGesture(const Offset(1, 240));
+      await swipe.moveBy(const Offset(30, 0));
+      await tester.pump();
+      await swipe.moveBy(const Offset(180, 0));
+      await tester.pump();
+      expect(tester.element(find.byType(CreationSheet)), same(original));
+      expect(find.text('已选 1 件物品'), findsOneWidget);
+      expect(find.byType(PackItemPickerPage), findsOneWidget);
+      await swipe.up();
+      await tester.pumpAndSettle();
+      expect(find.byType(PackItemPickerPage), findsNothing);
+      await tap(tester, find.text('下一步'));
+      expect(find.text('已选 1 项'), findsOneWidget);
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.iOS}),
+  );
+
+  testWidgets(
+    'iOS closes the discard dialog before disposing the name editor',
+    (tester) async {
+      final packs = await start(tester);
+      await tap(tester, find.text('手机'));
+      await tap(tester, back);
+      await tester.enterText(input, '新名称');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(30, 30));
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      await tap(tester, find.text('继续创建'));
+      await tap(tester, find.text('下一步'));
+      await tap(tester, back);
+      await tap(tester, close);
+      await tester.tap(find.text('放弃创建'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 80));
+      final sheet = find.byType(CreationSheet);
+      expect(
+        ModalRoute.of(tester.element(sheet))!.animation!.isCompleted,
+        isTrue,
+      );
+      await tester.pumpAndSettle();
+      expect(sheet, findsNothing);
+      expect(find.text('我的套组'), findsOneWidget);
+      expect(packs.created, isEmpty);
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.iOS}),
+  );
+
+  testWidgets(
+    'system back, scrim and close protect selections until discard',
+    (tester) async {
+      final packs = await start(tester, name: '长' * 20);
+      expect(find.byType(DraftPencil), findsNothing);
+      expect(more, findsNothing);
+      await tap(tester, find.text('手机'));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(input, findsOneWidget);
+      await tester.enterText(input, '新名称');
+      await tap(tester, close);
+      await tap(tester, find.text('继续创建'));
+      await tap(tester, find.text('下一步'));
+      expect(find.text('已选 1 项'), findsOneWidget);
+      await tap(tester, back);
+      await tester.tapAt(const Offset(30, 90));
+      await tester.pumpAndSettle();
+      await tap(tester, find.text('放弃创建'));
+      expect(packs.created, isEmpty);
+      expect(packs.deleted, isEmpty);
+      await tap(tester, add);
+      expect(tester.widget<TextField>(input).controller!.text, isEmpty);
+      await tap(tester, close);
+      expect(find.byType(CreationSheet), findsNothing);
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
 }

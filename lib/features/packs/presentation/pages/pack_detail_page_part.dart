@@ -36,7 +36,7 @@ class _PackDetailPageState extends State<PackDetailPage> {
     _packFuture = _loadPack(knownItems: widget.items);
     if (widget.showSuccessBanner) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) AppToast.show(context, '添加成功', success: true);
+        if (mounted) AppToast.show(context, '套组已创建', success: true);
       });
     }
   }
@@ -121,8 +121,8 @@ class _PackDetailPageState extends State<PackDetailPage> {
 
   Future<void> _openAddItems() async {
     FocusScope.of(context).unfocus();
-    final result = await Navigator.of(context).push<_PackPickerResult>(
-      CupertinoPageRoute<_PackPickerResult>(
+    final result = await Navigator.of(context).push<_PackItemsEditResult>(
+      CupertinoPageRoute<_PackItemsEditResult>(
         fullscreenDialog: true,
         builder: (context) => PackItemPickerPage(
           packName: _pack.name,
@@ -130,16 +130,10 @@ class _PackDetailPageState extends State<PackDetailPage> {
           packRepository: widget.packRepository,
           existingPack: _pack,
           existingItems: _packItems,
-          onRenamed: _onRenamed,
         ),
       ),
     );
     if (result == null || !mounted) return;
-    if (result is _PackDeleted) {
-      Navigator.of(context).pop();
-      return;
-    }
-    if (result is! _PackItemsEditResult) return;
     setState(() {
       _pack = result.pack;
       _packItems = result.items;
@@ -207,7 +201,7 @@ class _PackDetailPageState extends State<PackDetailPage> {
             children: [
               Column(
                 children: [
-                  _PackTopBar(
+                  ModuleTopBar(
                     title: _pack.name,
                     leading: Icons.chevron_left_rounded,
                     onLeadingTap: () => Navigator.of(context).pop(),
